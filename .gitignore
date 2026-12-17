@@ -45,3 +45,11 @@ reference-material/
 
 # Marketing website — separate deliverable, not part of the Laravel app
 /WEBSITE/
+
+# Kept locally, never deployed: the server does a git pull into a folder the
+# web server can reach, so anything tracked here ends up on the live host.
+/2026 (1).pdf
+/Scope3_Exhaustive*.xlsx
+/documentation/*.xlsx
+/Menetzero-Redesign/
+/.claude/
