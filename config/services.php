@@ -55,4 +55,16 @@ return [
         'agent_id' => env('ELEVENLABS_AGENT_ID'),
     ],
 
+    /*
+     * Claude API (platform.claude.com). The key belongs to the
+     * "menetzero-bill-extraction" workspace, whose spend limit caps what the
+     * bill reader can cost. Leave it unset and AI features report that they
+     * are not configured instead of calling out.
+     */
+    'anthropic' => [
+        'key' => env('ANTHROPIC_API_KEY'),
+        // A two-page PDF takes 10-40 s; shared hosting kills requests past ~3 min.
+        'timeout' => (float) env('ANTHROPIC_TIMEOUT', 150),
+    ],
+
 ];

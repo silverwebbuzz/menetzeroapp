@@ -22,6 +22,16 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(PlanGate::class, function () {
             return PlanGate::forUser(Auth::guard('web')->user());
         });
+
+        // Built on first use only. The key is passed explicitly (empty when
+        // unset) so the SDK never falls back to a profile on the server.
+        $this->app->singleton(\Anthropic\Client::class, fn () => new \Anthropic\Client(
+            apiKey: (string) config('services.anthropic.key'),
+            requestOptions: [
+                'timeout' => (float) config('services.anthropic.timeout'),
+                'maxRetries' => 2,
+            ],
+        ));
     }
 
     /**

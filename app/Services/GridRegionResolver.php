@@ -55,9 +55,13 @@ class GridRegionResolver
 
     public function regionFor(int $emissionSourceId, ?Location $location): string
     {
-        $emirate = $this->emirateFor($location);
+        return $this->regionForEmirate($emissionSourceId, $this->emirateFor($location));
+    }
 
-        if ($emirate === null) {
+    /** Same rule, for an emirate known some other way (a bill's supplier). */
+    public function regionForEmirate(int $emissionSourceId, ?string $emirate): string
+    {
+        if ($emirate === null || $emirate === '') {
             return self::NATIONAL;
         }
 

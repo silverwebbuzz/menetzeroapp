@@ -35,6 +35,20 @@ Route::post('/consultant-list/{consultant}/inquire', [\App\Http\Controllers\Publ
     ->middleware('throttle:6,1')
     ->name('consultant-list.inquire');
 
+// AI bill reading test page: no login, one link per client (bill-test:link).
+Route::prefix('bill_test/{token}')
+    ->where(['token' => '[A-Za-z0-9]{32,64}', 'upload' => '[0-9]+'])
+    ->name('bill-test.')
+    ->controller(\App\Http\Controllers\BillTestController::class)
+    ->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/', 'store')->middleware('throttle:10,1')->name('store');
+        Route::get('/{upload}', 'show')->name('show');
+        Route::get('/{upload}/file', 'file')->name('file');
+        Route::post('/{upload}/retry', 'retry')->middleware('throttle:10,1')->name('retry');
+        Route::post('/{upload}/review', 'review')->middleware('throttle:30,1')->name('review');
+    });
+
 // MENetZero Consultant portal — consultant = agency (directory + client workspaces)
 Route::prefix('consultant')->name('consultant.')->group(function () {
     Route::get('/', [\App\Http\Controllers\Consultant\AuthController::class, 'landing'])->name('landing');

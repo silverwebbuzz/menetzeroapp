@@ -130,5 +130,14 @@ Eleven empty, unreferenced tables were dropped, and their models deleted:
 `consultant_documents`, `consultant_intro_requests`,
 `consultant_public_inquiries`, `consultant_orders`
 
+**AI bill reading** (added 2026-12-17, not in the baseline dump) —
+`bill_uploads` keeps every uploaded bill: the file path on the private disk,
+what the model read (`extraction`, never overwritten), the reviewer's
+corrections (`reviewed_data`), the scope/CO2e result, tokens and cost. The
+extraction/reviewed pairs are the test set for comparing models later, so do
+not prune it. `bill_test_links` are the no-login `/bill_test/{token}` links,
+managed with `php artisan bill-test:link`; deleting one keeps its uploads.
+Nothing here writes to `measurements` yet.
+
 **Site & infrastructure** — `site_pages`, `site_settings`, `email_templates`,
 `cache`, `cache_locks`, `jobs`, `job_batches`, `failed_jobs`, `migrations`
