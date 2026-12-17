@@ -66,6 +66,12 @@ A: The reference year your future performance is measured against. You fix a bas
 Q: When do I have to recalculate my base year?
 A: When something structural makes the comparison misleading — acquisitions, disposals, outsourcing, or a methodology change. The principle is that like must be compared with like.
 
+Q: What is ISO 14064-1?
+A: The international standard for an organisation's greenhouse gas inventory. It uses the same calculations as the GHG Protocol but groups emissions into six categories instead of three scopes: Category 1 direct, Category 2 imported energy, Categories 3 to 6 other indirect emissions. It also asks for an uncertainty assessment, emissions per gas, and reasons for every exclusion. Verifiers check reports against ISO 14064-3.
+
+Q: Do I have to choose between the GHG Protocol and ISO 14064-1?
+A: No. They count the same emissions and present them differently. Scope 1 equals ISO Category 1, Scope 2 equals Category 2, and Scope 3 is split across Categories 3 to 6. In MENetZero you enter data once and can produce either report.
+
 Q: What is an emission factor?
 A: A conversion value that turns activity data into emissions — for example kg CO₂e per kWh or per litre. You supply the activity data and the factor does the conversion.
 
@@ -190,7 +196,16 @@ Q: Does the UAE publish its own emission factors?
 A: For Scope 1 and 2 the national MRV system provides official UAE factors. As at August 2026 no national Scope 3 factor set has been published, so Scope 3 relies on recognised international sources. Confirm the current position at mrv.ae or moccae.gov.ae.
 
 Q: What emission factor does MENetZero use for UAE electricity?
-A: A UAE grid factor of 0.424 kg CO₂e per kWh, sourced from UAE authorities. It is applied automatically when you enter kWh.
+A: It depends on the emirate and the year. MENetZero reads the emirate from the location's city, or the company's emirate, and applies that emirate's published grid factor for the reporting year. Abu Dhabi uses the EWEC Statistical Report — 0.187 kg CO₂ per kWh for 2025, 0.243 for 2024. Dubai uses the DEWA Sustainability Report — 0.3833 kg CO₂e per kWh for 2025, 0.4045 for 2024. Other emirates use the IEA UAE national average of 0.3582 until an emirate publishes its own. The factor, its source and year are recorded on every entry and shown in reports.
+
+Q: Is the electricity factor the same across the UAE?
+A: No. Each emirate's grid has a different fuel mix, so Abu Dhabi and Dubai factors differ. That is why the location of each site matters — keep each location's city correct.
+
+Q: What is EAD Facility-Level MRV?
+A: The Environment Agency – Abu Dhabi's reporting programme for large industrial sites. It covers Scope 1 carbon dioxide and methane only, for facilities emitting 25,000 tonnes CO₂e or more a year in power and water, oil and gas, and industry. Each facility reports per calendar year on EAD's own template, due 31 March, and is checked by an ISO 14064 accredited verifier. MENetZero does not yet produce the EAD template; most offices and SMEs are not in scope.
+
+Q: Do Abu Dhabi facilities report to both EAD and MOCCAE?
+A: Facilities in EAD's programme report to EAD and do not submit separately to MOCCAE for the same emissions. Confirm your own position with EAD at ead.gov.ae.
 
 Q: Where do Scope 3 factors come from if the UAE has not published any?
 A: MENetZero uses UAE-local factors where they exist, then falls back to recognised international sources — DEFRA, IPCC, and spend-based databases. This follows GHG Protocol guidance to use the most representative recognised factor available. Every factor records its source and version.

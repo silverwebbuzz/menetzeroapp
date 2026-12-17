@@ -204,6 +204,9 @@ A: Both must be copied exactly from the Reference sheet in the workbook. A wrong
 Q: How do I export a client GHG report?
 A: Inside workspace → GHG Inventory → select year → export Excel or PDF.
 
+Q: Can I give a client an ISO 14064-1 report?
+A: Yes. Inside the workspace → Reports → ISO 14064-1 → pick the year → Download PDF. It uses the same entries as the GHG Inventory, grouped into ISO Categories 1–6. Fill the client's ISO answers in Reporting Settings first so nothing is flagged as missing.
+
 Q: How do I complete IFRS / GRI / UAE ESG for a client?
 A: Inside workspace → Disclosures hub — fill sections; PDF exports depend on your activated package (Scope Pro / ESG packages typically unlock suites).
 

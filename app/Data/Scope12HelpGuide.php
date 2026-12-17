@@ -46,9 +46,9 @@ class Scope12HelpGuide
                     ['unit' => 'kWh', 'when' => 'Always use this — it is on every electricity bill', 'example' => '50,000'],
                 ],
                 'where_uae' => [
-                    ['source' => 'DEWA bill (Dubai)', 'look_for' => 'Total consumption in kWh — usually on page 1, "Consumption" or "Usage" section', 'field' => 'quantity = kWh number, region = Dubai'],
-                    ['source' => 'ADDC bill (Abu Dhabi)', 'look_for' => 'Total kWh for the billing period', 'field' => 'region = Abu Dhabi'],
-                    ['source' => 'SEWA / other emirates', 'look_for' => 'Total kWh', 'field' => 'region = UAE'],
+                    ['source' => 'DEWA bill (Dubai)', 'look_for' => 'Total consumption in kWh — usually on page 1, "Consumption" or "Usage" section', 'field' => 'quantity = kWh number; region optional (taken from the location)'],
+                    ['source' => 'ADDC bill (Abu Dhabi)', 'look_for' => 'Total kWh for the billing period', 'field' => 'quantity = kWh number; region optional (taken from the location)'],
+                    ['source' => 'SEWA / other emirates', 'look_for' => 'Total kWh', 'field' => 'quantity = kWh number; region optional (taken from the location)'],
                 ],
                 'example_row' => [
                     'location_name' => 'Your office name',
@@ -64,7 +64,7 @@ class Scope12HelpGuide
                 'mistakes' => [
                     'Do not enter AED amount — only kWh.',
                     'Do not use monthly cost — use energy units (kWh).',
-                    'Set region to Dubai for DEWA (more accurate CO₂ calculation).',
+                    'The emirate\'s grid factor is applied from the location\'s city — region only needs filling to override it.',
                 ],
             ],
             [
@@ -317,7 +317,7 @@ class Scope12HelpGuide
             ['column' => 'sub_type', 'required' => 'Depends', 'explain' => 'More detail — fuel name, gas type, Diesel/Petrol for vehicles. Blank only for electricity. See help guide per category.'],
             ['column' => 'quantity', 'required' => true, 'explain' => 'The number from your bill — kWh, litres, km, kg, etc. Numbers only, no commas.'],
             ['column' => 'unit', 'required' => true, 'explain' => 'Must match quantity — e.g. kWh with electricity, litres with diesel. Wrong unit = wrong calculation.'],
-            ['column' => 'region', 'required' => false, 'explain' => 'Dubai (DEWA), Abu Dhabi (ADDC), or UAE. Important for electricity accuracy.'],
+            ['column' => 'region', 'required' => false, 'explain' => 'Optional. Leave blank or UAE and electricity uses the emirate of the location; Dubai or Abu Dhabi overrides it.'],
             ['column' => 'fuel_category', 'required' => false, 'explain' => 'Only for fuel rows: Liquid fuels or Gaseous fuels.'],
             ['column' => 'vehicle_type', 'required' => false, 'explain' => 'Only for vehicles — e.g. Average (up to 3.5 tonnes). Optional; system uses average if blank.'],
             ['column' => 'notes', 'required' => false, 'explain' => 'Your reminder — e.g. "January DEWA bill". Helps you audit later.'],

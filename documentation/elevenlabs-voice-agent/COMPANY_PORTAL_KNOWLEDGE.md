@@ -44,6 +44,7 @@ Consultants should use the consultant portal, not the company login.
 | Quick Input | Scope 1 / 2 / 3 | Forms for each emission source | Open from sidebar under Quick Input |
 | Disclosures | Disclosures | IFRS, GRI, UAE ESG, Scorecard hub | https://app.menetzero.com/disclosures |
 | Reports & Compliance | GHG Inventory | Aggregated inventory and exports | https://app.menetzero.com/reports |
+| Reports & Compliance | ISO 14064-1 | Whole-company GHG report in ISO Categories 1–6, PDF | https://app.menetzero.com/reports/iso-14064 |
 | Reports & Compliance | IFRS S2 Report | Climate disclosure preview/export | Open from sidebar |
 | Reports & Compliance | IFRS S1 Report | Sustainability disclosure preview/export | Open from sidebar |
 | Reports & Compliance | GRI Report | GRI disclosure preview/export | Open from sidebar |
@@ -147,7 +148,7 @@ You do not need to be an environmental expert. Typical office documents:
 - Fuel card or mileage log for company vehicles
 - AC service invoice only if gas was refilled that year
 
-**Electricity (Scope 2):** Use kWh. On DEWA look for Consumption/Usage. Set region to Dubai for DEWA for better CO₂ accuracy. Never enter the money amount.
+**Electricity (Scope 2):** Use kWh. On DEWA look for Consumption/Usage. Pick the right location: the emirate's grid factor for the reporting year is applied automatically from the location's city (Abu Dhabi: EWEC, Dubai: DEWA, other emirates: UAE national average). Never enter the money amount.
 
 **District cooling (Scope 2):** Only if you get a separate cooling bill. Units may be kWh or RT. Do not double-count if cooling is only on DEWA.
 
@@ -208,8 +209,7 @@ step worked before moving to the next.
 3. Select the **reporting year** and the **location**.
 4. Find the total **kWh** on the bill — the consumption or usage figure.
 5. Enter that number. Never enter the AED amount.
-6. Set the region to **Dubai**.
-7. Save. One bill is one row.
+6. Save. One bill is one row. The Dubai grid factor is applied automatically because the location is in Dubai.
 
 ### PROCEDURE: Add a new location
 
@@ -326,6 +326,24 @@ Steps:
 
 Difference vs Quick Input: Quick Input = raw activity data; GHG Inventory = aggregated report from those entries.
 
+### ISO 14064-1 report
+
+**Page:** [ISO 14064-1](https://app.menetzero.com/reports/iso-14064)
+
+The same entries as the GHG Inventory, for the whole company (all locations), grouped into ISO 14064-1 Categories 1–6 instead of Scopes 1–3. Totals always match the GHG Protocol report. It adds what ISO asks for: a facility table with each site's emirate, emissions per gas, an uncertainty assessment, exclusions with reasons, base year, and the factor sources used.
+
+No choice of standard is needed — companies can download either report or both. The extra ISO answers (intended use, person responsible, verification status and body, significance criteria, activity-data uncertainty) are optional fields at the bottom of [Reporting Settings](https://app.menetzero.com/settings/reporting). Anything missing is listed in a yellow box on the report and in the PDF.
+
+PDF access follows the GHG Inventory PDF: watermarked on Free, clean on Scope Basic and above.
+
+### PROCEDURE: Download the ISO 14064-1 report
+
+1. Open **Reports**, then **ISO 14064-1** in the left sidebar.
+2. Pick the **reporting year**.
+3. Read the yellow box if one appears — it lists the disclosures still missing.
+4. To fill them, open **Reporting Settings** and complete the **ISO 14064-1 report** section for the same year. Save.
+5. Return to the report and click **Download PDF**.
+
 ---
 
 ## 9. Disclosures & sustainability reports
@@ -415,6 +433,8 @@ Managed clients usually do not see this directory (their consultant already mana
 | Emission boundary | Which activity types apply at a location |
 | Quick Input / Input Data | Where activity data is entered |
 | GHG Inventory | Aggregated emissions report and exports |
+| ISO 14064-1 | International inventory standard; Categories 1–6 instead of Scopes 1–3, same totals |
+| Grid emission factor | kg CO₂e per kWh of electricity; differs by emirate and year |
 | Watermark | Free-trial stamp on allowed download files |
 | PRY / reporting year | Calendar year you report against |
 | Disclosures | IFRS, GRI, UAE ESG narrative and structured forms |

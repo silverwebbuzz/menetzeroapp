@@ -135,10 +135,16 @@ A: No. For most UAE offices you mainly need utility bills, fuel receipts, and ma
 ## Electricity & UAE bills
 
 Q: How do I enter my DEWA bill?
-A: Quick Input → Scope 2 → Electricity → pick year and location → enter total kWh from the bill (Consumption/Usage), set region Dubai, save. Do not enter the AED amount.
+A: Quick Input → Scope 2 → Electricity → pick year and your Dubai location → enter total kWh from the bill (Consumption/Usage), save. The Dubai grid factor is applied automatically. Do not enter the AED amount.
 
 Q: How do I enter ADDC electricity?
-A: Same as electricity Quick Input, use total kWh and set region Abu Dhabi.
+A: Same steps — pick your Abu Dhabi location and enter total kWh. The Abu Dhabi factor for that year is applied automatically.
+
+Q: Do I need to choose a region for electricity?
+A: No. MENetZero takes the emirate from the location's city, or your company's emirate, and applies that emirate's grid factor for the reporting year. Keep each location's city correct.
+
+Q: Which electricity factor is used for my site?
+A: Abu Dhabi sites use EWEC figures for the year (0.187 kg CO₂ per kWh for 2025). Dubai sites use DEWA's figures for the year (0.3833 kg CO₂e per kWh for 2025). Other emirates use the UAE national average (0.3582) until a local factor is published. The factor and source are shown on each entry.
 
 Q: Should I enter the money amount from the bill?
 A: No. Always enter energy or activity units — kWh, litres, km, kg — never AED.
@@ -239,6 +245,24 @@ A: Enter Quick Input data first for that location and year. Reports only aggrega
 
 Q: Which year does the report use?
 A: Select the reporting year on the reports page. Entries must be tagged to that year in Quick Input.
+
+Q: Is there an ISO 14064-1 report?
+A: Yes. Sidebar → Reports → ISO 14064-1, or https://app.menetzero.com/reports/iso-14064 — pick the year and download the PDF. It covers the whole company, all locations together.
+
+Q: Do I choose GHG Protocol or ISO 14064-1?
+A: No choice needed. Both reports use the same entries and give the same total. The GHG Protocol report groups by Scope 1, 2 and 3; the ISO report groups by Categories 1 to 6 and adds emissions per gas, uncertainty and exclusions.
+
+Q: What does the ISO 14064-1 report need from me?
+A: Your entries, plus a few answers in Reporting Settings under "ISO 14064-1 report": intended use, person responsible, verification status and body, significance criteria, and how accurate your quantities are. Anything missing is listed on the report until you fill it in.
+
+Q: How is uncertainty calculated in the ISO report?
+A: Each entry combines the accuracy of your quantity (5% by default, changeable in Reporting Settings) with a standard range for its emission factor type, then entries are combined statistically. The assumptions are printed in the report.
+
+Q: Which package do I need for the ISO 14064-1 PDF?
+A: The same as the GHG Inventory PDF. On Free the download is watermarked; Scope Basic and above give a clean file.
+
+Q: Does MENetZero produce the EAD Facility-Level MRV template?
+A: Not yet. EAD's programme covers large industrial facilities' Scope 1 emissions. If your facility is in scope, contact us and we will help prepare the data.
 
 ---
 
@@ -391,6 +415,9 @@ A: https://app.menetzero.com/quick-input/entries
 
 Q: Where is GHG Inventory?
 A: https://app.menetzero.com/reports
+
+Q: Where is the ISO 14064-1 report?
+A: https://app.menetzero.com/reports/iso-14064
 
 Q: Where is Disclosures?
 A: https://app.menetzero.com/disclosures

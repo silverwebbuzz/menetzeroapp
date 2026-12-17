@@ -13,6 +13,7 @@ use App\Services\EmissionCalculationService;
 use App\Services\GridRegionResolver;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use RuntimeException;
 use Tests\TestCase;
 
 /**
@@ -319,5 +320,88 @@ class GridEmissionFactorTest extends TestCase
 
         $this->assertEqualsWithDelta(3582.0, (float) MeasurementData::find(1)->calculated_co2e, 1e-6);
         $this->assertEqualsWithDelta(4041.0, (float) MeasurementData::find(2)->calculated_co2e, 1e-6);
+    }
+
+    // --- DEWA Dubai series ---------------------------------------------------
+
+    private const DEWA_MIGRATION = 'database/migrations/2026_12_17_000004_add_dewa_dubai_grid_factors.php';
+
+    private function runDewaMigration(string $direction): void
+    {
+        (require base_path(self::DEWA_MIGRATION))->{$direction}();
+    }
+
+    public function test_dewa_migration_loads_the_published_series_and_retires_0_4041(): void
+    {
+        $this->runDewaMigration('up');
+
+        $dewa = EmissionFactor::where('region', 'Dubai')->where('source_reference', 'like', 'DEWA Sustainability Report 2025%')
+            ->orderBy('valid_from')->get();
+
+        $this->assertSame(['0.429300', '0.403500', '0.397900', '0.404500', '0.383300'], $dewa->pluck('factor_value')->all());
+        $this->assertSame($dewa->pluck('factor_value')->all(), $dewa->pluck('total_co2e_factor')->all());
+        // CO2e, not CO2: no per-gas split is claimed.
+        $this->assertTrue($dewa->every(fn ($f) => $f->co2_factor === null && $f->is_default && $f->is_active));
+        $this->assertSame(0, (int) DB::table('emission_factors')->where('id', 10001)->value('is_default'));
+        $this->assertSame(1, (int) DB::table('emission_factors')->where('id', 10001)->value('is_active'));
+
+        // Abu Dhabi and the national rows are untouched.
+        $this->assertSame('0.187000', $this->select('Abu Dhabi', 2025)->factor_value);
+        $this->assertSame(10004, $this->select('UAE', 2025)->id);
+    }
+
+    public function test_dubai_takes_the_dewa_edition_for_the_reporting_year(): void
+    {
+        $this->runDewaMigration('up');
+
+        $this->assertSame('0.383300', $this->select('Dubai', 2025)->factor_value);
+        $this->assertSame('0.404500', $this->select('Dubai', 2024)->factor_value);
+        $this->assertSame('0.397900', $this->select('Dubai', 2023)->factor_value);
+        $this->assertSame('0.429300', $this->select('Dubai', 2021)->factor_value);
+        $this->assertSame('0.383300', $this->select('Dubai', 2026)->factor_value);
+        $this->assertSame('0.429300', $this->select('Dubai', 2019)->factor_value);
+    }
+
+    public function test_dewa_migration_is_idempotent_and_refuses_to_roll_back_under_entries(): void
+    {
+        $this->runDewaMigration('up');
+        $this->runDewaMigration('up');
+        $this->assertSame(5, EmissionFactor::where('source_reference', 'like', 'DEWA Sustainability Report 2025%')->count());
+
+        $this->runDewaMigration('down');
+        $this->assertSame(0, EmissionFactor::where('source_reference', 'like', 'DEWA Sustainability Report 2025%')->count());
+        $this->assertSame(1, (int) DB::table('emission_factors')->where('id', 10001)->value('is_default'));
+
+        $this->runDewaMigration('up');
+        $this->entry(1, 13, 2025, self::ELECTRICITY, 10000, 'kWh', $this->select('Dubai', 2025)->id, 3833.0);
+
+        $this->expectException(RuntimeException::class);
+        $this->runDewaMigration('down');
+    }
+
+    public function test_recalculate_moves_dubai_entries_onto_their_year(): void
+    {
+        $this->entry(1, 13, 2025, self::ELECTRICITY, 10000, 'kWh', 10001, 4041.0);   // Dubai 2025 -> 0.3833
+        $this->entry(2, 21, 2024, self::ELECTRICITY, 10000, 'kWh', 10001, 4041.0);   // Dubai 2024 -> 0.4045
+        $this->entry(3, 32, 2025, self::ELECTRICITY, 10000, 'kWh', 10001, 4041.0);   // saved as Dubai, location silent
+        $this->runDewaMigration('up');
+
+        $this->artisan('emissions:recalculate', ['--apply' => true])->assertSuccessful();
+
+        $this->assertEqualsWithDelta(3833.0, (float) MeasurementData::find(1)->calculated_co2e, 1e-6);
+        $this->assertEqualsWithDelta(4045.0, (float) MeasurementData::find(2)->calculated_co2e, 1e-6);
+        $this->assertEqualsWithDelta(3833.0, (float) MeasurementData::find(3)->calculated_co2e, 1e-6);
+        $this->assertSame('Dubai', EmissionFactor::find(MeasurementData::find(3)->emission_factor_id)->region);
+    }
+
+    public function test_dewa_grid_cooling_follows_the_dewa_year(): void
+    {
+        $this->runDewaMigration('up');
+
+        $controller = app(QuickInputController::class);
+        $method = new \ReflectionMethod($controller, 'resolveHeatSteamCoolingEmissionFactor');
+
+        $this->assertEqualsWithDelta(0.3833, $method->invoke($controller, new Request(['emission_factor_methodology' => 'dewa_grid', 'fiscal_year' => 2025])), 1e-9);
+        $this->assertEqualsWithDelta(0.3979, $method->invoke($controller, new Request(['emission_factor_methodology' => 'dewa_grid', 'fiscal_year' => 2023])), 1e-9);
     }
 }

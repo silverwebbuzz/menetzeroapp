@@ -196,18 +196,22 @@ return [
                     'caption' => 'Aggregated tCO₂e by scope and category from your Quick Input entries.',
                 ],
             ],
-            'body' => 'The GHG Inventory report aggregates all entered data by scope, category, and location for your selected reporting year. Export to Excel or PDF for auditors, MOCCAE submissions, or internal review. On Free, allowed downloads are watermarked trial files — upgrade to Carbon or higher for clean official exports.',
+            'body' => 'The GHG Inventory report aggregates all entered data by scope, category, and location for your selected reporting year. Export to Excel or PDF for auditors, MOCCAE submissions, or internal review. The ISO 14064-1 report shows the same entries for the whole company, grouped into ISO Categories 1–6, with emissions per gas, uncertainty and exclusions — no need to choose a standard, both use the same data. On Free, allowed downloads are watermarked trial files — upgrade to Carbon or higher for clean official exports.',
             'steps' => [
                 'Select reporting year and filters on the reports page.',
                 'Review scope totals and activity breakdown.',
                 'Export Excel for working papers or PDF for sharing.',
                 'IEQT export available where configured for UAE reporting formats.',
+                'For an ISO 14064-1 report, open Reports → ISO 14064-1, pick the year and download the PDF.',
             ],
             'tips' => [
                 'Watermarked Free downloads are for exploration only — not for official filings.',
+                'Electricity factors follow each location\'s emirate and the reporting year — keep every location\'s city correct.',
+                'The ISO report lists any missing disclosures; fill them in the ISO 14064-1 section of Reporting Settings.',
             ],
             'links' => [
                 ['route' => 'reports.index', 'label' => 'GHG Inventory'],
+                ['route' => 'reports.iso14064', 'label' => 'ISO 14064-1 report'],
             ],
         ],
         [
