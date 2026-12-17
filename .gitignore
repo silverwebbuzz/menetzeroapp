@@ -53,3 +53,5 @@ reference-material/
 /documentation/*.xlsx
 /Menetzero-Redesign/
 /.claude/
+/graphify-out/
+*.log
