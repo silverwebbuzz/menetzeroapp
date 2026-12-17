@@ -56,3 +56,11 @@ reference-material/
 /.claude/
 /graphify-out/
 *.log
+
+# EAD material (workshop deck is marked Confidential; template/guidance are
+# EAD-issued). Reference only, never committed.
+documentation/ead/
+
+# Client-facing company profile PDF. Generated outside the app and sent to
+# clients directly, so it is kept out of the repo.
+documentation/MENetZero_Company_Profile.pdf
