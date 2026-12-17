@@ -404,4 +404,21 @@ class GridEmissionFactorTest extends TestCase
         $this->assertEqualsWithDelta(0.3833, $method->invoke($controller, new Request(['emission_factor_methodology' => 'dewa_grid', 'fiscal_year' => 2025])), 1e-9);
         $this->assertEqualsWithDelta(0.3979, $method->invoke($controller, new Request(['emission_factor_methodology' => 'dewa_grid', 'fiscal_year' => 2023])), 1e-9);
     }
+
+    public function test_recalculate_settles_after_one_apply_despite_stored_rounding(): void
+    {
+        // 1234.5678 m3 x 2.02633 has more places than the decimal:4 column
+        // keeps, which used to show as a change on every run.
+        $this->entry(1, 11, 2025, self::NATURAL_GAS, 1234.5678, 'cubic metres', 75, 1.0);
+
+        $this->artisan('emissions:recalculate', ['--apply' => true])
+            ->expectsOutputToContain('Saved 1 entries')
+            ->assertSuccessful();
+
+        $this->artisan('emissions:recalculate')
+            ->doesntExpectOutputToContain('Dry run: nothing was written')
+            ->assertSuccessful();
+
+        $this->assertEqualsWithDelta(1234.5678 * 2.02633, (float) MeasurementData::find(1)->calculated_co2e, 0.00005);
+    }
 }

@@ -41,7 +41,8 @@ class RecalculateEmissionsCommand extends Command
     protected $description = 'Recalculate saved entries against the current emission factors (dry run unless --apply)';
 
     // Below this, a difference is rounding, not a change.
-    private const TOLERANCE_KG = 0.000001;
+    /** Matches the decimal:4 cast on MeasurementData::calculated_co2e. */
+    private const STORED_DECIMALS = 4;
 
     public function handle(
         EmissionCalculationService $calculator,
@@ -94,9 +95,13 @@ class RecalculateEmissionsCommand extends Command
                 continue;
             }
 
-            $old = (float) $entry->calculated_co2e;
-            $new = (float) $result['co2e'];
-            if (abs($new - $old) < self::TOLERANCE_KG && (int) $factor->id === (int) $entry->emission_factor_id) {
+            // MeasurementData casts calculated_co2e to decimal:4, so a value is
+            // saved at 4 places whatever the calculator returns. Comparing at
+            // the calculator's 6 places reported those entries as changed on
+            // every run, forever.
+            $old = round((float) $entry->calculated_co2e, self::STORED_DECIMALS);
+            $new = round((float) $result['co2e'], self::STORED_DECIMALS);
+            if ($new === $old && (int) $factor->id === (int) $entry->emission_factor_id) {
                 continue;
             }
 
