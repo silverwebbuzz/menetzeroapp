@@ -258,6 +258,58 @@ class GridEmissionFactorTest extends TestCase
         $this->assertEqualsWithDelta(2026.33, (float) $measurement->scope_1_co2e, 1e-6);
     }
 
+    public function test_recalculate_skips_orphaned_entries(): void
+    {
+        $this->entry(1, 11, 2025, self::ELECTRICITY, 10000, 'kWh', 10004, 3582.0);
+        // Its measurement is gone: no report reads it, so it is left alone.
+        DB::table('measurement_data')->insert([
+            'id' => 2, 'measurement_id' => 987654, 'emission_source_id' => self::ELECTRICITY, 'field_name' => 'quick_input',
+            'quantity' => 10000, 'unit' => 'kWh', 'calculated_co2e' => 4041.0, 'emission_factor_id' => 10001,
+            'scope' => 'Scope 2', 'scope2_method' => 'location',
+        ]);
+
+        $this->artisan('emissions:recalculate', ['--apply' => true])
+            ->expectsOutputToContain('1 orphaned')
+            ->assertSuccessful();
+
+        $this->assertEqualsWithDelta(1870.0, (float) MeasurementData::find(1)->calculated_co2e, 1e-6);
+        $this->assertEqualsWithDelta(4041.0, (float) MeasurementData::find(2)->calculated_co2e, 1e-6);
+        $this->assertSame(10001, (int) MeasurementData::find(2)->emission_factor_id);
+    }
+
+    public function test_recalculate_keeps_a_saved_emirate_the_location_cannot_confirm(): void
+    {
+        // Location 32 has no recognisable city and its company no emirate; the
+        // entry was saved against Dubai (bulk import names the region).
+        $this->entry(1, 32, 2025, self::ELECTRICITY, 10000, 'kWh', 10001, 4041.0);
+
+        $this->artisan('emissions:recalculate', ['--apply' => true])->assertSuccessful();
+
+        $this->assertSame(10001, (int) MeasurementData::find(1)->emission_factor_id);
+        $this->assertEqualsWithDelta(4041.0, (float) MeasurementData::find(1)->calculated_co2e, 1e-6);
+    }
+
+    public function test_recalculate_groups_errors_instead_of_one_line_each(): void
+    {
+        $this->entry(1, 11, 2025, self::NATURAL_GAS, 10, 'barrels', 75, 1.0);
+        $this->entry(2, 11, 2025, self::NATURAL_GAS, 20, 'barrels', 75, 2.0);
+
+        $this->artisan('emissions:recalculate')
+            ->expectsOutputToContain('2 errors')
+            ->expectsOutputToContain('2 entries: No unit conversion available from barrels to cubic metres')
+            ->assertSuccessful();
+    }
+
+    public function test_dewa_grid_cooling_uses_the_dubai_electricity_factor(): void
+    {
+        $controller = app(QuickInputController::class);
+        $method = new \ReflectionMethod($controller, 'resolveHeatSteamCoolingEmissionFactor');
+
+        $factor = $method->invoke($controller, new Request(['emission_factor_methodology' => 'dewa_grid', 'fiscal_year' => 2025]));
+
+        $this->assertEqualsWithDelta(0.4041, $factor, 1e-9);
+    }
+
     public function test_recalculate_can_be_limited_to_one_company(): void
     {
         $this->entry(1, 11, 2025, self::ELECTRICITY, 10000, 'kWh', 10004, 3582.0);

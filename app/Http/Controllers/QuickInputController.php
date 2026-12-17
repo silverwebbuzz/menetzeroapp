@@ -1801,11 +1801,40 @@ class QuickInputController extends Controller
         }
 
         if ($methodology === 'dewa_grid') {
-            // DEWA Sustainability Report 2023: 0.3979 tCO2e/MWh = 0.3979 kg CO2e/kWh
-            return 0.3979;
+            return $this->dubaiGridFactor($request);
         }
 
         return null;
+    }
+
+    /**
+     * The Dubai grid factor the electricity form uses, for the entry's year.
+     *
+     * This option used a hard-coded 0.3979 labelled "DEWA 2023" while the
+     * electricity factor for Dubai said 0.4041, also "DEWA 2023". Reading the
+     * one factor row keeps the two forms from disagreeing again.
+     */
+    private function dubaiGridFactor(Request $request): ?float
+    {
+        $electricity = EmissionSourceMaster::where('quick_input_slug', 'electricity')
+            ->where('scope', 'Scope 2')
+            ->first();
+
+        if (!$electricity) {
+            return null;
+        }
+
+        $factor = $this->calculationService->selectEmissionFactor($electricity->id, [
+            'region' => 'Dubai',
+            'unit' => 'kWh',
+            'reporting_year' => $request->filled('fiscal_year') ? (int) $request->input('fiscal_year') : null,
+        ]);
+
+        if (!$factor || $factor->region !== 'Dubai') {
+            return null;
+        }
+
+        return (float) ($factor->total_co2e_factor ?? $factor->factor_value);
     }
 
     private function resolveScope2Method(Request $request, EmissionSourceMaster $emissionSource): ?string

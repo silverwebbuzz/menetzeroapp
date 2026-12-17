@@ -24,7 +24,8 @@ use Illuminate\Support\Facades\DB;
  *
  * What is never touched: entries with a user-supplied factor (market-based
  * supplier factors, custom heat/steam/cooling), because that number is the
- * user's, not ours.
+ * user's, not ours; and orphaned entries whose measurement or location has
+ * been deleted, which no report reads.
  *
  * Dry run by default. Totals may already have been reported to a regulator, so
  * --apply is a deliberate, per-company decision.
@@ -63,9 +64,15 @@ class RecalculateEmissionsCommand extends Command
         }
 
         $changes = [];
-        $skipped = ['user factor' => 0, 'factor missing' => 0, 'error' => 0];
+        $skipped = ['orphaned' => 0, 'user factor' => 0, 'factor missing' => 0, 'error' => 0];
+        $errors = [];
 
         foreach ($query->cursor() as $entry) {
+            if (!$entry->measurement?->location) {
+                $skipped['orphaned']++;
+                continue;
+            }
+
             if ($entry->supplier_emission_factor !== null) {
                 $skipped['user factor']++;
                 continue;
@@ -80,8 +87,10 @@ class RecalculateEmissionsCommand extends Command
             try {
                 $result = $calculator->calculateCO2e((float) $entry->quantity, $factor, $entry->unit);
             } catch (\Throwable $e) {
+                // Grouped, not one line per entry: a bad unit conversion
+                // repeats across hundreds of rows and buries the summary.
                 $skipped['error']++;
-                $this->warn("Entry {$entry->id}: {$e->getMessage()}");
+                $errors[$e->getMessage()][] = $entry->id;
                 continue;
             }
 
@@ -94,7 +103,7 @@ class RecalculateEmissionsCommand extends Command
             $changes[] = [$entry, $factor, $result, $old, $new];
         }
 
-        $this->report($changes, $skipped);
+        $this->report($changes, $skipped, $errors);
 
         if (!$changes) {
             return self::SUCCESS;
@@ -141,10 +150,18 @@ class RecalculateEmissionsCommand extends Command
             && $entry->scope2_method !== 'market';
 
         if ($isLocationBasedGrid) {
-            $location = $entry->measurement?->location;
+            $region = $gridRegions->regionFor($source->id, $entry->measurement->location);
+
+            // Location says nothing about the emirate, but the entry was saved
+            // against one (bulk import lets the user name it): keep that
+            // emirate rather than fall back to the national average.
+            $savedRegion = EmissionFactor::whereKey($entry->emission_factor_id)->value('region');
+            if ($region === GridRegionResolver::NATIONAL && $savedRegion && $savedRegion !== GridRegionResolver::NATIONAL) {
+                $region = $savedRegion;
+            }
 
             return $calculator->selectEmissionFactor($source->id, [
-                'region' => $gridRegions->regionFor($source->id, $location),
+                'region' => $region,
                 'unit' => $entry->unit,
                 'reporting_year' => $entry->measurement?->fiscal_year,
             ]);
@@ -153,7 +170,7 @@ class RecalculateEmissionsCommand extends Command
         return EmissionFactor::where('id', $entry->emission_factor_id)->where('is_active', true)->first();
     }
 
-    private function report(array $changes, array $skipped): void
+    private function report(array $changes, array $skipped, array $errors): void
     {
         $byCompany = [];
         foreach ($changes as [$entry, , , $old, $new]) {
@@ -196,8 +213,13 @@ class RecalculateEmissionsCommand extends Command
         }
 
         $this->line(sprintf(
-            'Skipped: %d with a user-supplied factor, %d whose factor is missing or inactive, %d errors.',
-            $skipped['user factor'], $skipped['factor missing'], $skipped['error']
+            'Skipped: %d orphaned (measurement or location deleted), %d with a user-supplied factor, %d whose factor is missing or inactive, %d errors.',
+            $skipped['orphaned'], $skipped['user factor'], $skipped['factor missing'], $skipped['error']
         ));
+
+        foreach ($errors as $message => $ids) {
+            $this->warn(sprintf('%d entries: %s', count($ids), $message));
+            $this->line('  Entry ids: '.implode(', ', array_slice($ids, 0, 20)).(count($ids) > 20 ? ', ...' : ''));
+        }
     }
 }
