@@ -1,9 +1,12 @@
 -- MENetZero baseline schema.
--- Generated from the live database (silverwebbuzz_in_menetzero(12).sql), 2026-09-03.
+-- Generated from the live database (silverwebbuzz_in_menetzero(13).sql), 2026-12-17.
 --
 -- This file IS the schema. Laravel loads it on `migrate` against an empty
--- database, then runs only the migrations dated after the baseline.
+-- database, then runs only the migrations not listed in the `migrations` rows
+-- at the end of this file.
 -- Do not edit by hand: regenerate with `php artisan schema:dump`.
+--
+-- Structure only, plus the `migrations` rows: no other table's data.
 
 SET FOREIGN_KEY_CHECKS=0;
 
@@ -170,6 +173,7 @@ CREATE TABLE `client_subscriptions` (
   `billing_cycle` enum('annual','monthly') DEFAULT 'annual',
   `started_at` datetime NOT NULL,
   `expires_at` datetime NOT NULL,
+  `reporting_year` smallint(5) UNSIGNED DEFAULT NULL COMMENT 'The single fiscal year this term entitles. Null = fall back to started_at year.',
   `auto_renew` tinyint(1) DEFAULT 1,
   `payment_method` varchar(50) DEFAULT NULL,
   `stripe_subscription_id` varchar(255) DEFAULT NULL,
@@ -177,7 +181,7 @@ CREATE TABLE `client_subscriptions` (
   `metadata` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
-  `active_company_key` bigint(20) UNSIGNED GENERATED ALWAYS AS (if(`status` = 'active',`company_id`,NULL)) STORED
+  `active_company_key` bigint(20) UNSIGNED GENERATED ALWAYS AS (if(`status` = 'active',`company_id`,NULL)) VIRTUAL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE `climate_opportunities` (
@@ -321,6 +325,7 @@ CREATE TABLE `consultants` (
   `avatar` varchar(255) DEFAULT NULL,
   `provider` varchar(20) DEFAULT NULL,
   `password` varchar(255) DEFAULT NULL,
+  `password_set_at` timestamp NULL DEFAULT NULL,
   `phone` varchar(30) DEFAULT NULL,
   `company_name` varchar(255) NOT NULL,
   `trade_license_number` varchar(80) DEFAULT NULL,
@@ -873,6 +878,12 @@ CREATE TABLE `payment_gateways` (
   `label` varchar(255) NOT NULL,
   `is_enabled` tinyint(1) NOT NULL DEFAULT 0,
   `mode` varchar(255) NOT NULL DEFAULT 'test',
+  `test_key_id` text DEFAULT NULL,
+  `test_key_secret` text DEFAULT NULL,
+  `test_webhook_secret` text DEFAULT NULL,
+  `live_key_id` text DEFAULT NULL,
+  `live_key_secret` text DEFAULT NULL,
+  `live_webhook_secret` text DEFAULT NULL,
   `key_id` text DEFAULT NULL,
   `key_secret` text DEFAULT NULL,
   `webhook_secret` text DEFAULT NULL,
@@ -1149,6 +1160,7 @@ CREATE TABLE `users` (
   `designation` varchar(255) DEFAULT NULL,
   `email_verified_at` timestamp NULL DEFAULT NULL,
   `password` varchar(255) NOT NULL,
+  `password_set_at` timestamp NULL DEFAULT NULL,
   `company_id` bigint(20) UNSIGNED DEFAULT NULL,
   `role` enum('admin','company_admin','company_user') NOT NULL DEFAULT 'company_user',
   `custom_role_id` bigint(20) UNSIGNED DEFAULT NULL,
@@ -1616,10 +1628,10 @@ ALTER TABLE `client_billing_methods`
   MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
 
 ALTER TABLE `client_payment_transactions`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=17;
 
 ALTER TABLE `client_subscriptions`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=21;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=23;
 
 ALTER TABLE `climate_opportunities`
   MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=154;
@@ -1628,16 +1640,16 @@ ALTER TABLE `climate_risks`
   MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=154;
 
 ALTER TABLE `companies`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=92;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=99;
 
 ALTER TABLE `company_custom_roles`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=89;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=113;
 
 ALTER TABLE `company_custom_role_permissions`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1808;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2300;
 
 ALTER TABLE `company_disclosures`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1229;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1231;
 
 ALTER TABLE `company_invitations`
   MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
@@ -1646,7 +1658,7 @@ ALTER TABLE `company_reporting_settings`
   MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=61;
 
 ALTER TABLE `consultants`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=63;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=64;
 
 ALTER TABLE `consultant_client_engagements`
   MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=56;
@@ -1664,7 +1676,7 @@ ALTER TABLE `consultant_public_inquiries`
   MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 ALTER TABLE `consultant_subscriptions`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=29;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=30;
 
 ALTER TABLE `consultant_subscription_addons`
   MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
@@ -1703,13 +1715,13 @@ ALTER TABLE `hris_kpi_import_logs`
   MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=52;
 
 ALTER TABLE `invoices`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 ALTER TABLE `jobs`
   MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
 
 ALTER TABLE `locations`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=172;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=173;
 
 ALTER TABLE `location_emission_boundaries`
   MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=469;
@@ -1721,16 +1733,16 @@ ALTER TABLE `material_sustainability_topics`
   MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=511;
 
 ALTER TABLE `measurements`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=202;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=203;
 
 ALTER TABLE `measurement_audit_trail`
   MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=316;
 
 ALTER TABLE `measurement_data`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1911;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1915;
 
 ALTER TABLE `migrations`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
 ALTER TABLE `payment_gateways`
   MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
@@ -1769,13 +1781,13 @@ ALTER TABLE `structural_changes`
   MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
 
 ALTER TABLE `subscription_coupons`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 ALTER TABLE `subscription_coupon_redemptions`
   MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
 
 ALTER TABLE `subscription_plans`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=27;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=62;
 
 ALTER TABLE `supply_chain_suppliers`
   MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=205;
@@ -1790,13 +1802,13 @@ ALTER TABLE `usage_tracking`
   MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
 
 ALTER TABLE `users`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=48;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=57;
 
 ALTER TABLE `user_active_context`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=33;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=40;
 
 ALTER TABLE `user_company_roles`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=41;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=48;
 
 ALTER TABLE `admin_package_assignments`
   ADD CONSTRAINT `admin_package_assignments_admin_id_foreign` FOREIGN KEY (`admin_id`) REFERENCES `admins` (`id`) ON DELETE SET NULL,
@@ -1989,5 +2001,14 @@ ALTER TABLE `user_company_roles`
   ADD CONSTRAINT `fk_user_company_roles_company` FOREIGN KEY (`company_id`) REFERENCES `companies` (`id`) ON DELETE CASCADE,
   ADD CONSTRAINT `fk_user_company_roles_role` FOREIGN KEY (`company_custom_role_id`) REFERENCES `company_custom_roles` (`id`) ON DELETE CASCADE,
   ADD CONSTRAINT `fk_user_company_roles_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
+
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES
+(1, '2026_09_03_000000_baseline_schema', 1),
+(2, '2026_09_04_000000_add_reporting_year_to_client_subscriptions', 2),
+(3, '2026_09_07_000000_add_password_set_at_to_users', 3),
+(4, '2026_09_08_000000_split_payment_gateway_keys_by_mode', 4),
+(5, '2026_10_13_000000_correct_emission_factors_to_2026', 5),
+(6, '2026_12_17_000000_add_ewec_abu_dhabi_grid_factors', 6),
+(7, '2026_12_17_000001_make_client_subscriptions_active_key_virtual', 6);
 
 SET FOREIGN_KEY_CHECKS=1;

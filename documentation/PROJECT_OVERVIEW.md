@@ -2,7 +2,7 @@
 
 A working map of the codebase so anyone (you or a new collaborator) can get productive fast. This is a **carbon emissions tracking / ESG reporting SaaS** built on Laravel 12.
 
-> Companion SQL dump from production lives at `silverwebbuzz_in_menetzero(5).sql` (root). It is gitignored — import it locally to populate master tables (emission sources, factors, GWP values, unit conversions, industry labels, etc.).
+> The schema is `database/schema/mysql-schema.sql` (structure only, see [DATABASE_SCHEMA.md](./DATABASE_SCHEMA.md)). Master data (emission sources, factors, GWP values, unit conversions, industry labels) is not in the repo: take a phpMyAdmin export from production when you need it, keep it outside the project folder, and delete it afterwards — it contains live client data.
 
 ---
 
@@ -17,7 +17,7 @@ A working map of the codebase so anyone (you or a new collaborator) can get prod
 | Excel | `maatwebsite/excel` |
 | PDF | `barryvdh/laravel-dompdf` |
 | Syntax highlighting | `phiki/phiki` |
-| DB | MySQL (see `silverwebbuzz_in_menetzero(5).sql`) |
+| DB | MariaDB 10.9 in production (schema: `database/schema/mysql-schema.sql`) |
 
 Composer entry: [composer.json](../composer.json).
 
@@ -84,9 +84,7 @@ menetzeroapp/
 ├── public/                          index.php, built assets
 ├── storage/                         logs, framework cache, app/public
 ├── documentation/                   (this folder) — gitignored
-├── silverwebbuzz_in_menetzero(5).sql   latest prod DB dump (gitignored)
 ├── SYSTEM_DOCUMENTATION_COMPLETE.md    pre-existing Quick Input spec (gitignored)
-├── DATABASE_SETUP_COMPLETE.sql         pre-existing DB setup script (gitignored)
 ├── composer.json / composer.lock
 ├── artisan
 ├── deploy.sh
@@ -180,7 +178,7 @@ Migrations fall into three tranches (run in this order):
 2. **2025-01 batch** — emission sources, boundaries, measurements, audit trail.
 3. **2025-09 → 2025-10 batch** — companies, carbon_emissions, carbon_calculations, facilities, typed data tables (energy, transport, industrial, waste, agriculture), reports, subscriptions, locations, UAE-specific company fields, user profile fields, business subcategory.
 
-Also see `DATABASE_SETUP_COMPLETE.sql` (gitignored) for an all-in-one setup script and `silverwebbuzz_in_menetzero(5).sql` for the latest prod dump.
+The current schema is `database/schema/mysql-schema.sql`; see [DATABASE_SCHEMA.md](./DATABASE_SCHEMA.md).
 
 Seeders: `AdminSeeder` (creates super-admin), `BasicDataSeeder`, `SimpleUaeSeeder` (UAE-specific reference data), `DatabaseSeeder` (orchestrator).
 
@@ -307,8 +305,8 @@ php artisan key:generate
 # 4a. Fresh schema via migrations + seeders
 php artisan migrate --seed
 
-# 4b. OR import the prod dump (gives you real master data)
-mysql -u <user> -p <db_name> < "silverwebbuzz_in_menetzero(5).sql"
+# 4b. OR import a fresh phpMyAdmin export from production for real master data
+#     (keep it outside the project folder; delete it when done)
 
 # 5. Build assets
 npm run dev        # or: npm run build
@@ -342,4 +340,4 @@ Default super-admin is seeded by `AdminSeeder` — check that file for credentia
 - User model (auth/permissions): [app/Models/User.php](../app/Models/User.php)
 - **Payment gateway (Razorpay):** [PAYMENT_GATEWAYS.md](./PAYMENT_GATEWAYS.md)
 - Pre-existing Quick Input spec: [SYSTEM_DOCUMENTATION_COMPLETE.md](../SYSTEM_DOCUMENTATION_COMPLETE.md)
-- Latest DB dump: [silverwebbuzz_in_menetzero(5).sql](<../silverwebbuzz_in_menetzero(5).sql>)
+- Schema: [mysql-schema.sql](../database/schema/mysql-schema.sql) and [DATABASE_SCHEMA.md](./DATABASE_SCHEMA.md)

@@ -1,6 +1,6 @@
 # Database schema
 
-76 tables, as of the 2026-09-03 baseline. The authoritative definition is
+76 tables, as of the 2026-12-17 baseline (first squashed 2026-09-03). The authoritative definition is
 `database/schema/mysql-schema.sql`, dumped from the live database.
 
 ## How migrations work here
@@ -16,6 +16,21 @@ baseline.
 **From here on, every schema change is a new migration dated after the baseline.**
 Never edit `mysql-schema.sql` to make a change — regenerate it (`php artisan
 schema:dump`) only when squashing again, which should be rare.
+
+### Regenerated 2026-12-17
+
+The 2026-09-03 file could not be loaded into an empty database:
+`client_subscriptions.active_company_key` was a STORED generated column built
+from `company_id`, which also has an `ON DELETE CASCADE` foreign key, and
+MariaDB refuses that pair on a fresh load. Migration
+`2026_12_17_000001_make_client_subscriptions_active_key_virtual` made the
+column VIRTUAL (same unique rule, cascade kept), and the baseline was
+regenerated from the live database afterwards.
+
+The file now ends with the `migrations` rows up to that point, so a fresh
+`migrate` loads the schema and runs only what came later. When regenerating
+from a phpMyAdmin export, keep structure and the `migrations` rows only:
+never another table's data.
 
 ### Why the squash was necessary
 

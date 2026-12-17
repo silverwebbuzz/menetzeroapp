@@ -10,12 +10,19 @@ use Illuminate\Support\Facades\Schema;
  * Sweeps up rows left behind by company deletions made BEFORE
  * OrganisationDeletionService covered them.
  *
- * Three kinds of leftover, all invisible to a foreign key:
+ * Four kinds of leftover, all invisible to a foreign key:
  *   consultants                -- agency_company_id is nullOnDelete, so a
  *                                 deleted agency left a working login whose
  *                                 agency link is now simply null
  *   invoices                   -- company_id has no foreign key at all
  *   admin_package_assignments  -- raw integer columns
+ *   measurement_data           -- had no foreign key to measurements, so the
+ *                                 cascade company -> location -> measurement
+ *                                 stopped there and left every entry behind.
+ *                                 No report reads them (reports go through
+ *                                 measurements). Migration
+ *                                 2026_12_17_000002 adds the missing key and
+ *                                 will not run until these are gone.
  *
  * Defaults to a dry run. Nothing is deleted without --force.
  */
@@ -45,6 +52,14 @@ class CleanupOrphanedOrganisationData extends Command
         $total += $this->sweep(
             'admin_package_assignments',
             fn () => DB::table('admin_package_assignments')->whereNotIn('company_id', $companyIds),
+            $force
+        );
+
+        $total += $this->sweep(
+            'measurement_data',
+            fn () => DB::table('measurement_data')->whereNotExists(
+                fn ($q) => $q->select(DB::raw(1))->from('measurements')->whereColumn('measurements.id', 'measurement_data.measurement_id')
+            ),
             $force
         );
 

@@ -30,8 +30,9 @@ yarn-error.log
 
 # The schema baseline IS the schema (see documentation/DATABASE_SCHEMA.md).
 # It is not a dump to be ignored -- without it the database cannot be rebuilt.
+# Only that one file: phpMyAdmin exports downloaded here carry live data.
 !database/schema/
-!database/schema/*.sql
+!database/schema/mysql-schema.sql
 
 # One-off cleanup / data-fix scripts run by hand on the server. These are
 # reviewed changes, not dumps -- an unreviewed DROP TABLE is exactly what
