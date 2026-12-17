@@ -46,7 +46,29 @@ class CompanyReportingSetting extends Model
         'intensity_denominator_value',
         'intensity_denominator_unit',
         'recalculation_threshold_percent',
+        'iso_intended_use',
+        'iso_responsible_person',
+        'iso_verification_status',
+        'iso_verifier',
+        'iso_significance_criteria',
+        'iso_activity_uncertainty_percent',
+        'iso_uncertainty_notes',
     ];
+
+    /** ISO 14064-1 clause 9.3.1 asks whether, and to what level, the inventory was verified. */
+    public const ISO_VERIFICATION_STATUSES = [
+        'none' => 'Not verified',
+        'planned' => 'Verification planned',
+        'limited' => 'Verified — limited assurance',
+        'reasonable' => 'Verified — reasonable assurance',
+    ];
+
+    /**
+     * Uncertainty assumed for activity data (meter readings, invoices) when the
+     * company has not set its own. Metered and invoiced quantities are usually
+     * within a few percent; the ISO report states this assumption openly.
+     */
+    public const ISO_DEFAULT_ACTIVITY_UNCERTAINTY = 5.0;
 
     /** Denominators offered for GHG intensity (tCO2e per unit). */
     public const INTENSITY_DENOMINATORS = [
@@ -62,6 +84,7 @@ class CompanyReportingSetting extends Model
         'intensity_denominator_value' => 'decimal:4',
         'recalculation_threshold_percent' => 'decimal:2',
         'scope3_category_policy' => 'array',
+        'iso_activity_uncertainty_percent' => 'decimal:2',
     ];
 
     public function company(): BelongsTo

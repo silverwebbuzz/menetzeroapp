@@ -164,6 +164,74 @@
                     </div>
                 </div>
 
+                {{-- Optional. The GHG Protocol and ISO 14064-1 reports are built
+                     from the same entries and the settings above; these are the
+                     few extra disclosures only the ISO report asks for. --}}
+                <div class="border-t border-gray-200 pt-4">
+                    <h4 class="text-sm font-semibold text-gray-900 mb-1">ISO 14064-1 report (optional)</h4>
+                    <p class="text-xs text-gray-500 mb-4">
+                        Only needed if you produce the ISO 14064-1 report. The same data feeds both reports;
+                        nothing above changes. Anything left blank is flagged in the report as missing.
+                    </p>
+
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Intended use and users of the report</label>
+                            <textarea name="iso_intended_use" rows="2" class="w-full border border-gray-300 rounded-lg px-3 py-2"
+                                      placeholder="e.g. Annual GHG disclosure to the board, customers and the verification body">{{ old('iso_intended_use', $settings->iso_intended_use) }}</textarea>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Person responsible for the inventory</label>
+                                <input type="text" name="iso_responsible_person" maxlength="191"
+                                       value="{{ old('iso_responsible_person', $settings->iso_responsible_person) }}"
+                                       placeholder="Name, role"
+                                       class="w-full border border-gray-300 rounded-lg px-3 py-2">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Verification status</label>
+                                <select name="iso_verification_status" class="w-full border border-gray-300 rounded-lg px-3 py-2">
+                                    <option value="">— not stated —</option>
+                                    @foreach(\App\Models\CompanyReportingSetting::ISO_VERIFICATION_STATUSES as $value => $label)
+                                        <option value="{{ $value }}" @selected(old('iso_verification_status', $settings->iso_verification_status) === $value)>{{ $label }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Verification body</label>
+                                <input type="text" name="iso_verifier" maxlength="191"
+                                       value="{{ old('iso_verifier', $settings->iso_verifier) }}"
+                                       placeholder="If verified or planned"
+                                       class="w-full border border-gray-300 rounded-lg px-3 py-2">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Significance criteria for indirect emissions</label>
+                            <textarea name="iso_significance_criteria" rows="2" class="w-full border border-gray-300 rounded-lg px-3 py-2"
+                                      placeholder="e.g. Indirect sources are significant if above 1% of total emissions, or required by a customer or regulator">{{ old('iso_significance_criteria', $settings->iso_significance_criteria) }}</textarea>
+                            <p class="text-xs text-gray-500 mt-1">Clause 5.2.3: how you decided which indirect emissions to include. Excluded categories and reasons come from the Scope 3 list above.</p>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Activity data uncertainty (±%)</label>
+                                <input type="number" step="0.01" min="0" max="100" name="iso_activity_uncertainty_percent"
+                                       value="{{ old('iso_activity_uncertainty_percent', $settings->iso_activity_uncertainty_percent) }}"
+                                       placeholder="{{ \App\Models\CompanyReportingSetting::ISO_DEFAULT_ACTIVITY_UNCERTAINTY }}"
+                                       class="w-full border border-gray-300 rounded-lg px-3 py-2">
+                                <p class="text-xs text-gray-500 mt-1">How accurate your quantities are. Default {{ \App\Models\CompanyReportingSetting::ISO_DEFAULT_ACTIVITY_UNCERTAINTY }}% suits meter readings and invoices; use more if quantities are estimated.</p>
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Uncertainty notes</label>
+                                <textarea name="iso_uncertainty_notes" rows="3" class="w-full border border-gray-300 rounded-lg px-3 py-2"
+                                          placeholder="Main sources of uncertainty and how they are being reduced">{{ old('iso_uncertainty_notes', $settings->iso_uncertainty_notes) }}</textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="flex justify-end">
                     <button type="submit" class="btn btn-primary">Save settings</button>
                 </div>

@@ -69,6 +69,13 @@ class CompanyReportingSettingsController extends Controller
             'scope3_included.*' => 'integer|min:1|max:15',
             'scope3_reason' => 'nullable|array',
             'scope3_reason.*' => 'nullable|string|max:500',
+            'iso_intended_use' => 'nullable|string|max:2000',
+            'iso_responsible_person' => 'nullable|string|max:191',
+            'iso_verification_status' => 'nullable|in:' . implode(',', array_keys(CompanyReportingSetting::ISO_VERIFICATION_STATUSES)),
+            'iso_verifier' => 'nullable|string|max:191',
+            'iso_significance_criteria' => 'nullable|string|max:2000',
+            'iso_activity_uncertainty_percent' => 'nullable|numeric|min:0|max:100',
+            'iso_uncertainty_notes' => 'nullable|string|max:2000',
         ]);
 
         $policy = [];
@@ -99,6 +106,13 @@ class CompanyReportingSettingsController extends Controller
                     ?: (CompanyReportingSetting::INTENSITY_DENOMINATORS[$validated['intensity_denominator_type'] ?? '']['unit'] ?? null),
                 'gwp_version' => $validated['gwp_version'],
                 'scope3_category_policy' => $policy,
+                'iso_intended_use' => $validated['iso_intended_use'] ?? null,
+                'iso_responsible_person' => $validated['iso_responsible_person'] ?? null,
+                'iso_verification_status' => $validated['iso_verification_status'] ?? null,
+                'iso_verifier' => $validated['iso_verifier'] ?? null,
+                'iso_significance_criteria' => $validated['iso_significance_criteria'] ?? null,
+                'iso_activity_uncertainty_percent' => $validated['iso_activity_uncertainty_percent'] ?? null,
+                'iso_uncertainty_notes' => $validated['iso_uncertainty_notes'] ?? null,
             ]
         );
 

@@ -375,6 +375,14 @@ return [
                     'year' => false,
                 ],
                 [
+                    'label' => 'ISO 14064-1',
+                    'icon' => 'doc',
+                    'route' => 'reports.iso14064',
+                    'gate' => 'reports',
+                    'active' => ['reports.iso14064'],
+                    'year' => true,
+                ],
+                [
                     'label' => 'Disclosure hub',
                     'icon' => 'grid',
                     'route' => 'disclosures.hub',

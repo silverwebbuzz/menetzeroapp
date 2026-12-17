@@ -568,6 +568,8 @@ Route::middleware([
         Route::get('/export/excel', [ReportController::class, 'exportExcel'])->name('export.excel');
         Route::get('/export/pdf', [ReportController::class, 'exportPDF'])->name('export.pdf');
         Route::get('/export/ieqt', [\App\Http\Controllers\IeqtExportController::class, 'export'])->name('export.ieqt');
+        Route::get('/iso-14064', [\App\Http\Controllers\Iso14064ReportController::class, 'preview'])->name('iso14064');
+        Route::get('/iso-14064/pdf', [\App\Http\Controllers\Iso14064ReportController::class, 'exportPdf'])->name('iso14064.pdf');
 
         // MENetZero 2.0 (Phase 5.3): Reports tab aliases. The existing
         // /disclosures/*/report URLs keep working unchanged (requirement 2);
