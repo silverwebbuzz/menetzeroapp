@@ -111,7 +111,7 @@
             <div class="ml-3">
                 <h3 class="text-sm font-medium text-emerald-800">UAE Energy Context</h3>
                 <div class="mt-2 text-sm text-emerald-700">
-                    <p>The UAE's electricity grid has an average emission factor of 0.424 kg CO₂e/kWh. 
+                    <p>Grid electricity is calculated with your emirate's factor where one is published (EWEC for Abu Dhabi, DEWA for Dubai), and the UAE average elsewhere.
                     District cooling is common in UAE cities and has a lower emission factor than individual AC units.</p>
                 </div>
             </div>

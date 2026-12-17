@@ -1,0 +1,203 @@
+<?php
+
+namespace App\Console\Commands;
+
+use App\Models\EmissionFactor;
+use App\Models\MeasurementData;
+use App\Services\EmissionCalculationService;
+use App\Services\GridRegionResolver;
+use App\Services\MeasurementService;
+use Illuminate\Console\Command;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Bring saved entries in line with the current emission factors.
+ *
+ * An entry stores its calculated CO2e when it is saved. Correcting a factor
+ * (the 2026 DESNZ update, the EWEC Abu Dhabi series) changes nothing already
+ * saved, so reports keep showing the old numbers until the entry is edited.
+ *
+ * What is recalculated:
+ *   - grid electricity (location-based): the factor is chosen again, because
+ *     emirate and reporting year were not taken into account when it was saved;
+ *   - everything else: the same factor row, which carries corrected values.
+ *
+ * What is never touched: entries with a user-supplied factor (market-based
+ * supplier factors, custom heat/steam/cooling), because that number is the
+ * user's, not ours.
+ *
+ * Dry run by default. Totals may already have been reported to a regulator, so
+ * --apply is a deliberate, per-company decision.
+ */
+class RecalculateEmissionsCommand extends Command
+{
+    protected $signature = 'emissions:recalculate
+                            {--company=* : Only these company ids}
+                            {--year= : Only this reporting year}
+                            {--apply : Write the new values (default is a dry run)}
+                            {--details : List every changed entry}';
+
+    protected $description = 'Recalculate saved entries against the current emission factors (dry run unless --apply)';
+
+    // Below this, a difference is rounding, not a change.
+    private const TOLERANCE_KG = 0.000001;
+
+    public function handle(
+        EmissionCalculationService $calculator,
+        GridRegionResolver $gridRegions,
+        MeasurementService $measurements,
+    ): int {
+        $apply = (bool) $this->option('apply');
+        $companyIds = array_filter(array_map('intval', (array) $this->option('company')));
+
+        $query = MeasurementData::query()
+            ->with(['measurement.location.company', 'emissionSource'])
+            ->whereNotNull('emission_factor_id')
+            ->orderBy('id');
+
+        if ($companyIds) {
+            $query->whereHas('measurement.location', fn ($q) => $q->whereIn('company_id', $companyIds));
+        }
+        if ($this->option('year')) {
+            $query->whereHas('measurement', fn ($q) => $q->where('fiscal_year', (int) $this->option('year')));
+        }
+
+        $changes = [];
+        $skipped = ['user factor' => 0, 'factor missing' => 0, 'error' => 0];
+
+        foreach ($query->cursor() as $entry) {
+            if ($entry->supplier_emission_factor !== null) {
+                $skipped['user factor']++;
+                continue;
+            }
+
+            $factor = $this->factorFor($entry, $calculator, $gridRegions);
+            if (!$factor) {
+                $skipped['factor missing']++;
+                continue;
+            }
+
+            try {
+                $result = $calculator->calculateCO2e((float) $entry->quantity, $factor, $entry->unit);
+            } catch (\Throwable $e) {
+                $skipped['error']++;
+                $this->warn("Entry {$entry->id}: {$e->getMessage()}");
+                continue;
+            }
+
+            $old = (float) $entry->calculated_co2e;
+            $new = (float) $result['co2e'];
+            if (abs($new - $old) < self::TOLERANCE_KG && (int) $factor->id === (int) $entry->emission_factor_id) {
+                continue;
+            }
+
+            $changes[] = [$entry, $factor, $result, $old, $new];
+        }
+
+        $this->report($changes, $skipped);
+
+        if (!$changes) {
+            return self::SUCCESS;
+        }
+
+        if (!$apply) {
+            $this->newLine();
+            $this->info('Dry run: nothing was written. Re-run with --apply (and --company=ID) to save these values.');
+
+            return self::SUCCESS;
+        }
+
+        DB::transaction(function () use ($changes, $measurements) {
+            $touched = [];
+
+            foreach ($changes as [$entry, $factor, $result]) {
+                $entry->update([
+                    'calculated_co2e' => $result['co2e'],
+                    'co2_emissions' => $result['co2'],
+                    'ch4_emissions' => $result['ch4'],
+                    'n2o_emissions' => $result['n2o'],
+                    'emission_factor_id' => $factor->id,
+                    'gwp_version_used' => $factor->gwp_version ?? $entry->gwp_version_used,
+                    'calculation_method' => $factor->calculation_method ?? $entry->calculation_method,
+                ]);
+                $touched[$entry->measurement_id] = true;
+            }
+
+            foreach (array_keys($touched) as $measurementId) {
+                $measurements->updateMeasurementTotals($measurementId);
+            }
+        });
+
+        $this->info('Saved '.count($changes).' entries and refreshed their measurement totals.');
+
+        return self::SUCCESS;
+    }
+
+    private function factorFor(MeasurementData $entry, EmissionCalculationService $calculator, GridRegionResolver $gridRegions): ?EmissionFactor
+    {
+        $source = $entry->emissionSource;
+        $isLocationBasedGrid = $source
+            && $source->quick_input_slug === 'electricity'
+            && $entry->scope2_method !== 'market';
+
+        if ($isLocationBasedGrid) {
+            $location = $entry->measurement?->location;
+
+            return $calculator->selectEmissionFactor($source->id, [
+                'region' => $gridRegions->regionFor($source->id, $location),
+                'unit' => $entry->unit,
+                'reporting_year' => $entry->measurement?->fiscal_year,
+            ]);
+        }
+
+        return EmissionFactor::where('id', $entry->emission_factor_id)->where('is_active', true)->first();
+    }
+
+    private function report(array $changes, array $skipped): void
+    {
+        $byCompany = [];
+        foreach ($changes as [$entry, , , $old, $new]) {
+            $company = $entry->measurement?->location?->company;
+            $key = $company?->id ?? 0;
+            $byCompany[$key] ??= [$key, $company?->name ?? '(no company)', 0, 0.0, 0.0];
+            $byCompany[$key][2]++;
+            $byCompany[$key][3] += $old;
+            $byCompany[$key][4] += $new;
+        }
+
+        if (!$byCompany) {
+            $this->info('Every saved entry already matches the current factors.');
+        } else {
+            $this->table(
+                ['Company id', 'Company', 'Entries changing', 'Old t CO2e', 'New t CO2e', 'Change'],
+                array_map(fn ($r) => [
+                    $r[0], $r[1], $r[2],
+                    number_format($r[3] / 1000, 3), number_format($r[4] / 1000, 3),
+                    $r[3] > 0 ? sprintf('%+.1f%%', ($r[4] - $r[3]) / $r[3] * 100) : 'n/a',
+                ], array_values($byCompany))
+            );
+        }
+
+        if ($this->option('details') && $changes) {
+            $this->table(
+                ['Entry', 'Company', 'Year', 'Source', 'Quantity', 'Old factor', 'New factor', 'Old kg', 'New kg'],
+                array_map(fn ($c) => [
+                    $c[0]->id,
+                    $c[0]->measurement?->location?->company?->name,
+                    $c[0]->measurement?->fiscal_year,
+                    $c[0]->emissionSource?->name,
+                    $c[0]->quantity.' '.$c[0]->unit,
+                    $c[0]->emission_factor_id,
+                    $c[1]->id.' ('.($c[1]->region ?? '').' '.($c[1]->valid_from ?? '').')',
+                    number_format($c[3], 3),
+                    number_format($c[4], 3),
+                ], $changes)
+            );
+        }
+
+        $this->line(sprintf(
+            'Skipped: %d with a user-supplied factor, %d whose factor is missing or inactive, %d errors.',
+            $skipped['user factor'], $skipped['factor missing'], $skipped['error']
+        ));
+    }
+}

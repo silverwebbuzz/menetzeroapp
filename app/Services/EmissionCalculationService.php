@@ -52,6 +52,10 @@ class EmissionCalculationService
         $base = EmissionFactor::where('emission_source_id', $emissionSourceId)
             ->where('is_active', true);
 
+        // Only sources whose factor is published per year (grid electricity)
+        // pass this; for everything else selection is unchanged.
+        $reportingYear = isset($conditions['reporting_year']) ? (int) $conditions['reporting_year'] : null;
+
         $applyCoreFilters = function ($q) use ($conditions) {
             if (!empty($conditions['fuel_category'])) {
                 $q->where('fuel_category', $conditions['fuel_category']);
@@ -76,7 +80,7 @@ class EmissionCalculationService
         if (!empty($conditions['region'])) {
             $q1->where('region', $conditions['region']);
         }
-        $factor = $this->pickBestFactor($q1);
+        $factor = $this->pickBestFactor($q1, $reportingYear);
         if ($factor) {
             return $factor;
         }
@@ -87,7 +91,7 @@ class EmissionCalculationService
         if (!empty($conditions['unit'])) {
             $q2->where('unit', $conditions['unit']);
         }
-        $factor = $this->pickBestFactor($q2);
+        $factor = $this->pickBestFactor($q2, $reportingYear);
         if ($factor) {
             return $factor;
         }
@@ -95,7 +99,7 @@ class EmissionCalculationService
         // Attempt 3: drop unit too (common when form sends label like "kg (kilograms)")
         $q3 = (clone $base);
         $applyCoreFilters($q3);
-        $factor = $this->pickBestFactor($q3);
+        $factor = $this->pickBestFactor($q3, $reportingYear);
         if ($factor) {
             return $factor;
         }
@@ -108,9 +112,29 @@ class EmissionCalculationService
     /**
      * Given a factor query, return the best match:
      * is_default first, then highest priority.
+     *
+     * With a reporting year, and several default editions of the same factor
+     * (one per valid_from year), the GHG Protocol wants the edition for that
+     * year: the latest one published for it or before it, else the earliest.
      */
-    private function pickBestFactor($query)
+    private function pickBestFactor($query, ?int $reportingYear = null)
     {
+        if ($reportingYear !== null) {
+            $defaults = (clone $query)->where('is_default', true);
+
+            $forYear = (clone $defaults)
+                ->whereNotNull('valid_from')
+                ->where('valid_from', '<=', $reportingYear)
+                ->orderBy('valid_from', 'desc')
+                ->orderBy('id')
+                ->first()
+                ?? (clone $defaults)->orderBy('valid_from')->orderBy('id')->first();
+
+            if ($forYear) {
+                return $forYear;
+            }
+        }
+
         $default = (clone $query)->where('is_default', true)->first();
         if ($default) {
             return $default;

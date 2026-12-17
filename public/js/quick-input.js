@@ -419,7 +419,11 @@
             energy_type: document.getElementById('energy_type')?.value, // For Heat/Steam/Cooling
             refrigerant_type: document.getElementById('refrigerant_type')?.value, // For Refrigerants
             process_type: document.getElementById('process_type')?.value, // For Process Emissions
-            region: document.getElementById('region')?.value || 'UAE',
+            // Left empty when the form has no region field: the server works the
+            // grid emirate out from the location, and the year picks the edition.
+            region: document.getElementById('region')?.value || undefined,
+            location_id: document.getElementById('location_id')?.value,
+            fiscal_year: document.getElementById('fiscal_year')?.value,
             vehicle_category: document.getElementById('vehicle_category')?.value,
             vehicle_type: document.getElementById('vehicle_type')?.value,
             scope2_method: document.getElementById('scope2_method')?.value,

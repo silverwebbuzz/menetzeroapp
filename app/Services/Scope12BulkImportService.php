@@ -441,6 +441,16 @@ class Scope12BulkImportService
             $conditions['fuel_type'] = $fuelType;
         }
 
+        // Same rule as Quick Input: a named emirate is used as given; a blank
+        // (stored as 'UAE') takes the location's emirate. The year picks the
+        // grid factor's edition.
+        if ($slug === 'electricity') {
+            if ($conditions['region'] === GridRegionResolver::NATIONAL) {
+                $conditions['region'] = app(GridRegionResolver::class)->regionFor($emissionSource->id, $location);
+            }
+            $conditions['reporting_year'] = $row['fiscal_year'];
+        }
+
         $emissionFactor = $this->calculationService->selectEmissionFactor($emissionSource->id, array_filter($conditions, fn ($v) => $v !== null && $v !== ''));
 
         if (!$emissionFactor) {

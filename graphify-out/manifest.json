@@ -370,8 +370,8 @@
     "semantic_hash": ""
   },
   "/Users/apple/Silverwebbuzz/menetzeroapp/app/Http/Controllers/QuickInputController.php": {
-    "mtime": 1787811748.6514387,
-    "ast_hash": "8252aa7227b8cfdab1a2294a1df37f3e",
+    "mtime": 1797488979.6381276,
+    "ast_hash": "83ba45a8241828fcc200bd528711c2f5",
     "semantic_hash": ""
   },
   "/Users/apple/Silverwebbuzz/menetzeroapp/app/Http/Controllers/ReportController.php": {
@@ -830,8 +830,8 @@
     "semantic_hash": ""
   },
   "/Users/apple/Silverwebbuzz/menetzeroapp/app/Services/EmissionCalculationService.php": {
-    "mtime": 1782882721.2983716,
-    "ast_hash": "ebf83f28475dfb53cb6811bf89c2ff93",
+    "mtime": 1797488960.1684918,
+    "ast_hash": "324c43c230ff8a188c08fff9b1e4395f",
     "semantic_hash": ""
   },
   "/Users/apple/Silverwebbuzz/menetzeroapp/app/Services/EsgDashboardService.php": {
@@ -920,8 +920,8 @@
     "semantic_hash": ""
   },
   "/Users/apple/Silverwebbuzz/menetzeroapp/app/Services/Scope12BulkImportService.php": {
-    "mtime": 1785851691.850805,
-    "ast_hash": "087e1cf25647a1a582338d236d21065c",
+    "mtime": 1797489044.245423,
+    "ast_hash": "c4b2644d2fe95b34a825f6a19ad0e109",
     "semantic_hash": ""
   },
   "/Users/apple/Silverwebbuzz/menetzeroapp/app/Services/SubscriptionService.php": {
@@ -960,8 +960,8 @@
     "semantic_hash": ""
   },
   "/Users/apple/Silverwebbuzz/menetzeroapp/composer.json": {
-    "mtime": 1785820928.5053582,
-    "ast_hash": "09fe434f72d2e817b575918e955cf5ae",
+    "mtime": 1797489123.0839798,
+    "ast_hash": "e19d5b0bfcc5ebe1665a2eaf455784d2",
     "semantic_hash": ""
   },
   "/Users/apple/Silverwebbuzz/menetzeroapp/config/app.php": {
@@ -1110,8 +1110,8 @@
     "semantic_hash": ""
   },
   "/Users/apple/Silverwebbuzz/menetzeroapp/public/js/quick-input.js": {
-    "mtime": 1785306697.755368,
-    "ast_hash": "32106347deecfe0b91dd44c64c2e3587",
+    "mtime": 1797488987.042983,
+    "ast_hash": "ac1df2ad649470618e8281dc395c20d1",
     "semantic_hash": ""
   },
   "/Users/apple/Silverwebbuzz/menetzeroapp/resources/js/app.js": {
@@ -1695,8 +1695,8 @@
     "semantic_hash": ""
   },
   "/Users/apple/Silverwebbuzz/menetzeroapp/resources/views/emission-form/sections/scope2.blade.php": {
-    "mtime": 1776855083.2151687,
-    "ast_hash": "fe9dcd5c1f628802ae0d285cdd18b2e5",
+    "mtime": 1797488998.0309432,
+    "ast_hash": "8429f14ffe69cf43d04503fd87877ca3",
     "semantic_hash": ""
   },
   "/Users/apple/Silverwebbuzz/menetzeroapp/resources/views/emission-form/sections/scope3.blade.php": {
@@ -3417,6 +3417,41 @@
   "/Users/apple/Silverwebbuzz/menetzeroapp/public/images/help/consultant/register-consultant-outside-office-960.webp": {
     "mtime": 1791889669.6098378,
     "ast_hash": "3ba312fdd03135752e222aafb7c3f988",
+    "semantic_hash": ""
+  },
+  "/Users/apple/Silverwebbuzz/menetzeroapp/app/Console/Commands/RecalculateEmissionsCommand.php": {
+    "mtime": 1797489021.017111,
+    "ast_hash": "684b0e4d4fde2ee0891286f62b02666e",
+    "semantic_hash": ""
+  },
+  "/Users/apple/Silverwebbuzz/menetzeroapp/app/Services/GridRegionResolver.php": {
+    "mtime": 1797488951.4159706,
+    "ast_hash": "f1e206293b5269e254ad00555de4e963",
+    "semantic_hash": ""
+  },
+  "/Users/apple/Silverwebbuzz/menetzeroapp/bootstrap/cache/packages.php": {
+    "mtime": 1797489245.3375957,
+    "ast_hash": "cc527da9e823275673ad099d5da308d9",
+    "semantic_hash": ""
+  },
+  "/Users/apple/Silverwebbuzz/menetzeroapp/bootstrap/cache/services.php": {
+    "mtime": 1797489244.7846155,
+    "ast_hash": "cd0695a2ce58681aae9c6463d86ab8dc",
+    "semantic_hash": ""
+  },
+  "/Users/apple/Silverwebbuzz/menetzeroapp/database/migrations/2026_12_17_000000_add_ewec_abu_dhabi_grid_factors.php": {
+    "mtime": 1797488943.2618816,
+    "ast_hash": "4a7e0043ed23a759ccfba0d5df841307",
+    "semantic_hash": ""
+  },
+  "/Users/apple/Silverwebbuzz/menetzeroapp/tests/Feature/GridEmissionFactorTest.php": {
+    "mtime": 1797490065.8299406,
+    "ast_hash": "d1c4a0a20472fcf7da3201dd9cf8ee12",
+    "semantic_hash": ""
+  },
+  "/Users/apple/Silverwebbuzz/menetzeroapp/tests/TestCase.php": {
+    "mtime": 1797490081.4811573,
+    "ast_hash": "7b8f5d6400fb70bf9d3d311676b27aeb",
     "semantic_hash": ""
   }
 }

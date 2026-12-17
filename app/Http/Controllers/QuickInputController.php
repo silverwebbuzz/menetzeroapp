@@ -10,6 +10,7 @@ use App\Support\JsonField;
 use App\Models\EmissionFactor;
 use App\Models\EmissionSourceFormField;
 use App\Services\EmissionCalculationService;
+use App\Services\GridRegionResolver;
 use App\Services\MeasurementDocumentService;
 use App\Services\MeasurementService;
 use App\Services\QuickInputFormBuilder;
@@ -28,6 +29,7 @@ class QuickInputController extends Controller
     protected $formBuilder;
     protected $subscriptionService;
     protected $documentService;
+    protected $gridRegionResolver;
 
     public function __construct(
         EmissionCalculationService $calculationService,
@@ -35,12 +37,14 @@ class QuickInputController extends Controller
         QuickInputFormBuilder $formBuilder,
         SubscriptionService $subscriptionService,
         MeasurementDocumentService $documentService,
+        GridRegionResolver $gridRegionResolver,
     ) {
         $this->calculationService = $calculationService;
         $this->measurementService = $measurementService;
         $this->formBuilder = $formBuilder;
         $this->subscriptionService = $subscriptionService;
         $this->documentService = $documentService;
+        $this->gridRegionResolver = $gridRegionResolver;
     }
     /**
      * Display a listing of Quick Input entries
@@ -710,7 +714,7 @@ class QuickInputController extends Controller
                 $co2e = 0;
             }
 
-            $storedSupplierFactor = $this->resolveCustomEmissionFactor($request, $emissionSource);
+            $storedSupplierFactor = $this->resolveCustomEmissionFactor($request, $emissionSource, $emissionFactor);
 
             // Create measurement_data record
             // Note: field_name and field_value are required by the database schema for backward compatibility
@@ -1067,7 +1071,7 @@ class QuickInputController extends Controller
             $additionalData = $this->withEvidenceAdditionalData($additionalData, $request);
             $additionalData = $this->withMethodologyAdditionalData($additionalData, $request, $emissionSource);
 
-            $storedSupplierFactor = $this->resolveCustomEmissionFactor($request, $emissionSource);
+            $storedSupplierFactor = $this->resolveCustomEmissionFactor($request, $emissionSource, $emissionFactor);
 
             // Update entry
             // Ensure field_name and field_value are set (required for backward compatibility)
@@ -1705,7 +1709,7 @@ class QuickInputController extends Controller
         $vehicleKnowsFuel = $emissionSource->quick_input_slug === 'vehicle'
             && $this->vehicleKnowsFuelAmount($request);
 
-        return [
+        $conditions = [
             'region' => $request->input('region', $this->resolveDefaultRegion($emissionSource)),
             'fuel_category' => $request->input('fuel_category'),
             'fuel_type' => $this->determineFuelType($request, $emissionSource),
@@ -1713,6 +1717,32 @@ class QuickInputController extends Controller
             'vehicle_category' => $vehicleKnowsFuel ? null : $request->input('vehicle_category'),
             'vehicle_type' => $vehicleKnowsFuel ? null : $request->input('vehicle_type'),
         ];
+
+        // Grid electricity differs by emirate and by year, and the form asks
+        // for neither: both come from the entry's location and reporting year.
+        if ($emissionSource->quick_input_slug === 'electricity') {
+            $conditions['region'] = $this->resolveGridRegion($request, $emissionSource);
+            $conditions['reporting_year'] = $request->filled('fiscal_year') ? (int) $request->input('fiscal_year') : null;
+        }
+
+        return $conditions;
+    }
+
+    private function resolveGridRegion(Request $request, EmissionSourceMaster $emissionSource): string
+    {
+        // An explicit emirate (none of today's forms send one) wins; the
+        // national 'UAE' the scripts default to does not.
+        $explicit = $request->input('region');
+        if ($explicit && $explicit !== GridRegionResolver::NATIONAL) {
+            return $explicit;
+        }
+
+        $company = Auth::user()?->getActiveCompany();
+        $location = ($company && $request->filled('location_id'))
+            ? Location::where('id', $request->input('location_id'))->where('company_id', $company->id)->first()
+            : null;
+
+        return $this->gridRegionResolver->regionFor($emissionSource->id, $location);
     }
 
     /**
@@ -1725,7 +1755,7 @@ class QuickInputController extends Controller
         ?string $unit,
         EmissionFactor $emissionFactor
     ): array {
-        $customFactor = $this->resolveCustomEmissionFactor($request, $emissionSource);
+        $customFactor = $this->resolveCustomEmissionFactor($request, $emissionSource, $emissionFactor);
 
         if ($customFactor !== null && $customFactor > 0) {
             $co2e = round($quantity * $customFactor, 6);
@@ -1744,10 +1774,10 @@ class QuickInputController extends Controller
     /**
      * User-supplied kg CO2e per activity unit (kWh, litres, RT, etc.).
      */
-    private function resolveCustomEmissionFactor(Request $request, EmissionSourceMaster $emissionSource): ?float
+    private function resolveCustomEmissionFactor(Request $request, EmissionSourceMaster $emissionSource, ?EmissionFactor $gridFactor = null): ?float
     {
         if ($emissionSource->quick_input_slug === 'electricity') {
-            return $this->resolveSupplierEmissionFactor($request, $emissionSource);
+            return $this->resolveSupplierEmissionFactor($request, $emissionSource, $gridFactor);
         }
 
         if ($emissionSource->quick_input_slug === 'heat-steam-cooling') {
@@ -1806,7 +1836,7 @@ class QuickInputController extends Controller
         return $additionalData;
     }
 
-    private function resolveSupplierEmissionFactor(Request $request, EmissionSourceMaster $emissionSource): ?float
+    private function resolveSupplierEmissionFactor(Request $request, EmissionSourceMaster $emissionSource, ?EmissionFactor $gridFactor = null): ?float
     {
         if ($emissionSource->quick_input_slug !== 'electricity') {
             return $request->input('supplier_emission_factor')
@@ -1823,11 +1853,13 @@ class QuickInputController extends Controller
             return (float) $factor;
         }
 
-        // Blend grid factor with zero-emission renewable share when only % is given.
+        // Blend the location's grid factor with a zero-emission renewable share
+        // when only % is given. This used a fixed 0.424, which matched no
+        // emirate and disagreed with the location-based figure on the same entry.
         $renewablePercent = (float) $request->input('renewable_percent', 0);
-        if ($renewablePercent > 0) {
-            $gridFactor = 0.424; // UAE default kg CO2e/kWh
-            $effective = $gridFactor * (1 - min($renewablePercent, 100) / 100);
+        $gridValue = $gridFactor ? (float) ($gridFactor->total_co2e_factor ?? $gridFactor->factor_value) : 0.0;
+        if ($renewablePercent > 0 && $gridValue > 0) {
+            $effective = $gridValue * (1 - min($renewablePercent, 100) / 100);
 
             return round($effective, 6);
         }
