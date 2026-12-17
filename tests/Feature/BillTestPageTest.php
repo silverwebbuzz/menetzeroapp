@@ -330,6 +330,54 @@ class BillTestPageTest extends TestCase
         $this->get(route('bill-test.file', [$other->token, BillUpload::sole()->id]))->assertNotFound();
     }
 
+    /**
+     * The API rejects a structured-output schema with more than 16 union
+     * (anyOf / type-array) fields or 24 optional ones as "too complex" --
+     * a 400 the fake transport would never show.
+     */
+    public function test_the_schema_stays_within_structured_output_limits(): void
+    {
+        $unions = 0;
+        $optional = 0;
+        $walk = function (array $schema) use (&$walk, &$unions, &$optional): void {
+            if (isset($schema['anyOf']) || (isset($schema['type']) && is_array($schema['type']))) {
+                $unions++;
+            }
+            if (isset($schema['properties'])) {
+                $optional += count(array_diff(array_keys($schema['properties']), $schema['required'] ?? []));
+                $this->assertFalse($schema['additionalProperties']);
+                foreach ($schema['properties'] as $property) {
+                    $walk($property);
+                }
+            }
+            if (isset($schema['items'])) {
+                $walk($schema['items']);
+            }
+        };
+        $walk(\App\Services\Bills\BillExtractor::schema());
+
+        $this->assertLessThanOrEqual(16, $unions);
+        $this->assertLessThanOrEqual(24, $optional);
+    }
+
+    public function test_blank_text_becomes_null_and_bad_dates_are_dropped(): void
+    {
+        $bill = $this->dewaBill();
+        $bill['invoice_number'] = '';
+        $bill['period_start'] = 'February 2024';
+        $bill['lines'][0]['meter_number'] = '';
+        $this->replyWith($bill);
+
+        $this->post($this->url('store'), ['bill' => $this->pdf()]);
+
+        $data = BillUpload::sole()->extraction;
+        $this->assertNull($data['invoice_number']);
+        $this->assertNull($data['period_start']);
+        $this->assertNull($data['lines'][0]['meter_number']);
+        $this->assertSame('2026-03-31', $data['period_end']);
+        $this->assertStringContainsString('period_start', end($data['warnings']));
+    }
+
     public function test_link_command_is_a_dry_run_without_force(): void
     {
         $this->artisan('bill-test:link', ['name' => 'Acme'])->assertSuccessful();

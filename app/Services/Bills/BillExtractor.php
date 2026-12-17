@@ -145,6 +145,8 @@ PROMPT;
             throw new BillExtractionException('The AI reply could not be understood. Please try again.');
         }
 
+        $data = $this->normalize($data);
+
         $usage = [
             'input_tokens' => $message->usage->inputTokens,
             'output_tokens' => $message->usage->outputTokens,
@@ -159,6 +161,29 @@ PROMPT;
             'cost_usd' => $this->cost($model, $usage),
             'duration_ms' => $durationMs,
         ];
+    }
+
+    /** "" (not printed) becomes null, and a date that is not YYYY-MM-DD is dropped with a warning. */
+    private function normalize(array $data): array
+    {
+        foreach (self::TEXT_FIELDS as $field) {
+            $value = trim((string) ($data[$field] ?? ''));
+            $data[$field] = $value === '' ? null : $value;
+        }
+
+        foreach (self::DATE_FIELDS as $field) {
+            if ($data[$field] !== null && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $data[$field])) {
+                $data['warnings'][] = "The {$field} \"{$data[$field]}\" was not a full date and was left blank.";
+                $data[$field] = null;
+            }
+        }
+
+        foreach ($data['lines'] as $i => $line) {
+            $meter = trim((string) ($line['meter_number'] ?? ''));
+            $data['lines'][$i]['meter_number'] = $meter === '' ? null : $meter;
+        }
+
+        return $data;
     }
 
     private function fileBlock(string $contents, string $mimeType): array
@@ -186,13 +211,26 @@ PROMPT;
         ) / 1_000_000, 6);
     }
 
-    /** JSON schema the reply must match. Structured outputs need every object closed and every key required. */
+    /** Text fields the model returns as "" when not printed; normalize() turns them back into null. */
+    private const TEXT_FIELDS = [
+        'supplier_name', 'customer_name', 'service_address', 'account_number', 'premise_number',
+        'invoice_number', 'issue_date', 'period_start', 'period_end', 'currency',
+    ];
+
+    private const DATE_FIELDS = ['issue_date', 'period_start', 'period_end'];
+
+    /**
+     * JSON schema the reply must match. Structured outputs need every object
+     * closed and every key required, and reject a schema with more than 16
+     * nullable (anyOf / type-array) fields in total as "too complex". So only
+     * numbers are nullable; text that is not printed comes back as "".
+     */
     public static function schema(): array
     {
         $string = ['type' => 'string'];
-        $nullableString = ['anyOf' => [['type' => 'string'], ['type' => 'null']]];
+        $text = ['type' => 'string', 'description' => 'Empty string if not printed.'];
+        $date = ['type' => 'string', 'description' => 'YYYY-MM-DD, or empty string if not printed.'];
         $nullableNumber = ['anyOf' => [['type' => 'number'], ['type' => 'null']]];
-        $nullableDate = ['anyOf' => [['type' => 'string', 'format' => 'date'], ['type' => 'null']]];
         $confidence = ['type' => 'string', 'enum' => ['high', 'medium', 'low']];
 
         $line = [
@@ -203,7 +241,7 @@ PROMPT;
                 'quantity' => $nullableNumber,
                 'unit' => ['type' => 'string', 'enum' => self::UNITS],
                 'unit_as_printed' => $string,
-                'meter_number' => $nullableString,
+                'meter_number' => $text,
                 'previous_reading' => $nullableNumber,
                 'current_reading' => $nullableNumber,
                 'is_estimated_reading' => ['type' => 'boolean'],
@@ -221,17 +259,17 @@ PROMPT;
             'document_type' => ['type' => 'string', 'enum' => [
                 'utility_bill', 'district_cooling_bill', 'gas_bill', 'fuel_invoice', 'fuel_receipt', 'other', 'not_a_bill',
             ]],
-            'supplier_name' => $nullableString,
+            'supplier_name' => $text,
             'supplier_emirate' => ['type' => 'string', 'enum' => self::EMIRATES],
-            'customer_name' => $nullableString,
-            'service_address' => $nullableString,
-            'account_number' => $nullableString,
-            'premise_number' => $nullableString,
-            'invoice_number' => $nullableString,
-            'issue_date' => $nullableDate,
-            'period_start' => $nullableDate,
-            'period_end' => $nullableDate,
-            'currency' => $nullableString,
+            'customer_name' => $text,
+            'service_address' => $text,
+            'account_number' => $text,
+            'premise_number' => $text,
+            'invoice_number' => $text,
+            'issue_date' => $date,
+            'period_start' => $date,
+            'period_end' => $date,
+            'currency' => $text,
             'total_amount' => $nullableNumber,
             'vat_amount' => $nullableNumber,
             'lines' => ['type' => 'array', 'items' => $line],
