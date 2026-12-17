@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use Database\Seeders\Concerns\GuardsProduction;
 use App\Models\Company;
 use App\Models\EmissionFactor;
 use App\Models\EmissionSourceMaster;
@@ -30,6 +31,8 @@ use Illuminate\Support\Facades\Schema;
  */
 class FalconHistoricalDataSeeder extends Seeder
 {
+    use GuardsProduction;
+
     /**
      * Company to backfill. Overridable via FALCON_DEMO_COMPANY env var so the
      * same seeder can serve another demo client.
@@ -50,6 +53,10 @@ class FalconHistoricalDataSeeder extends Seeder
 
     public function run(): void
     {
+        if ($this->refuseOnProduction()) {
+            return;
+        }
+
         $companyName = env('FALCON_DEMO_COMPANY', self::DEFAULT_COMPANY);
 
         $company = Company::where('name', $companyName)->first();

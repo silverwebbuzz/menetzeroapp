@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use Database\Seeders\Concerns\GuardsProduction;
 use App\Data\ConsultantAgencyPlanMatrix;
 use App\Data\PlanEntitlementDefaults;
 use App\Models\AdminPackageAssignment;
@@ -60,6 +61,8 @@ use RuntimeException;
  */
 class ConsultantFullDemoSeeder extends Seeder
 {
+    use GuardsProduction;
+
     public const EMAIL = 'demo.full@menetzero.com';
 
     public const PASSWORD = 'FullDemo1!';
@@ -125,6 +128,10 @@ class ConsultantFullDemoSeeder extends Seeder
 
     public function run(): void
     {
+        if ($this->refuseOnProduction()) {
+            return;
+        }
+
         $this->ensureConsultantAgencyPlans();
 
         $reportingYear = (int) date('Y');

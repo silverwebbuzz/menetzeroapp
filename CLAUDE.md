@@ -58,4 +58,8 @@ through Eloquent, so grepping the table name finds nothing.
   good guide to the expected level.
 - Destructive or irreversible operations get a typed-name confirmation, not a
   JS `confirm()`. See the danger zone in `admin/companies/show.blade.php`.
+- Artisan commands that change data are a dry run unless given `--force` or
+  `--apply`. Seeders use `Database\Seeders\Concerns\GuardsProduction`: demo
+  data never runs on production; data admins can edit needs
+  `SEED_IN_PRODUCTION=1`. See `documentation/CRON_AND_SCHEDULED_JOBS.md`.
 - After changing code, run `graphify update .` to keep the knowledge graph fresh.

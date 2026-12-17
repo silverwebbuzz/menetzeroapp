@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use Database\Seeders\Concerns\GuardsProduction;
 use App\Models\Company;
 use App\Models\SustainabilityRisk;
 use Illuminate\Database\Seeder;
@@ -35,6 +36,8 @@ use Illuminate\Database\Seeder;
  */
 class FalconSustainabilityRiskSeeder extends Seeder
 {
+    use GuardsProduction;
+
     /**
      * Company to seed. Overridable via FALCON_DEMO_COMPANY env var, matching
      * FalconHistoricalDataSeeder so both target the same demo client.
@@ -43,6 +46,10 @@ class FalconSustainabilityRiskSeeder extends Seeder
 
     public function run(): void
     {
+        if ($this->refuseOnProduction()) {
+            return;
+        }
+
         $companyName = env('FALCON_DEMO_COMPANY', self::DEFAULT_COMPANY);
 
         $company = Company::where('name', $companyName)->first();

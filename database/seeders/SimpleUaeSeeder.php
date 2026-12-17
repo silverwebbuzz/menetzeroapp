@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use Database\Seeders\Concerns\GuardsProduction;
 use Illuminate\Database\Seeder;
 use App\Models\Company;
 use App\Models\Facility;
@@ -17,8 +18,14 @@ use App\Models\SubscriptionPlan;
 
 class SimpleUaeSeeder extends Seeder
 {
+    use GuardsProduction;
+
     public function run(): void
     {
+        if ($this->refuseOnProduction()) {
+            return;
+        }
+
         $this->command->info('🌱 Creating simple UAE demo data...');
 
         try {

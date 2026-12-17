@@ -54,10 +54,22 @@ php artisan subscriptions:send-renewal-reminders --dry-run
 
 Run by hand when needed. Do **not** add these to cron.
 
+Every command that changes data is a dry run unless given `--force` or `--apply`.
+
 | Command | Purpose |
 |---|---|
-| `menetzero:install-scope3` | Installs the 15 GHG Protocol Scope 3 sources, forms and factors. One-time setup per environment. |
-| `companies:cleanup` | Removes orphaned company records. Destructive — read it before running. |
+| `menetzero:install-scope3` | Installs the 15 GHG Protocol Scope 3 sources, forms and factors. Fresh installs only: refuses while any Scope 3 entry exists. |
+| `emissions:recalculate` | Re-applies current emission factors to saved entries. Dry run; `--apply` to save. |
+| `organisations:cleanup-orphans` | Removes rows left by past company deletions. Dry run; `--force` to delete. |
+| `consultants:remove-demo` | Removes seeded `@menetzero.demo` consultants. Dry run; `--force` to delete. |
+
+`companies:cleanup` was removed on 2026-12-17: it deleted every company sharing a name with another, with all its data, and had no dry run.
+
+### Seeders on production
+
+- Demo seeders (`ConsultantDemoSeeder`, `ConsultantFullDemoSeeder`, `BasicDataSeeder`, `SimpleUaeSeeder`, both `Falcon*` seeders, `DatabaseSeeder`) refuse to run on production.
+- `SubscriptionPlanSeeder`, `EmailTemplateSeeder` and `SitePageSeeder` overwrite admin edits, so production needs an explicit opt-in: `SEED_IN_PRODUCTION=1 php artisan db:seed --class=SubscriptionPlanSeeder --force`.
+- `AdminSeeder` only creates a missing admin and never resets an existing password. On production the new password comes from `ADMIN_SEED_PASSWORD`.
 
 ---
 

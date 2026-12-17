@@ -2,13 +2,20 @@
 
 namespace Database\Seeders;
 
+use Database\Seeders\Concerns\GuardsProduction;
 use App\Models\EmailTemplate;
 use Illuminate\Database\Seeder;
 
 class EmailTemplateSeeder extends Seeder
 {
+    use GuardsProduction;
+
     public function run(): void
     {
+        if ($this->requireProductionOptIn()) {
+            return;
+        }
+
         foreach (config('emails.templates', []) as $slug => $definition) {
             EmailTemplate::updateOrCreate(
                 ['slug' => $slug],

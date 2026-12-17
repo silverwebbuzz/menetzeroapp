@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use Database\Seeders\Concerns\GuardsProduction;
 use App\Data\ConsultantOptions;
 use App\Models\Consultant;
 use Illuminate\Database\Seeder;
@@ -9,6 +10,8 @@ use Illuminate\Support\Facades\Hash;
 
 class ConsultantDemoSeeder extends Seeder
 {
+    use GuardsProduction;
+
     private const DEMO_EMAIL_DOMAIN = '@menetzero.demo';
 
     public function run(): void
@@ -16,9 +19,7 @@ class ConsultantDemoSeeder extends Seeder
         // These accounts are approved, listed in the public directory and share
         // one password written below. They were once seeded onto production;
         // `php artisan consultants:remove-demo` cleans that up.
-        if (app()->environment('production')) {
-            $this->command?->error('Refusing to seed demo consultants in production.');
-
+        if ($this->refuseOnProduction()) {
             return;
         }
 

@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use Database\Seeders\Concerns\GuardsProduction;
 use App\Models\SitePage;
 use Illuminate\Database\Seeder;
 
@@ -24,8 +25,14 @@ use Illuminate\Database\Seeder;
  */
 class SitePageSeeder extends Seeder
 {
+    use GuardsProduction;
+
     public function run(): void
     {
+        if ($this->requireProductionOptIn()) {
+            return;
+        }
+
         foreach ($this->pages() as $slug => $page) {
             SitePage::updateOrCreate(
                 ['slug' => $slug],

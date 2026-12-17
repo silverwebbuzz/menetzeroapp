@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use Database\Seeders\Concerns\GuardsProduction;
 use App\Data\ConsultantAgencyPlanMatrix;
 use App\Data\PlanEntitlementDefaults;
 use App\Models\SubscriptionPlan;
@@ -45,6 +46,8 @@ use Illuminate\Support\Facades\Schema;
  */
 class SubscriptionPlanSeeder extends Seeder
 {
+    use GuardsProduction;
+
     /**
      * The only rows this seeder creates. Anything not listed here is skipped,
      * even though the data classes still define it.
@@ -87,6 +90,10 @@ class SubscriptionPlanSeeder extends Seeder
 
     public function run(): void
     {
+        if ($this->requireProductionOptIn()) {
+            return;
+        }
+
         if (!Schema::hasTable('subscription_plans')) {
             $this->command?->error('subscription_plans table not found — run migrations first.');
 
