@@ -296,6 +296,56 @@
         </div>
         @break
 
+    {{-- Setup checklist --}}
+    @case('profile-form')
+        <div class="card" style="margin: 0; max-width: 24rem;">
+            <div class="card-header" style="padding: 0.75rem 1rem;">
+                <h3 class="card-title" style="font-size: 0.875rem; margin: 0;">Company Information</h3>
+            </div>
+            <div class="card-body" style="padding: 0.875rem 1rem;">
+                <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem;">
+                    @foreach(['Company Name *' => 'Demo Trading LLC', 'Country' => 'United Arab Emirates', 'Emirate' => 'Dubai', 'License Number' => 'DED-1234567', 'Sector' => 'Wholesale & retail', 'Industry' => 'General trading'] as $label => $value)
+                        <div>
+                            <label class="form-label">{{ $label }}</label>
+                            <input type="text" class="form-control" value="{{ $value }}" readonly tabindex="-1">
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        </div>
+        @break
+
+    @case('reporting-settings')
+        <div class="card" style="margin: 0; max-width: 24rem;">
+            <div class="card-header" style="padding: 0.75rem 1rem;">
+                <h3 class="card-title" style="font-size: 0.875rem; margin: 0;">Reporting methodology</h3>
+            </div>
+            <div class="card-body" style="padding: 0.875rem 1rem;">
+                <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem;">
+                    @foreach(['Reporting year' => '2026', 'Base year' => '2024', 'Organisational boundary' => 'Operational control', 'GWP version' => 'AR6', 'Denominator' => 'Floor area', 'Value for this year' => '12,400 m²'] as $label => $value)
+                        <div>
+                            <label class="form-label">{{ $label }}</label>
+                            <select class="form-select" disabled tabindex="-1"><option selected>{{ $value }}</option></select>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        </div>
+        @break
+
+    @case('documents-list')
+        <div class="card" style="margin: 0; max-width: 22rem;">
+            <div class="card-body" style="padding: 0.75rem 1rem;">
+                @foreach(['Trade licence' => 'Uploaded', 'CV' => 'Uploaded', 'ISO 14064 auditor certificate' => 'Optional'] as $doc => $status)
+                    <div class="flex items-center justify-between text-sm" style="padding: 0.375rem 0;">
+                        <span>{{ $doc }}</span>
+                        <span class="badge {{ $status === 'Uploaded' ? 'badge-success' : 'badge-info' }}">{{ $status }}</span>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+        @break
+
     @default
         <div class="text-sm text-slate-500 italic">UI preview</div>
 @endswitch

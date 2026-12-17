@@ -13,42 +13,138 @@ return [
         ],
     ],
 
-    'workflow' => [
-        [
-            'title' => 'Complete your consultant profile',
-            'body' => 'Add practice name, bio, services, and credentials. Submit for review to appear in the public directory.',
-            'route' => 'consultant.profile.edit',
-            'link_label' => 'Edit profile',
-        ],
-        [
-            'title' => 'Upload verification documents',
-            'body' => 'Add trade licence, certifications, or other documents required for directory approval.',
-            'route' => 'consultant.documents.index',
-            'link_label' => 'Documents',
-        ],
-        [
-            'title' => 'Add your first managed client',
-            'body' => 'Create a client company record, set PRY, and use your Free capacity (one client) or paid capacity after activation.',
-            'route' => 'consultant.clients.create',
-            'link_label' => 'Add client',
-        ],
-        [
-            'title' => 'Enter the client workspace',
-            'body' => 'Switch into the client’s portal to add locations, enter emissions, and run reports on their behalf.',
-            'route' => 'consultant.workspace.switcher',
-            'link_label' => 'Workspaces',
-        ],
-        [
-            'title' => 'Set up locations & input data',
-            'body' => 'Inside the workspace: add sites, set boundaries, enter Quick Input data or bulk import.',
-            'route' => 'quick-input.index',
-            'link_label' => 'Input Data (in workspace)',
-        ],
-        [
-            'title' => 'Buy client capacity when ready',
-            'body' => 'Need clean exports or more managed clients? Open Agency packs, pick the package depth and slot count, and pay online — capacity activates once payment clears, as one row per package.',
-            'route' => 'consultant.packs.index',
-            'link_label' => 'Agency packs',
+    /*
+     * "Start here" checklist, rendered first on the guide page. Screenshot
+     * srcs fall back to the drawn mock in screenshot.variant until the real
+     * image is uploaded under public/ (see guide-highlight).
+     */
+    'setup' => [
+        'title' => 'Setup checklist: get your agency ready',
+        'body' => 'Do these steps in order the first time you use the consultant portal. Steps 1–2 get you listed in the directory. Steps 3–5 get your first client working end to end.',
+        'steps' => [
+            [
+                'title' => 'Complete your consultant profile',
+                'badge' => 'Required',
+                'who' => 'Consultant',
+                'route' => 'consultant.profile.edit',
+                'link_label' => 'Edit profile',
+                'points' => [
+                    'Enter your name and practice (company) name. Both are required.',
+                    'Add a short bio, your specialties, the emirates you work in, languages and years of experience.',
+                    'Add your trade licence number, website and LinkedIn, and tick MOCCAE experience if it applies.',
+                    'Click Save. You submit the profile for review at the end of step 2.',
+                ],
+                'why' => 'Companies find you in the consultant directory from this profile, and your practice name appears in client workspaces.',
+                'done' => 'Your profile shows a status of Draft or Pending review on the dashboard.',
+                'screenshot' => [
+                    'src' => 'images/help/consultant/setup/01-profile.webp',
+                    'variant' => 'directory-profile',
+                    'title' => 'Profile → directory listing',
+                ],
+            ],
+            [
+                'title' => 'Upload verification documents and submit for review',
+                'badge' => 'Required',
+                'who' => 'Consultant',
+                'route' => 'consultant.documents.index',
+                'link_label' => 'Open Documents',
+                'points' => [
+                    'Upload your trade licence and your CV. Both are needed before you can submit.',
+                    'Add any certifications that support your profile, such as GHG or ISO auditor certificates.',
+                    'Go back to your profile and click Submit for review.',
+                ],
+                'why' => 'Profiles are only published in the directory after an admin checks these documents.',
+                'done' => 'The directory status on your dashboard changes to Pending review, and then to Approved.',
+                'screenshot' => [
+                    'src' => 'images/help/consultant/setup/02-documents.webp',
+                    'variant' => 'documents-list',
+                    'title' => 'Documents',
+                ],
+            ],
+            [
+                'title' => 'Add your first managed client',
+                'badge' => 'Required',
+                'who' => 'Consultant',
+                'route' => 'consultant.clients.create',
+                'link_label' => 'Add client',
+                'points' => [
+                    'Enter the client\'s company name and Primary Reporting Year (PRY). Both are required.',
+                    'Always set Country, and for the UAE the Emirate. The form lets you skip them, but the client cannot enter data until Country is set.',
+                    'Add sector, industry and a contact person so reports print correctly.',
+                    'If you hold more than one capacity package, choose which one this client uses (for example Carbon or ESG).',
+                    'Free includes one managed client. Buy agency packs (step 6) for more clients or clean exports.',
+                ],
+                'why' => 'The client record is the company workspace where all of their emissions, reports and disclosures live.',
+                'done' => 'The client appears in your Clients list and in the workspace switcher.',
+                'screenshot' => [
+                    'src' => 'images/help/consultant/setup/03-add-client.webp',
+                    'variant' => 'client-row',
+                    'title' => 'Clients → Add client',
+                ],
+            ],
+            [
+                'title' => 'Enter the client workspace',
+                'badge' => 'Required',
+                'who' => 'Consultant',
+                'route' => 'consultant.workspace.switcher',
+                'link_label' => 'Open Workspaces',
+                'points' => [
+                    'Open Workspaces and click Open on the client\'s card.',
+                    'A bar at the top shows which client you are working in.',
+                    'Everything you do now is saved to that client, not to your agency.',
+                    'Use Exit workspace to return to your agency hub.',
+                ],
+                'why' => 'Locations, data entry and reports only exist inside a client workspace.',
+                'done' => 'The header shows the client\'s name and the client portal menu.',
+                'screenshot' => [
+                    'src' => 'images/help/consultant/setup/04-workspace.webp',
+                    'variant' => 'agency-header',
+                    'title' => 'Inside a client workspace',
+                ],
+            ],
+            [
+                'title' => 'Set up the client: locations, boundaries, data',
+                'badge' => 'Required',
+                'who' => 'Consultant, inside the client workspace',
+                'route' => 'consultant.company-guide',
+                'anchor' => 'setup',
+                'link_label' => 'Open the company setup checklist',
+                'points' => [
+                    'Follow steps 2–7 of the company setup checklist for this client.',
+                    'Add every site as a location, with the correct city so the right emirate electricity factor applies.',
+                    'Set emission boundaries for each location.',
+                    'Set the reporting methodology: base year, intensity denominator and Scope 3 coverage.',
+                    'Enter the client\'s bills in Input Data, then check the GHG Inventory.',
+                ],
+                'why' => 'A client with no location cannot enter any data, and a source left out of the boundaries cannot be entered at all, so it is missing from their totals.',
+                'done' => 'The client\'s GHG Inventory shows emissions for every location, and their emissions count towards your agency dashboard\'s portfolio total.',
+                'screenshot' => [
+                    'src' => 'images/help/consultant/setup/05-client-setup.webp',
+                    'variant' => 'boundary-checklist',
+                    'theme' => 'company',
+                    'title' => 'Client workspace → Emission boundaries',
+                ],
+            ],
+            [
+                'title' => 'Buy client capacity when you are ready',
+                'badge' => 'Optional',
+                'who' => 'Consultant',
+                'route' => 'consultant.packs.index',
+                'link_label' => 'Open Agency packs',
+                'points' => [
+                    'Choose a package depth (Carbon, ESG or Enterprise) and how many client slots you need at that depth.',
+                    'You can mix depths, for example 5 Carbon clients and 5 ESG clients.',
+                    'Pay online in AED. Capacity activates as soon as the payment clears.',
+                    'Each purchase appears as its own capacity row with its own expiry date.',
+                ],
+                'why' => 'Free covers one client with watermarked downloads. Paid capacity unlocks more clients and clean official exports.',
+                'done' => 'The Client capacity card on your dashboard shows the new slots.',
+                'screenshot' => [
+                    'src' => 'images/help/consultant/setup/06-packs.webp',
+                    'variant' => 'pack-card',
+                    'title' => 'Agency packs',
+                ],
+            ],
         ],
     ],
 

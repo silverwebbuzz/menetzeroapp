@@ -6,7 +6,7 @@
     partial renders whatever shape the config supplies and must stay tolerant
     of missing keys.
 
-    EVERY BLOCK IS OPTIONAL. intro / workflow / sections / faq are each behind
+    EVERY BLOCK IS OPTIONAL. setup / intro / workflow / sections / faq are each behind
     an !empty() guard, and inside sections every sub-block is too. A config
     entry with only a title must still render. All guards preserved verbatim.
 
@@ -43,6 +43,7 @@
     $workflow = $guide['workflow'] ?? [];
     $sections = $guide['sections'] ?? [];
     $faq = $guide['faq'] ?? [];
+    $setup = $guide['setup'] ?? [];
 @endphp
 
 @push('styles')
@@ -90,6 +91,9 @@
 @endpush
 
 <div class="portal-guide mnz-stack">
+
+    {{-- Setup checklist goes first: it is the page a new account needs. --}}
+    @include('theme-new::help.partials.guide-setup', ['setup' => $setup, 'portal' => $portal ?? 'company'])
 
     @php
         $supportRoute = auth('consultant')->check() ? 'consultant.support' : 'client.support';

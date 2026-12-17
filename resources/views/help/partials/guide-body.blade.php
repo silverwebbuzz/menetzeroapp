@@ -4,9 +4,12 @@
     $workflow = $guide['workflow'] ?? [];
     $sections = $guide['sections'] ?? [];
     $faq = $guide['faq'] ?? [];
+    $setup = $guide['setup'] ?? [];
 @endphp
 
 <div class="portal-guide">
+    @include('help.partials.guide-setup', ['setup' => $setup, 'portal' => $portal ?? 'company'])
+
     @php
         $supportRoute = auth('consultant')->check() ? 'consultant.support' : 'client.support';
     @endphp
