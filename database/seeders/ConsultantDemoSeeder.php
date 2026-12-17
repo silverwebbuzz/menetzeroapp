@@ -13,6 +13,15 @@ class ConsultantDemoSeeder extends Seeder
 
     public function run(): void
     {
+        // These accounts are approved, listed in the public directory and share
+        // one password written below. They were once seeded onto production;
+        // `php artisan consultants:remove-demo` cleans that up.
+        if (app()->environment('production')) {
+            $this->command?->error('Refusing to seed demo consultants in production.');
+
+            return;
+        }
+
         if (Consultant::query()->where('email', 'like', '%' . self::DEMO_EMAIL_DOMAIN)->exists()) {
             $this->command?->warn('Demo consultants already exist — skipping. Delete *@menetzero.demo to re-seed.');
 
