@@ -1,6 +1,21 @@
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
+    # The host's DocumentRoot is the project root, not public/, so every real
+    # file in the repo is otherwise downloadable -- .env, .git/, storage/logs,
+    # documentation/. Refuse them here; only public/ may be served directly.
+
+    # Dotfiles and dot-directories (.env, .git/), except ACME challenges.
+    RewriteRule (^|/)\.(?!well-known/) - [F,L]
+
+    # Any existing file or directory outside public/. The root index.php shim
+    # is exempt because DirectoryIndex serves "/" through it.
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteCond %{REQUEST_URI} !^/index\.php$
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^.+ - [F,L]
+
     # If the request is not for an existing file or directory, rewrite to /public
     RewriteCond %{REQUEST_URI} !^/public/
     RewriteCond %{REQUEST_FILENAME} !-f
@@ -8,4 +23,7 @@
     RewriteRule ^ public/index.php [L]
 </IfModule>
 
-
+# Fallback for servers without mod_rewrite: at least never serve secrets.
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
