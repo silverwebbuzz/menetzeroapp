@@ -58,7 +58,7 @@ Rules
 
 7. is_estimated_reading is true when a reading is marked "E", "Est." or "Estimated".
 
-8. total_amount is the amount payable for this period including VAT and excluding arrears brought forward. If only a total that includes arrears is printed, use it and add a warning. Currency is the ISO code (usually AED).
+8. total_amount is this period's own charges including VAT: on DEWA bills the "Current month total", never "Total Due", which adds the previous balance and subtracts payments received. If only a total that includes arrears or credits is printed, use it and add a warning. Currency is the ISO code (usually AED).
 
 9. Confidence: high when clearly printed and unambiguous; medium when calculated or inferred; low when hard to read or uncertain. overall_confidence is the lowest confidence a reviewer should worry about.
 
