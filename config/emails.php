@@ -248,5 +248,61 @@ HTML,
 HTML,
         ],
 
+
+        'smart_inputs_otp' => [
+            'name' => 'Smart inputs — sign-in code',
+            'description' => 'One-time code a visitor enters on /smart-inputs before trying bill reading.',
+            'mailer' => 'noreply',
+            'reply_to' => 'hello',
+            'subject' => '{{otp_code}} is your {{app_name}} code',
+            'placeholders' => ['lead_name', 'otp_code', 'otp_minutes', 'app_name'],
+            'body' => <<<'HTML'
+<p>Hello {{lead_name}},</p>
+<p>Your code to try automatic bill entry on {{app_name}} is:</p>
+<p style="text-align:center;margin:28px 0;font-size:32px;font-weight:700;letter-spacing:8px;color:#0f172a;">{{otp_code}}</p>
+<p>It works for {{otp_minutes}} minutes. If you did not ask for it, you can ignore this email.</p>
+<p>Best regards,<br>The {{app_name}} Team</p>
+HTML,
+        ],
+
+        'smart_inputs_new_lead' => [
+            'name' => 'Smart inputs — new lead (to team)',
+            'description' => 'Sent to the SMART_INPUTS_NOTIFY addresses when a visitor verifies their email on /smart-inputs.',
+            'mailer' => 'noreply',
+            'reply_to' => 'hello',
+            'subject' => 'New Smart inputs lead: {{lead_company}}',
+            'placeholders' => ['lead_name', 'lead_company', 'lead_email', 'lead_phone', 'lead_source', 'app_name'],
+            'body' => <<<'HTML'
+<p>A visitor verified their email to try bill reading.</p>
+<table cellpadding="6" style="border-collapse:collapse;">
+<tr><td style="color:#64748b;">Name</td><td><strong>{{lead_name}}</strong></td></tr>
+<tr><td style="color:#64748b;">Company</td><td><strong>{{lead_company}}</strong></td></tr>
+<tr><td style="color:#64748b;">Email</td><td>{{lead_email}}</td></tr>
+<tr><td style="color:#64748b;">WhatsApp</td><td>{{lead_phone}}</td></tr>
+<tr><td style="color:#64748b;">Came from</td><td>{{lead_source}}</td></tr>
+</table>
+HTML,
+        ],
+
+        'smart_inputs_bill' => [
+            'name' => 'Smart inputs — bill uploaded (to team)',
+            'description' => 'Sent to the SMART_INPUTS_NOTIFY addresses for every bill a demo visitor uploads, with the file attached.',
+            'mailer' => 'noreply',
+            'reply_to' => 'hello',
+            'subject' => 'Smart inputs: {{lead_company}} uploaded a {{supplier_name}} bill',
+            'placeholders' => ['lead_name', 'lead_company', 'lead_email', 'lead_phone', 'lead_source', 'bill_status', 'supplier_name', 'bill_period', 'bill_lines', 'total_kg', 'bills_used', 'bill_id', 'app_name'],
+            'body' => <<<'HTML'
+<p><strong>{{lead_name}}</strong> from <strong>{{lead_company}}</strong> ({{lead_email}}, WhatsApp {{lead_phone}}) uploaded a bill. This is bill {{bills_used}} of their allowance.</p>
+<table cellpadding="6" style="border-collapse:collapse;">
+<tr><td style="color:#64748b;">Result</td><td>{{bill_status}}</td></tr>
+<tr><td style="color:#64748b;">Supplier</td><td>{{supplier_name}}</td></tr>
+<tr><td style="color:#64748b;">Period</td><td>{{bill_period}}</td></tr>
+<tr><td style="color:#64748b;vertical-align:top;">Lines</td><td>{{bill_lines}}</td></tr>
+<tr><td style="color:#64748b;">Total</td><td><strong>{{total_kg}} kg CO2e</strong></td></tr>
+</table>
+<p style="color:#64748b;font-size:12px;">The bill is attached. Upload #{{bill_id}} in bill_uploads.</p>
+HTML,
+        ],
+
     ],
 ];

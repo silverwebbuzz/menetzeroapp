@@ -137,6 +137,12 @@ corrections (`reviewed_data`), the scope/CO2e result, tokens and cost. The
 extraction/reviewed pairs are the test set for comparing models later, so do
 not prune it. `bill_test_links` are the no-login `/bill_test/{token}` links,
 managed with `php artisan bill-test:link`; deleting one keeps its uploads.
+`smart_input_leads` (added 2026-12-18) are visitors who verified their email on
+the public `/smart-inputs` demo; one row per email, so the two-bill allowance
+cannot be reset by signing up again. Their bills are `bill_uploads` rows with
+`smart_input_lead_id` set. **`removed_by_uploader_at` is not a delete**: it
+only hides the bill from the visitor, who agreed on sign-up that it is kept;
+the bill still counts towards their allowance.
 Nothing here writes to `measurements` yet.
 
 **Site & infrastructure** — `site_pages`, `site_settings`, `email_templates`,

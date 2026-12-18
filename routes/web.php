@@ -49,6 +49,27 @@ Route::prefix('bill_test/{token}')
         Route::post('/{upload}/review', 'review')->middleware('throttle:30,1')->name('review');
     });
 
+// Public page for automatic bill entry, and its email-verified demo.
+Route::prefix('smart-inputs')
+    ->where(['upload' => '[0-9]+'])
+    ->name('smart-inputs.')
+    ->controller(\App\Http\Controllers\SmartInputsController::class)
+    ->group(function () {
+        Route::get('/', 'landing')->name('index');
+        Route::post('/start', 'start')->middleware('throttle:10,1')->name('start');
+        Route::get('/verify', 'verifyForm')->name('verify.form');
+        Route::post('/verify', 'verify')->middleware('throttle:10,1')->name('verify');
+        Route::post('/verify/resend', 'resend')->middleware('throttle:5,1')->name('resend');
+        Route::post('/sign-out', 'signOut')->name('sign-out');
+        Route::get('/try', 'workspace')->name('workspace');
+        Route::post('/try', 'upload')->middleware('throttle:10,1')->name('upload');
+        Route::get('/bills/{upload}', 'show')->name('show');
+        Route::get('/bills/{upload}/file', 'file')->name('file');
+        Route::post('/bills/{upload}/retry', 'retry')->middleware('throttle:10,1')->name('retry');
+        Route::post('/bills/{upload}/review', 'review')->middleware('throttle:30,1')->name('review');
+        Route::post('/bills/{upload}/remove', 'remove')->middleware('throttle:30,1')->name('remove');
+    });
+
 // MENetZero Consultant portal — consultant = agency (directory + client workspaces)
 Route::prefix('consultant')->name('consultant.')->group(function () {
     Route::get('/', [\App\Http\Controllers\Consultant\AuthController::class, 'landing'])->name('landing');

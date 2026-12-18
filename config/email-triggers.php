@@ -196,4 +196,16 @@ return [
         ],
     ],
 
+    'smart_inputs_otp' => [
+        ['label' => 'Smart inputs sign-up and resend', 'route' => 'smart-inputs.start', 'file' => 'app/Services/Bills/SmartInputLeads.php', 'status' => 'live'],
+    ],
+
+    'smart_inputs_new_lead' => [
+        ['label' => 'Smart inputs: first email verification', 'route' => 'smart-inputs.verify', 'file' => 'app/Services/Bills/SmartInputLeads.php', 'status' => 'internal'],
+    ],
+
+    'smart_inputs_bill' => [
+        ['label' => 'Smart inputs: every bill uploaded', 'route' => 'smart-inputs.upload', 'file' => 'app/Services/Bills/SmartInputLeads.php', 'status' => 'internal'],
+    ],
+
 ];

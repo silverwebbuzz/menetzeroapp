@@ -19,10 +19,10 @@ class BillUpload extends Model
     public const STATUS_REJECTED = 'rejected';
 
     protected $fillable = [
-        'bill_test_link_id', 'original_name', 'disk', 'path', 'mime_type', 'size_bytes', 'sha256',
+        'bill_test_link_id', 'smart_input_lead_id', 'original_name', 'disk', 'path', 'mime_type', 'size_bytes', 'sha256',
         'uploaded_by', 'uploader_ip', 'status', 'extraction', 'reviewed_data', 'calculation', 'error',
         'model', 'input_tokens', 'output_tokens', 'cache_write_tokens', 'cache_read_tokens', 'cost_usd',
-        'duration_ms', 'extracted_at', 'reviewer_name', 'review_notes', 'reviewed_at',
+        'duration_ms', 'extracted_at', 'reviewer_name', 'review_notes', 'reviewed_at', 'removed_by_uploader_at',
     ];
 
     protected $casts = [
@@ -32,11 +32,17 @@ class BillUpload extends Model
         'cost_usd' => 'decimal:6',
         'extracted_at' => 'datetime',
         'reviewed_at' => 'datetime',
+        'removed_by_uploader_at' => 'datetime',
     ];
 
     public function link(): BelongsTo
     {
         return $this->belongsTo(BillTestLink::class, 'bill_test_link_id');
+    }
+
+    public function smartInputLead(): BelongsTo
+    {
+        return $this->belongsTo(SmartInputLead::class);
     }
 
     /** The bill as it currently stands: the reviewer's version once there is one. */

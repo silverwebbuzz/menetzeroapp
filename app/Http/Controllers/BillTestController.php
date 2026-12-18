@@ -6,10 +6,10 @@ use App\Models\BillTestLink;
 use App\Models\BillUpload;
 use App\Services\Bills\BillExtractor;
 use App\Services\Bills\BillProcessor;
+use App\Services\Bills\BillReviewForm;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -124,49 +124,8 @@ class BillTestController extends Controller
         $upload = $this->upload($this->link($token), $upload);
         abort_unless($upload->canReview(), 409);
 
-        $validated = $request->validate([
-            'action' => ['required', Rule::in(['save', 'approve', 'reject'])],
-            'supplier_name' => ['nullable', 'string', 'max:191'],
-            'supplier_emirate' => ['required', Rule::in(BillExtractor::EMIRATES)],
-            'account_number' => ['nullable', 'string', 'max:191'],
-            'period_start' => ['nullable', 'date'],
-            'period_end' => ['nullable', 'date', 'after_or_equal:period_start'],
-            'total_amount' => ['nullable', 'numeric'],
-            'lines' => ['array'],
-            'lines.*.category' => ['required', Rule::in(BillExtractor::CATEGORIES)],
-            'lines.*.quantity' => ['nullable', 'numeric'],
-            'lines.*.unit' => ['required', Rule::in(BillExtractor::UNITS)],
-            'lines.*.remove' => ['nullable', 'boolean'],
-            'reviewer_name' => ['nullable', 'string', 'max:191'],
-            'review_notes' => ['nullable', 'string', 'max:2000'],
-        ]);
-
-        // Start from the current version so fields the form does not show
-        // (meter numbers, readings, confidence) carry over.
-        $data = $upload->data() ?? [];
-        foreach (['supplier_name', 'supplier_emirate', 'account_number', 'period_start', 'period_end', 'total_amount'] as $field) {
-            $data[$field] = $validated[$field] ?? null;
-        }
-        if ($data['total_amount'] !== null) {
-            $data['total_amount'] = (float) $data['total_amount'];
-        }
-
-        $lines = [];
-        foreach (array_values($data['lines'] ?? []) as $i => $line) {
-            $edit = $validated['lines'][$i] ?? null;
-            if ($edit === null) {
-                $lines[] = $line;
-                continue;
-            }
-            if (!empty($edit['remove'])) {
-                continue;
-            }
-            $line['category'] = $edit['category'];
-            $line['unit'] = $edit['unit'];
-            $line['quantity'] = isset($edit['quantity']) && $edit['quantity'] !== '' ? (float) $edit['quantity'] : null;
-            $lines[] = $line;
-        }
-        $data['lines'] = $lines;
+        $validated = $request->validate(BillReviewForm::rules(['save', 'approve', 'reject']));
+        $data = BillReviewForm::apply($upload->data() ?? [], $validated);
 
         $status = match ($validated['action']) {
             'approve' => BillUpload::STATUS_APPROVED,

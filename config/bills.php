@@ -43,4 +43,34 @@ return [
         'daily_limit' => (int) env('BILL_TEST_DAILY_LIMIT', 30),
     ],
 
+    /*
+     * The public demo at /smart-inputs: a visitor verifies their email with
+     * a one-time code and can then have a small number of bills read. Off
+     * unless enabled, like the test page.
+     */
+    'smart_inputs' => [
+        'enabled' => (bool) env('SMART_INPUTS_ENABLED', false),
+
+        // Per email address, ever. Removed bills still count.
+        'bills_per_lead' => (int) env('SMART_INPUTS_BILLS_PER_LEAD', 2),
+
+        // Across all visitors, so a burst of sign-ups cannot run up the bill.
+        'daily_limit' => (int) env('SMART_INPUTS_DAILY_LIMIT', 100),
+
+        // Who hears about each new lead and each bill they upload.
+        'notify' => array_values(array_filter(array_map('trim', explode(',', (string) env(
+            'SMART_INPUTS_NOTIFY', 'bhavik@menetzero.com,menetzero@gmail.com'
+        ))))),
+
+        'contact_email' => env('SMART_INPUTS_CONTACT_EMAIL', 'bhavik@menetzero.com'),
+        'website_url' => env('SMART_INPUTS_WEBSITE_URL', 'https://menetzero.com'),
+
+        'otp_minutes' => 10,
+        'otp_max_attempts' => 5,
+        'otp_resend_seconds' => 60,
+
+        // How long a verified browser stays signed in to the demo.
+        'session_days' => 7,
+    ],
+
 ];
