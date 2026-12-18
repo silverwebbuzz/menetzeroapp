@@ -9,6 +9,21 @@ namespace App\Data;
  */
 class CommercialPlanComparison
 {
+    private const ALL_CLIENT_CODES = ['client_free', 'client_essential', 'client_carbon', 'client_esg', 'client_enterprise'];
+
+    /** "60 bills / year", or "Unlimited" for -1, from config/bills.php. */
+    public static function billAllowanceLabel(string $planCode): string
+    {
+        $allowance = config("bills.allowances.{$planCode}");
+
+        return match (true) {
+            $allowance === null => '—',
+            (int) $allowance < 0 => 'Unlimited',
+            $planCode === 'client_free' => $allowance . ' bills to try',
+            default => number_format((int) $allowance) . ' bills / year',
+        };
+    }
+
     public const PLAN_COLUMNS = [
         'client_essential',
         'client_carbon',
@@ -22,6 +37,16 @@ class CommercialPlanComparison
     public static function operationsRows(): array
     {
         return [
+            // First and highlighted: it is the newest reason to pick a package.
+            // Figures come from config/bills.php, which the upload enforces.
+            [
+                'label' => 'Smart inputs: bills read by AI',
+                'highlight' => true,
+                'cells' => array_map(
+                    fn (string $code) => self::billAllowanceLabel($code),
+                    array_combine(self::ALL_CLIENT_CODES, self::ALL_CLIENT_CODES),
+                ),
+            ],
             [
                 'label' => 'Locations / branches',
                 'cells' => [
@@ -269,24 +294,28 @@ class CommercialPlanComparison
     {
         return [
             'client_essential' => [
+                'Smart inputs: ' . self::billAllowanceLabel('client_essential'),
                 '1 location, 3 users',
                 'Scope 1 & 2 Quick Input',
                 'Clean MOCCAE, GHG & Excel exports',
                 'Unlimited report regeneration',
             ],
             'client_carbon' => [
+                'Smart inputs: ' . self::billAllowanceLabel('client_carbon'),
                 '5 locations, 10 users',
                 'Scope 3: 12 entries per category',
                 'Clean MOCCAE, IEQT & GHG PDFs',
                 'Bulk CSV / XLS import and export',
             ],
             'client_esg' => [
+                'Smart inputs: ' . self::billAllowanceLabel('client_esg'),
                 'Everything in Carbon',
                 'IFRS S1 & S2, GRI and SASB exports',
                 'UAE ESG Report PDF',
                 'ESG Scorecard Excel',
             ],
             'client_enterprise' => [
+                'Smart inputs: ' . self::billAllowanceLabel('client_enterprise'),
                 'Unlimited locations and users',
                 'Unlimited Scope 3',
                 'White-label ESG PDF and assurance upload',

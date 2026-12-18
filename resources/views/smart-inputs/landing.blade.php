@@ -228,7 +228,7 @@
                 ['Does the demo add anything to an account?', 'No. In the demo, Approve shows you where each figure would be saved in MENetZero. In your own account, approving saves it to the right site and scope.'],
                 ['How accurate is it?', 'Printed values are read exactly as shown, and each line shows how confident the reading is. You always see the original next to the figures, and nothing is used until you approve it.'],
                 ['What happens to my bills?', 'They are stored privately by MENetZero to show your results and to improve bill reading. They are not shared with other customers.'],
-                ['Can I upload more than ' . $perLead . ' bills?', 'Yes, in a MENetZero account. Email ' . $contact . ' and we will set it up for your company.'],
+                ['Can I upload more than ' . $perLead . ' bills?', 'Yes. Every MENetZero package includes Smart inputs: ' . \App\Data\CommercialPlanComparison::billAllowanceLabel('client_essential') . ' on Essential, ' . \App\Data\CommercialPlanComparison::billAllowanceLabel('client_carbon') . ' on Carbon, ' . \App\Data\CommercialPlanComparison::billAllowanceLabel('client_esg') . ' on ESG and unlimited on Enterprise. See the pricing page, or email ' . $contact . '.'],
             ] as $faq)
                 <details class="mkt-feature-card group">
                     <summary class="cursor-pointer font-semibold text-gray-900">{{ $faq[0] }}</summary>

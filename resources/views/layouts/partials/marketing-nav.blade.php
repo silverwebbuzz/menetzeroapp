@@ -12,6 +12,11 @@
             </a>
 
             <div class="mkt-desktop-nav">
+                @if(config('bills.smart_inputs.enabled'))
+                    <a href="{{ route('smart-inputs.index') }}" class="mkt-nav-link inline-flex items-center gap-1.5 {{ request()->routeIs('smart-inputs.*') ? 'active' : '' }}">
+                        Smart inputs <span class="rounded-full bg-teal-600 px-1.5 py-0.5 text-[10px] font-semibold uppercase leading-none text-white">New</span>
+                    </a>
+                @endif
                 <a href="{{ route('pricing') }}" class="mkt-nav-link {{ request()->routeIs('pricing') ? 'active' : '' }}">Pricing</a>
                 @if($showConsultant)
                     <a href="{{ route('consultant-list.index') }}" class="mkt-nav-link {{ request()->routeIs('consultant-list.*') ? 'active' : '' }}">Find consultants</a>
@@ -65,6 +70,9 @@
 
         <div class="mkt-mobile-menu lg:hidden" :class="{ 'is-open': menuOpen }">
             <div class="flex flex-col gap-1 pb-4">
+                @if(config('bills.smart_inputs.enabled'))
+                    <a href="{{ route('smart-inputs.index') }}" class="mkt-nav-link px-1">Smart inputs <span class="rounded-full bg-teal-600 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-white">New</span></a>
+                @endif
                 <a href="{{ route('pricing') }}" class="mkt-nav-link px-1">Pricing</a>
                 @if($showConsultant)
                     <a href="{{ route('consultant-list.index') }}" class="mkt-nav-link px-1">Find consultants</a>

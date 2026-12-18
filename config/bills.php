@@ -73,4 +73,30 @@ return [
         'session_days' => 7,
     ],
 
+    /*
+     * Bills a company can have read per subscription year, by package. The
+     * pricing pages show these and the in-app upload enforces them, so this
+     * is the one place to change them. -1 is unlimited (fair use). A bill
+     * counts once it has been read; a failed read does not count.
+     *
+     * At about US$0.05 a bill at most, a full allowance costs 2-4% of the
+     * package price.
+     */
+    'allowances' => [
+        'client_free' => 3,
+        'client_essential' => 60,
+        'client_carbon' => 600,
+        'client_esg' => 1200,
+        'client_enterprise' => -1,
+        // Retired packages that existing companies may still be on.
+        'client_esg_starter' => 600,
+        'client_esg_complete' => 1200,
+    ],
+
+    // Extra bills on top of the package allowance, valid for the same year.
+    'top_up' => [
+        'bills' => (int) env('BILL_TOP_UP_BILLS', 500),
+        'price_aed' => (int) env('BILL_TOP_UP_PRICE_AED', 199),
+    ],
+
 ];

@@ -148,7 +148,7 @@
             @endforeach
         </div>
         <p class="text-center text-sm text-gray-500 mt-8">
-            <a href="{{ route('pricing') }}" class="mkt-text-brand hover:underline">Compare what’s included in each plan →</a>
+            <a href="{{ route('pricing') }}" class="mkt-text-brand hover:underline">See prices and compare reports &amp; exports by package →</a>
         </p>
     </div>
 </section>
@@ -181,69 +181,66 @@
     </div>
 </section>
 
+{{-- Smart inputs. The "Reports & exports by package" table that stood here
+     moved to the pricing page, next to the prices it explains. --}}
+@if(config('bills.smart_inputs.enabled'))
 <section class="mkt-section mkt-section-bg">
     <div class="mkt-container">
-        <div class="mkt-section-head">
-            <h2>Reports &amp; exports by package</h2>
-            <p>What each package includes. Upgrade from your account whenever you need more.</p>
+        <div class="grid lg:grid-cols-2 gap-12 items-center">
+            <div>
+                <span class="mkt-tagline">New · Smart inputs</span>
+                <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mt-2">Upload a bill. <span class="mkt-text-brand">We fill in your carbon data.</span></h2>
+                <p class="text-gray-600 mt-4">
+                    Stop typing utility bills into spreadsheets. Upload a DEWA, ADDC, SEWA, district cooling or fuel bill,
+                    and MENetZero reads every value, puts each line under the right scope and calculates the CO₂e. You check and approve.
+                </p>
+                <ul class="mt-6 space-y-2 text-gray-700">
+                    <li class="flex items-start"><span class="mkt-checkmark">✓</span> PDF from your utility’s email, or a photo of a paper bill or receipt</li>
+                    <li class="flex items-start"><span class="mkt-checkmark">✓</span> Readings, kWh, m³, litres, charges and VAT filled in for you</li>
+                    <li class="flex items-start"><span class="mkt-checkmark">✓</span> The original bill kept with the figures as audit evidence</li>
+                    <li class="flex items-start"><span class="mkt-checkmark">✓</span> Included in every package, up to {{ number_format(collect(config('bills.allowances'))->max()) }} bills a year</li>
+                </ul>
+                <div class="flex flex-wrap gap-3 mt-8">
+                    <a href="{{ route('smart-inputs.index') }}#try" class="mkt-btn mkt-btn-primary">Try it free with your bill</a>
+                    <a href="{{ route('pricing') }}" class="mkt-btn mkt-btn-outline">Bills per package</a>
+                </div>
+            </div>
+
+            {{-- Illustration: a bill turned into an entry ready to approve. --}}
+            <div class="relative">
+                <div class="absolute -top-4 -left-4 rounded-xl bg-white border border-gray-200 shadow-sm px-4 py-3 text-xs text-gray-500 hidden sm:block">
+                    <span class="font-semibold text-gray-800">dewa-september.pdf</span> · read in 28 s
+                </div>
+                <div class="rounded-2xl bg-white border border-gray-200 shadow-xl p-6 sm:mt-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-xs uppercase tracking-wide text-gray-400">Example</p>
+                            <p class="text-lg font-bold text-gray-900">DEWA · 03 Sep – 02 Oct 2025</p>
+                        </div>
+                        <span class="rounded-full bg-amber-100 px-3 py-1 text-xs font-medium text-amber-800">Ready to approve</span>
+                    </div>
+                    <div class="mt-5 space-y-3">
+                        <div class="flex items-center gap-3 rounded-xl border border-gray-100 p-3">
+                            <span class="rounded-full bg-sky-100 px-2.5 py-0.5 text-xs font-semibold text-sky-800">Scope 2</span>
+                            <span class="text-sm text-gray-700 flex-1">Electricity · 1,814 kWh</span>
+                            <span class="text-sm font-semibold text-gray-900">695.3 kg CO₂e</span>
+                        </div>
+                        <div class="flex items-center gap-3 rounded-xl border border-gray-100 p-3">
+                            <span class="rounded-full bg-violet-100 px-2.5 py-0.5 text-xs font-semibold text-violet-800">Water</span>
+                            <span class="text-sm text-gray-700 flex-1">1,448 IG</span>
+                            <span class="text-sm font-semibold text-gray-900">6.58 m³</span>
+                        </div>
+                    </div>
+                    <div class="mt-5 flex items-center justify-between border-t border-gray-100 pt-4">
+                        <span class="text-xs text-gray-500">Dubai grid factor 2025 · from the bill’s readings</span>
+                        <span class="rounded-full bg-teal-600 px-4 py-1.5 text-xs font-semibold text-white">Approve</span>
+                    </div>
+                </div>
+            </div>
         </div>
-        {{-- Rows come from CommercialPlanComparison, the same tables the upgrade
-             page renders. The hand-written version here had SIX columns -- Scope
-             Basic, Scope Pro, ESG Starter, ESG Complete -- none of which are
-             sellable any more, and its figures had drifted from the real limits. --}}
-        @php
-            // Re-read rather than relying on the cards section above: the two
-            // blocks are far apart and one must not break by moving the other.
-            $mktLabels = \App\Data\CommercialPlanComparison::planLabels();
-            $mktColumns = \App\Data\CommercialPlanComparison::PLAN_COLUMNS;
-            $mktRows = array_merge(
-                \App\Data\CommercialPlanComparison::operationsRows(),
-                \App\Data\CommercialPlanComparison::downloadRows()
-            );
-        @endphp
-        <div class="mkt-table-wrap">
-            <table class="mkt-table">
-                <thead>
-                    <tr>
-                        <th>Deliverable</th>
-                        @foreach($mktColumns as $code)
-                            <th>{{ $mktLabels[$code]['name'] ?? $code }}</th>
-                        @endforeach
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach($mktRows as $row)
-                        <tr>
-                            <td>{{ $row['label'] }}</td>
-                            @foreach($mktColumns as $code)
-                                @php $cell = $row['cells'][$code] ?? false; @endphp
-                                <td>
-                                    @if($cell === true)
-                                        ✓
-                                    @elseif($cell === false)
-                                        —
-                                    @else
-                                        {{ $cell }}
-                                    @endif
-                                </td>
-                            @endforeach
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
-        </div>
-        <p class="text-center text-xs text-gray-400 mt-4 max-w-2xl mx-auto">
-            Enterprise is custom (white-label, extended KPIs, implementation) — talk to MENetZero.
-            Reports are draft working papers for your compliance workflow.
-            @if($showConsultant)
-                Third-party verification is available through our
-                <a href="{{ route('consultant-list.index') }}" class="mkt-text-brand hover:underline">consultant directory</a>.
-            @else
-                Third-party verification is available on request — <a href="{{ route('contact') }}" class="mkt-text-brand hover:underline">contact us</a>.
-            @endif
-        </p>
     </div>
 </section>
+@endif
 
 @if($showConsultant)
 <section class="mkt-section">

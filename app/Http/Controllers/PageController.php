@@ -31,12 +31,23 @@ class PageController extends Controller
         return view('public.contact', compact('page', 'settings'));
     }
 
-    /** Public Explore Free page (no prices — Phase 3). Route name remains `pricing` for back-compat. */
+    /**
+     * Public pricing page: package cards with the live prices checkout
+     * charges, and the reports and exports each package includes.
+     */
     public function pricing()
     {
         $settings = SiteSetting::allSettings();
 
-        return view('public.pricing', compact('settings'));
+        // Prices come from the plans checkout uses, so the page cannot quote
+        // a figure the payment page does not charge. A missing plan simply
+        // shows without a price.
+        $plans = \App\Models\SubscriptionPlan::query()
+            ->whereIn('plan_code', \App\Data\CommercialPlanComparison::PLAN_COLUMNS)
+            ->get()
+            ->keyBy('plan_code');
+
+        return view('public.pricing', compact('settings', 'plans'));
     }
 
     /** Switch the display currency and return to the previous page. */

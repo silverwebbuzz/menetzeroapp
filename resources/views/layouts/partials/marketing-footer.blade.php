@@ -16,6 +16,9 @@
             <div>
                 <div class="font-semibold text-white mb-3">Product</div>
                 <ul class="space-y-2 text-gray-400">
+                    @if(config('bills.smart_inputs.enabled'))
+                        <li><a href="{{ route('smart-inputs.index') }}" class="hover:text-white">Smart inputs: AI bill reading</a></li>
+                    @endif
                     <li><a href="{{ route('pricing') }}" class="hover:text-white">Pricing</a></li>
                     @if($showConsultant)
                         <li><a href="{{ route('consultant-list.index') }}" class="hover:text-white">Find consultants</a></li>
