@@ -52,6 +52,14 @@ class SmartInputLead extends Model
         return max(0, (int) config('bills.smart_inputs.bills_per_lead') - $this->billsUsed());
     }
 
+    /** Opens a WhatsApp chat; null when the number has too few digits to be real. */
+    public function whatsappUrl(): ?string
+    {
+        $digits = preg_replace('/\D/', '', (string) $this->phone);
+
+        return strlen($digits) >= 8 ? 'https://wa.me/' . $digits : null;
+    }
+
     public function isVerified(): bool
     {
         return $this->email_verified_at !== null;

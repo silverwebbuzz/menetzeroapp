@@ -207,6 +207,7 @@ class SmartInputsPageTest extends TestCase
         $this->assertTrue($mails->first()->hasTo('bhavik@menetzero.com'));
         $this->assertTrue($mails->first()->hasTo('menetzero@gmail.com'));
         $this->assertSame('Sara &lt;b&gt;Khan&lt;/b&gt;', $mails->first()->variables['lead_name']);
+        $this->assertSame(route('admin.smart-inputs.show', $lead), $mails->first()->variables['admin_url']);
     }
 
     public function test_too_many_wrong_codes_lock_the_code(): void
@@ -266,6 +267,7 @@ class SmartInputsPageTest extends TestCase
         $this->assertCount(1, $mails);
         $this->assertSame('DEWA', $mails->first()->variables['supplier_name']);
         $this->assertSame('dewa.pdf', $mails->first()->fileAttachments[0]['name']);
+        $this->assertSame(route('admin.smart-inputs.bill', $upload), $mails->first()->variables['admin_bill_url']);
 
         $this->get(route('smart-inputs.workspace'))->assertOk()->assertSee('1 of 2 left');
     }

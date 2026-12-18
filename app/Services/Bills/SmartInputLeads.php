@@ -99,6 +99,7 @@ class SmartInputLeads
             'total_kg' => number_format((float) ($calc['totals']['total_kg'] ?? 0), 1),
             'bills_used' => (string) $lead->billsUsed(),
             'bill_id' => (string) $upload->id,
+            'admin_bill_url' => route('admin.smart-inputs.bill', $upload),
         ], $this->attachment($upload));
     }
 
@@ -110,6 +111,7 @@ class SmartInputLeads
             'lead_email' => e($lead->email),
             'lead_phone' => e($lead->phone ?: '–'),
             'lead_source' => e(collect([$lead->utm_source, $lead->utm_medium, $lead->utm_campaign])->filter()->implode(' / ') ?: ($lead->referrer ?: 'direct')),
+            'admin_url' => route('admin.smart-inputs.show', $lead),
         ];
     }
 

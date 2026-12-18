@@ -37,6 +37,13 @@
         </svg>
         Coupons
     </a>
+    <a href="{{ route('admin.smart-inputs.index') }}" class="nav-link {{ $isActive('admin.smart-inputs') ? 'active' : '' }}">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M9 12h6m-6 4h6M7 3h7l5 5v11a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2z"/>
+        </svg>
+        Smart inputs leads
+    </a>
 </div>
 
 <div class="nav-section">

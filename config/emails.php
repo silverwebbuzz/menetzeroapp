@@ -271,7 +271,7 @@ HTML,
             'mailer' => 'noreply',
             'reply_to' => 'hello',
             'subject' => 'New Smart inputs lead: {{lead_company}}',
-            'placeholders' => ['lead_name', 'lead_company', 'lead_email', 'lead_phone', 'lead_source', 'app_name'],
+            'placeholders' => ['lead_name', 'lead_company', 'lead_email', 'lead_phone', 'lead_source', 'admin_url', 'app_name'],
             'body' => <<<'HTML'
 <p>A visitor verified their email to try bill reading.</p>
 <table cellpadding="6" style="border-collapse:collapse;">
@@ -281,6 +281,7 @@ HTML,
 <tr><td style="color:#64748b;">WhatsApp</td><td>{{lead_phone}}</td></tr>
 <tr><td style="color:#64748b;">Came from</td><td>{{lead_source}}</td></tr>
 </table>
+<p style="margin-top:20px;"><a href="{{admin_url}}" style="display:inline-block;padding:10px 20px;background:#7c3aed;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:600;">Open lead in admin</a></p>
 HTML,
         ],
 
@@ -290,7 +291,7 @@ HTML,
             'mailer' => 'noreply',
             'reply_to' => 'hello',
             'subject' => 'Smart inputs: {{lead_company}} uploaded a {{supplier_name}} bill',
-            'placeholders' => ['lead_name', 'lead_company', 'lead_email', 'lead_phone', 'lead_source', 'bill_status', 'supplier_name', 'bill_period', 'bill_lines', 'total_kg', 'bills_used', 'bill_id', 'app_name'],
+            'placeholders' => ['lead_name', 'lead_company', 'lead_email', 'lead_phone', 'lead_source', 'bill_status', 'supplier_name', 'bill_period', 'bill_lines', 'total_kg', 'bills_used', 'bill_id', 'admin_url', 'admin_bill_url', 'app_name'],
             'body' => <<<'HTML'
 <p><strong>{{lead_name}}</strong> from <strong>{{lead_company}}</strong> ({{lead_email}}, WhatsApp {{lead_phone}}) uploaded a bill. This is bill {{bills_used}} of their allowance.</p>
 <table cellpadding="6" style="border-collapse:collapse;">
@@ -300,7 +301,8 @@ HTML,
 <tr><td style="color:#64748b;vertical-align:top;">Lines</td><td>{{bill_lines}}</td></tr>
 <tr><td style="color:#64748b;">Total</td><td><strong>{{total_kg}} kg CO2e</strong></td></tr>
 </table>
-<p style="color:#64748b;font-size:12px;">The bill is attached. Upload #{{bill_id}} in bill_uploads.</p>
+<p style="margin-top:20px;"><a href="{{admin_bill_url}}" style="display:inline-block;padding:10px 20px;background:#7c3aed;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:600;">Compare in admin</a> &nbsp; <a href="{{admin_url}}">Open lead</a></p>
+<p style="color:#64748b;font-size:12px;">The bill is attached. Upload #{{bill_id}}.</p>
 HTML,
         ],
 

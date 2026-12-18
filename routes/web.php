@@ -746,6 +746,13 @@ Route::prefix('admin')->name('admin.')->middleware(['ensureSuperAdmin'])->group(
         // Permanent deletion. POST-confirmed with a typed name in the controller.
         Route::delete('/companies/{id}', [\App\Http\Controllers\Admin\SuperAdminController::class, 'destroyCompany'])->name('companies.destroy');
 
+        // Smart inputs demo: leads and the bills they uploaded (read-only).
+        Route::get('/smart-inputs', [\App\Http\Controllers\Admin\SmartInputLeadController::class, 'index'])->name('smart-inputs.index');
+        Route::get('/smart-inputs/export', [\App\Http\Controllers\Admin\SmartInputLeadController::class, 'export'])->name('smart-inputs.export');
+        Route::get('/smart-inputs/leads/{lead}', [\App\Http\Controllers\Admin\SmartInputLeadController::class, 'show'])->name('smart-inputs.show');
+        Route::get('/smart-inputs/bills/{upload}', [\App\Http\Controllers\Admin\SmartInputLeadController::class, 'bill'])->name('smart-inputs.bill');
+        Route::get('/smart-inputs/bills/{upload}/file', [\App\Http\Controllers\Admin\SmartInputLeadController::class, 'file'])->name('smart-inputs.file');
+
         // Campaign coupons
         Route::get('/coupons', [\App\Http\Controllers\Admin\CouponController::class, 'index'])->name('coupons.index');
         Route::get('/coupons/create', [\App\Http\Controllers\Admin\CouponController::class, 'create'])->name('coupons.create');
