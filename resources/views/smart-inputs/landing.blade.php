@@ -79,7 +79,7 @@
                 <div class="mkt-feature-card">
                     <div class="flex items-center justify-between mb-3">
                         <h3 class="text-lg font-bold text-gray-900">{{ $bill[0] }}</h3>
-                        <span class="mkt-pill">{{ $bill[1] }}</span>
+                        <span class="mkt-pill whitespace-nowrap shrink-0">{{ $bill[1] }}</span>
                     </div>
                     <p class="text-sm font-medium text-gray-700">{{ $bill[2] }}</p>
                     <p class="text-sm text-gray-500 mt-2">{{ $bill[3] }}</p>
@@ -159,7 +159,7 @@
 <section id="try" class="mkt-section mkt-section-bg">
     <div class="mkt-container max-w-2xl">
         @if ($lead)
-            <div class="mkt-feature-card text-center">
+            <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-8 text-center">
                 <h2 class="text-2xl font-bold text-gray-900 mb-2">Welcome back, {{ $lead->name }}</h2>
                 <p class="text-gray-500 mb-6">You have {{ $lead->billsLeft() }} of {{ $perLead }} free bills left.</p>
                 <a href="{{ route('smart-inputs.workspace') }}" class="mkt-btn mkt-btn-primary mkt-btn-lg">Continue to your demo</a>
@@ -169,7 +169,7 @@
                 <h2>Try it with your own bill</h2>
                 <p>We’ll email you a 6-digit code. Then upload up to {{ $perLead }} bills and see the result in about a minute.</p>
             </div>
-            <form method="POST" action="{{ route('smart-inputs.start') }}" class="mkt-feature-card space-y-4" id="try-form">
+            <form method="POST" action="{{ route('smart-inputs.start') }}" class="bg-white rounded-2xl border border-gray-200 shadow-sm p-8 space-y-4" id="try-form">
                 @csrf
                 <input type="hidden" name="utm_source" value="{{ request('utm_source') }}">
                 <input type="hidden" name="utm_medium" value="{{ request('utm_medium') }}">
@@ -240,13 +240,10 @@
 </section>
 
 {{-- Contact --}}
-<section class="mkt-section mkt-section-bg">
-    <div class="mkt-container max-w-3xl text-center">
-        <h2 class="text-3xl font-bold text-gray-900 mb-4">Want this for your company?</h2>
-        <p class="text-gray-600 mb-6">Tell us how many sites and bills you handle each month, and we’ll show you how it fits your reporting.</p>
-        <a href="mailto:{{ $contact }}?subject={{ rawurlencode('Smart inputs for our company') }}" class="mkt-btn mkt-btn-primary mkt-btn-lg">Talk to us: {{ $contact }}</a>
-    </div>
-</section>
+@include('smart-inputs.partials.cta', [
+    'eyebrow' => 'Want this for your company?',
+    'text' => 'Tell us how many sites and bills you handle each month, and we’ll show you how Smart inputs fits your reporting.',
+])
 @endsection
 
 @push('scripts')

@@ -100,9 +100,8 @@
     {{-- Extracted values, editable --}}
     @if ($data && $upload->canReview())
         <section class="lg:col-span-3">
+            {{-- @csrf goes last: as the first child it would take space-y's top margin off the first card. --}}
             <form method="POST" action="{{ $reviewUrl }}" class="space-y-6">
-                @csrf
-
                 @if ($errors->any() && !$errors->has('bill'))
                     <div class="rounded-md bg-red-50 border border-red-200 px-3 py-2 text-sm text-red-700">{{ $errors->first() }}</div>
                 @endif
@@ -270,6 +269,7 @@
                         <p class="text-xs text-slate-500">Last reviewed {{ $upload->reviewed_at->format('d M Y, H:i') }}{{ $upload->reviewer_name ? ' by '.$upload->reviewer_name : '' }}.</p>
                     @endif
                 </div>
+                @csrf
             </form>
         </section>
     @endif

@@ -71,13 +71,20 @@
         'reviewUrl' => route('smart-inputs.review', $upload->id),
     ])
 
-    <div class="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-gray-200 pt-6 text-sm">
-        <p class="text-gray-500">Questions about this result? Email <a href="mailto:{{ $contact }}" class="mkt-text-brand underline">{{ $contact }}</a>.</p>
-        <form method="POST" action="{{ route('smart-inputs.remove', $upload->id) }}"
+    <div class="mt-8 text-right text-sm">
+        <form method="POST" action="{{ route('smart-inputs.remove', $upload->id) }}" class="inline"
               onsubmit="return confirm('Remove this bill from your list?\n\nIt still counts towards your free bills, and MENetZero keeps a copy to improve bill reading, as you agreed when signing up.');">
             @csrf
-            <button class="text-gray-500 hover:text-red-700 hover:underline">Remove from my list</button>
+            <button class="text-gray-400 hover:text-red-700 hover:underline">Remove from my list</button>
         </form>
     </div>
 </div>
+
+@include('smart-inputs.partials.cta', [
+    'eyebrow' => 'Questions about this result?',
+    'headline' => 'Let’s go through it',
+    'highlight' => 'with your own numbers',
+    'text' => 'Tell us what you’d like to check, or how many sites and bills you handle each month. We’ll show you how it fits your carbon reporting.',
+    'subject' => 'Smart inputs result: ' . ($data['supplier_name'] ?? $upload->original_name),
+])
 @endsection

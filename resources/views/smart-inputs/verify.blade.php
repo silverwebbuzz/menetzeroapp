@@ -9,7 +9,7 @@
 @section('content')
 <section class="mkt-section">
     <div class="mkt-container max-w-md">
-        <div class="mkt-feature-card">
+        <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-8">
             <h1 class="text-2xl font-bold text-gray-900">Check your email</h1>
             <p class="text-gray-600 mt-2">
                 We sent a 6-digit code to <strong>{{ $lead->email }}</strong>. It works for {{ config('bills.smart_inputs.otp_minutes') }} minutes.
