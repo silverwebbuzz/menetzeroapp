@@ -92,6 +92,8 @@ class NavigationGates
             'company'     => $hasCompany,
             'locations'   => (bool) $canViewLocations,
             'quick_input' => (bool) $canViewQuickInput,
+            // Same people as Measure, once the feature is switched on.
+            'bill_upload' => (bool) $canViewQuickInput && (bool) config('bills.app.enabled'),
             'reports'     => (bool) $canViewReports,
             'disclosures' => (bool) $canViewDisclosures,
             'team'        => (bool) ($canViewStaff || $canViewRoles),

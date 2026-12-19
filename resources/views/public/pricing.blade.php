@@ -89,7 +89,7 @@
                 @endphp
                 <div class="relative flex flex-col rounded-2xl bg-white p-6 {{ $isPopular ? 'border-2 border-teal-600 shadow-lg' : 'border border-gray-200 shadow-sm' }}">
                     @if($isPopular)
-                        <span class="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-teal-600 px-3 py-1 text-[11px] font-semibold text-white">MOST POPULAR</span>
+                        <span class="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-teal-600 px-3 py-1 text-[11px] font-semibold text-white">RECOMMENDED</span>
                     @endif
                     <h3 class="text-lg font-bold mkt-text-brand">{{ $labels[$code]['name'] ?? $code }}</h3>
                     <p class="mt-1 min-h-[2.5rem] text-xs text-gray-500">{{ $taglines[$code] ?? ($labels[$code]['tagline'] ?? '') }}</p>

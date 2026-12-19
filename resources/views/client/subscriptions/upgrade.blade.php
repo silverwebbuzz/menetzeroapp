@@ -153,7 +153,7 @@
                     @endphp
                     <div class="relative bg-white rounded-xl border-2 {{ $meta['highlight'] ? 'border-orange-400 shadow-sm' : ($isCurrent ? 'border-blue-400' : 'border-gray-200') }} p-5 pt-7 flex flex-col h-full">
                         @if($meta['highlight'])
-                            <span class="absolute -top-3 left-1/2 -translate-x-1/2 bg-orange-500 text-white text-[11px] font-semibold px-3 py-1 rounded-full whitespace-nowrap">MOST POPULAR</span>
+                            <span class="absolute -top-3 left-1/2 -translate-x-1/2 bg-orange-500 text-white text-[11px] font-semibold px-3 py-1 rounded-full whitespace-nowrap">RECOMMENDED</span>
                         @endif
                         @if($isCurrent)
                             <span class="absolute -top-3 right-4 bg-blue-500 text-white text-[11px] font-semibold px-3 py-1 rounded-full">CURRENT</span>

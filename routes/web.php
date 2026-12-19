@@ -323,6 +323,17 @@ Route::middleware([
     Route::redirect('/measurements', '/quick-input/entries');
     Route::get('/measurements/{path}', fn () => redirect()->route('quick-input.index'))->where('path', '.*');
 
+    // Upload bill: AI reads a bill, the company approves it into its emissions.
+    Route::prefix('bills')->name('bills.')->controller(\App\Http\Controllers\CompanyBillsController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/', 'upload')->middleware('throttle:20,1')->name('upload');
+        Route::post('/top-up', 'buyTopUp')->middleware('throttle:10,1')->name('top-up');
+        Route::get('/{upload}', 'show')->whereNumber('upload')->name('show');
+        Route::get('/{upload}/file', 'file')->whereNumber('upload')->name('file');
+        Route::post('/{upload}/retry', 'retry')->whereNumber('upload')->middleware('throttle:10,1')->name('retry');
+        Route::post('/{upload}/review', 'review')->whereNumber('upload')->middleware('throttle:30,1')->name('review');
+    });
+
     // Quick Input routes
     Route::prefix('quick-input')->name('quick-input.')->group(function () {
         Route::get('/entries', [\App\Http\Controllers\QuickInputController::class, 'index'])->name('index');

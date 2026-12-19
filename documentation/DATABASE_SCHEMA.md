@@ -143,7 +143,14 @@ cannot be reset by signing up again. Their bills are `bill_uploads` rows with
 `smart_input_lead_id` set. **`removed_by_uploader_at` is not a delete**: it
 only hides the bill from the visitor, who agreed on sign-up that it is kept;
 the bill still counts towards their allowance.
-Nothing here writes to `measurements` yet.
+In-app bills (added 2026-12-19, `/bills`) have `company_id` set. Approving one
+writes ordinary `measurement_data` rows (`additional_data.import_source =
+bill_upload`, the bill copied into `supporting_docs`); `saved_entry_ids` and
+`saved_at` record them, and a saved bill cannot be saved again. Bills read per
+subscription term are counted from `bill_uploads` against
+`config('bills.allowances')`; `bill_top_ups` adds bought or granted packs
+(`php artisan bills:grant`), each valid to its `expires_at`. Bill rows are kept
+when a company is deleted (`company_id` is nulled); its top-ups are deleted.
 
 **Site & infrastructure** — `site_pages`, `site_settings`, `email_templates`,
 `cache`, `cache_locks`, `jobs`, `job_batches`, `failed_jobs`, `migrations`

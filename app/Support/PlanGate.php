@@ -315,6 +315,31 @@ class PlanGate
                 'used' => $this->scope3CategoriesUsed(),
                 'limit' => $this->scope3CategoriesLimit(),
             ],
+        ] + $this->billsMeter();
+    }
+
+    /**
+     * Bills read this term, including top-ups in the limit. Only shown once
+     * in-app bill upload is switched on, so the meter never counts a feature
+     * the company cannot use.
+     *
+     * @return array<string, array{label: string, used: int, limit: ?int}>
+     */
+    protected function billsMeter(): array
+    {
+        $company = config('bills.app.enabled') ? \App\Models\Company::find($this->companyId) : null;
+        if (!$company) {
+            return [];
+        }
+
+        $allowance = app(\App\Services\Bills\BillAllowance::class)->forCompany($company);
+
+        return [
+            'bills' => [
+                'label' => $allowance['per_term'] ? 'Bills read by AI (this term)' : 'Bills read by AI',
+                'used' => $allowance['used'],
+                'limit' => $allowance['unlimited'] ? null : $allowance['included'] + $allowance['top_up'],
+            ],
         ];
     }
 

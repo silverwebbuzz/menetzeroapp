@@ -278,6 +278,7 @@ class NavigationMap
                 'icon' => $item['icon'] ?? 'dot',
                 'url' => route($name, $params),
                 'active' => self::isActive($item, $currentRoute),
+                'badge' => $item['badge'] ?? null,
             ];
         }
 

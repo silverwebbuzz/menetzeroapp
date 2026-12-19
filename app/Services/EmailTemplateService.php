@@ -174,7 +174,10 @@ class EmailTemplateService
             $payload = array_merge($vars, [
                 'user_name' => $user?->name ?? 'there',
             ]);
-            $this->send('subscription_confirmed', $email, $payload);
+            // A top-up changes no plan, so only the receipt goes out.
+            if (($transaction->metadata['transaction_type'] ?? null) !== 'bill_top_up') {
+                $this->send('subscription_confirmed', $email, $payload);
+            }
             $this->send('invoice_receipt', $email, $payload, $attachments);
         }
     }

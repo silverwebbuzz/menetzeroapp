@@ -507,6 +507,11 @@ class SubscriptionController extends Controller
             return redirect()->route('subscriptions.upgrade')->with('error', $message);
         }
 
+        if (($transaction->metadata['transaction_type'] ?? null) === 'bill_top_up') {
+            return redirect()->route('bills.index')
+                ->with('success', 'Payment successful: ' . (int) ($transaction->metadata['bills'] ?? 0) . ' bills added to your allowance.');
+        }
+
         $planName = optional(SubscriptionPlan::find($transaction->metadata['plan_id'] ?? null))->plan_name ?? 'subscription';
 
         return redirect()->route('subscriptions.billing')

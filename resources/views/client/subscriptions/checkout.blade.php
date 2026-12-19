@@ -7,6 +7,9 @@
 @php
     $meta = $transaction->metadata ?? [];
     $amountMinor = (int) round(((float) $transaction->amount) * 100);
+    // A bill top-up rides the same checkout as a package; only the words differ.
+    $isTopUp = ($meta['transaction_type'] ?? null) === 'bill_top_up';
+    $chargeFor = $isTopUp ? $transaction->description : 'Subscription: ' . ($plan->plan_name ?? '');
 @endphp
 <div class="portal-narrow">
     @if(session('info'))
@@ -17,7 +20,11 @@
          metadata, but they are historical and already paid. --}}
     <div class="bg-white rounded-xl border border-gray-200 p-8 text-center">
         <h1 class="text-2xl font-bold text-gray-900 mb-1">Complete your payment</h1>
-        <p class="text-gray-600 text-sm mb-6">You're subscribing to the <strong>{{ $plan->plan_name ?? 'selected' }}</strong> plan (annual).</p>
+        @if($isTopUp)
+            <p class="text-gray-600 text-sm mb-6">You're adding <strong>{{ (int) ($meta['bills'] ?? 0) }} bills</strong> to your Smart inputs allowance, valid until your current package term ends.</p>
+        @else
+            <p class="text-gray-600 text-sm mb-6">You're subscribing to the <strong>{{ $plan->plan_name ?? 'selected' }}</strong> plan (annual).</p>
+        @endif
 
         @php
             $chargeSymbol = \App\Services\CurrencyService::symbol($transaction->currency);
@@ -25,7 +32,7 @@
         @endphp
         <div class="bg-gray-50 rounded-lg p-5 mb-6">
             <div class="text-3xl font-extrabold text-gray-900">{{ $chargeLabel }}</div>
-            <div class="text-xs text-gray-500 mt-1">Annual plan · billed once via {{ $gateway->label }}</div>
+            <div class="text-xs text-gray-500 mt-1">{{ $isTopUp ? 'One-off top-up' : 'Annual plan' }} · billed once via {{ $gateway->label }}</div>
             @if($transaction->currency === 'AED')
                 <p class="text-xs text-gray-400 mt-2">Charged in UAE Dirhams (AED).</p>
             @else
@@ -43,12 +50,16 @@
              the last moment the customer can change their mind, and gateways
              expect the refund position to be visible before the charge. --}}
         <p class="mt-2 text-xs text-gray-500">
+            @if($isTopUp)
+            Top-up bills are valid until your current package term ends, and are
+            @else
             This is an annual package for one reporting year, billed in advance and
+            @endif
             <strong>non-refundable</strong> except for a service failure reported within 7 days,
             or a duplicate charge. See our
             <a href="{{ route('refunds') }}" target="_blank" class="underline hover:text-gray-700">Refunds &amp; Cancellations</a> policy.
         </p>
-        <a href="{{ route('subscriptions.upgrade') }}" class="mt-4 inline-block text-sm text-gray-500 hover:text-gray-700">Cancel and go back</a>
+        <a href="{{ $isTopUp ? route('bills.index') : route('subscriptions.upgrade') }}" class="mt-4 inline-block text-sm text-gray-500 hover:text-gray-700">Cancel and go back</a>
     </div>
 
     @if($gateway->gateway === 'razorpay')
@@ -72,7 +83,7 @@
             currency: @json($transaction->currency),
             order_id: @json($meta['razorpay_order_id'] ?? ''),
             name: @json(config('app.name', 'MenetZero')),
-            description: @json('Subscription: ' . ($plan->plan_name ?? '')),
+            description: @json($chargeFor),
             prefill: {
                 name: @json($user->name ?? ''),
                 email: @json($user->email ?? '')

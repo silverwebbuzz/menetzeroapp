@@ -42,7 +42,7 @@ class SubscriptionPlanMatrix
                 'price_sub' => '/ year',
                 'is_custom' => false,
                 'selectable' => true,
-                'highlight' => false,
+                'highlight' => true,
             ],
             'client_esg' => [
                 'name' => 'ESG',
@@ -51,7 +51,7 @@ class SubscriptionPlanMatrix
                 'price_sub' => '/ year',
                 'is_custom' => false,
                 'selectable' => true,
-                'highlight' => true,
+                'highlight' => false,
             ],
             'client_enterprise' => [
                 'name' => 'Enterprise',

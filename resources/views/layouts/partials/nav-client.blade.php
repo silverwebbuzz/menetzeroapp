@@ -115,6 +115,9 @@
                @if ($item['active']) aria-current="page" @endif>
                 {!! $svg($item['icon'] ?? 'dot') !!}
                 {{ $item['label'] }}
+                @if (!empty($item['badge']))
+                    <span style="margin-left:auto;border-radius:9999px;background:#0d9488;color:#fff;font-size:10px;font-weight:700;line-height:1;padding:3px 6px;">{{ $item['badge'] }}</span>
+                @endif
             </a>
         @endforeach
     </div>

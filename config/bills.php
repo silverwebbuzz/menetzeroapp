@@ -74,6 +74,16 @@ return [
     ],
 
     /*
+     * "Upload bill" inside the app: a signed-in company uploads a bill,
+     * checks what was read and saves it into its emissions. Off unless
+     * enabled, so it can go live together with the pricing pages that
+     * advertise the allowances below.
+     */
+    'app' => [
+        'enabled' => (bool) env('BILLS_APP_ENABLED', false),
+    ],
+
+    /*
      * Bills a company can have read per subscription year, by package. The
      * pricing pages show these and the in-app upload enforces them, so this
      * is the one place to change them. -1 is unlimited (fair use). A bill
@@ -93,7 +103,9 @@ return [
         'client_esg_complete' => 1200,
     ],
 
-    // Extra bills on top of the package allowance, valid for the same year.
+    // Extra bills on top of the package allowance, valid until the end of the
+    // subscription term they were bought in. Sold to paid packages only: a
+    // Free company is better served by upgrading.
     'top_up' => [
         'bills' => (int) env('BILL_TOP_UP_BILLS', 500),
         'price_aed' => (int) env('BILL_TOP_UP_PRICE_AED', 199),

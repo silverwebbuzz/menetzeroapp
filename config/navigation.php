@@ -54,6 +54,8 @@
 |                     partial appends ?fiscal_year= for these items, which
 |                     is what stops a click from silently resetting the
 |                     user's reporting year.
+|   'badge'   string  Optional pill after the label, e.g. 'New'. Remove it
+|                     once the feature is no longer new.
 |   'feeds'   array   Which framework reports consume this register. Drives
 |                     the "Feeds:" lineage line on register pages (Phase D)
 |                     and the readiness checklists on framework pages
@@ -169,6 +171,15 @@ return [
                     'gate' => 'quick_input',
                     'active' => ['quick-input.index', 'quick-input.show', 'quick-input.entries', 'env.measure'],
                     'year' => false,
+                ],
+                [
+                    'label' => 'Upload bill',
+                    'icon' => 'upload',
+                    'route' => 'bills.index',
+                    'gate' => 'bill_upload',
+                    'active' => ['bills.'],
+                    'year' => false,
+                    'badge' => 'New',
                 ],
                 [
                     'label' => 'Bulk import',

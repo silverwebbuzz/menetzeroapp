@@ -6,9 +6,16 @@
     Expects $upload, $data, $calc, $categories, $units, $emirates and the URLs
     $fileUrl, $retryUrl, $reviewUrl. $demo drops the reviewer name and the
     Reject button, which mean nothing to a demo visitor.
+
+    In the app (/bills), $saveTo adds the location and fiscal year the bill
+    is saved into; it holds locations, location_id, fiscal_year and savable
+    (the lines approving would write). $sidePanel, a view name, replaces the
+    form once the bill can no longer be edited ($readOnly).
 --}}
 @php
     $demo = $demo ?? false;
+    $saveTo = $saveTo ?? null;
+    $readOnly = $readOnly ?? false;
     $scopeStyles = [
         'Scope 1' => 'bg-orange-100 text-orange-800',
         'Scope 2' => 'bg-sky-100 text-sky-800',
@@ -30,7 +37,7 @@
     $date = fn ($d) => $d ? \Carbon\Carbon::parse($d)->format('d M Y') : '–';
 @endphp
 
-@if ($upload->status === 'failed' || $upload->status === 'pending')
+@if (($upload->status === 'failed' || $upload->status === 'pending') && !$readOnly)
     <div class="mt-6 rounded-xl border border-red-200 bg-red-50 p-5">
         <p class="text-sm font-medium text-red-800">{{ $upload->error ?? 'This bill has not been read yet.' }}</p>
         <p class="mt-1 text-sm text-red-700">The file is saved. You can try reading it again.</p>
@@ -98,7 +105,11 @@
     </section>
 
     {{-- Extracted values, editable --}}
-    @if ($data && $upload->canReview())
+    @if ($readOnly && ($sidePanel ?? null))
+        <section class="lg:col-span-3">
+            @include($sidePanel)
+        </section>
+    @elseif ($data && $upload->canReview() && !$readOnly)
         <section class="lg:col-span-3">
             {{-- @csrf goes last: as the first child it would take space-y's top margin off the first card. --}}
             <form method="POST" action="{{ $reviewUrl }}" class="space-y-6">
@@ -241,9 +252,44 @@
                 </div>
 
                 <div class="rounded-xl bg-white border border-slate-200 p-5 space-y-4">
-                    <h2 class="text-base font-semibold text-slate-900">Check and approve</h2>
+                    <h2 class="text-base font-semibold text-slate-900">{{ $saveTo ? 'Check and save to your emissions' : 'Check and approve' }}</h2>
+                    @if ($saveTo)
+                        <div class="grid sm:grid-cols-2 gap-4 text-sm">
+                            <label class="block">
+                                <span class="text-slate-500">Location</span>
+                                <select name="location_id" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5">
+                                    <option value="">Choose…</option>
+                                    @foreach ($saveTo['locations'] as $location)
+                                        <option value="{{ $location->id }}" @selected((int) old('location_id', $saveTo['location_id']) === $location->id)>{{ $location->name }}{{ $location->city ? ' · '.$location->city : '' }}</option>
+                                    @endforeach
+                                </select>
+                                @if ($saveTo['locations']->isEmpty())
+                                    <span class="mt-1 block text-xs text-amber-700">Add a location first, under Locations &amp; boundaries.</span>
+                                @endif
+                            </label>
+                            <label class="block">
+                                <span class="text-slate-500">Fiscal year</span>
+                                <input name="fiscal_year" type="number" min="2000" max="2100" value="{{ old('fiscal_year', $saveTo['fiscal_year']) }}" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5">
+                            </label>
+                        </div>
+                        @php
+                            $savableIdx = collect($saveTo['savable'])->pluck('index')->all();
+                            $notSaved = collect($calc['lines'] ?? [])->reject(fn ($l) => in_array($l['index'], $savableIdx, true));
+                        @endphp
+                        <div class="rounded-lg bg-slate-50 px-4 py-3 text-sm text-slate-700">
+                            @if (count($saveTo['savable']))
+                                <p>Approving saves <strong>{{ count($saveTo['savable']) }} {{ count($saveTo['savable']) === 1 ? 'entry' : 'entries' }}</strong>
+                                   ({{ $fmt(collect($saveTo['savable'])->sum('co2e_kg'), 1) }} kg CO₂e), each with this bill attached as evidence.</p>
+                            @else
+                                <p class="text-amber-800">Nothing on this bill can be saved as emissions yet. Fix the lines above, or reject the bill.</p>
+                            @endif
+                            @if ($notSaved->isNotEmpty())
+                                <p class="mt-1 text-xs text-slate-500">Not saved: {{ $notSaved->map(fn ($l) => $l['label'])->unique()->implode(', ') }} (no emission factor applies).</p>
+                            @endif
+                        </div>
+                    @endif
                     <div class="grid sm:grid-cols-2 gap-4 text-sm">
-                        @unless ($demo)
+                        @unless ($demo || $saveTo)
                             <label class="block">
                                 <span class="text-slate-500">Your name</span>
                                 <input name="reviewer_name" value="{{ old('reviewer_name', $upload->reviewer_name) }}" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5">
@@ -260,7 +306,7 @@
                     </div>
                     <div class="flex flex-wrap gap-3">
                         <button name="action" value="save" class="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Save and recalculate</button>
-                        <button name="action" value="approve" class="rounded-md bg-green-600 px-4 py-2 text-sm font-semibold text-white hover:bg-green-700">Approve</button>
+                        <button name="action" value="approve" class="rounded-md bg-green-600 px-4 py-2 text-sm font-semibold text-white hover:bg-green-700">{{ $saveTo ? 'Approve and save' : 'Approve' }}</button>
                         @unless ($demo)
                             <button name="action" value="reject" class="rounded-md border border-red-200 bg-white px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-50">Reject</button>
                         @endunless

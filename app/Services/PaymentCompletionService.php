@@ -2,11 +2,13 @@
 
 namespace App\Services;
 
+use App\Models\BillTopUp;
 use App\Models\ClientSubscription;
 use App\Models\ConsultantOrder;
 use App\Models\ConsultantSubscription;
 use App\Models\ConsultantSubscriptionAddon;
 use App\Models\PaymentTransaction;
+use App\Services\Bills\BillAllowance;
 
 class PaymentCompletionService
 {
@@ -20,7 +22,7 @@ class PaymentCompletionService
     public function complete(
         PaymentTransaction $transaction,
         array $gatewayRefs = [],
-    ): ClientSubscription|ConsultantOrder|ConsultantSubscription|ConsultantSubscriptionAddon {
+    ): ClientSubscription|ConsultantOrder|ConsultantSubscription|ConsultantSubscriptionAddon|BillTopUp {
         $type = $transaction->metadata['transaction_type']
             ?? $transaction->transaction_type
             ?? 'subscription';
@@ -31,6 +33,7 @@ class PaymentCompletionService
             'consultant_agency_extra_slot' => $this->consultantSubscriptions->completeExtraSlotTransaction($transaction, $gatewayRefs),
             'consultant_agency_year_unlock' => $this->consultantSubscriptions->completeYearUnlockTransaction($transaction, $gatewayRefs),
             'consultant_agency_renewal' => $this->consultantRenewals->completeRenewalTransaction($transaction, $gatewayRefs),
+            'bill_top_up' => app(BillAllowance::class)->completeTopUpTransaction($transaction, $gatewayRefs),
             default => $this->subscriptions->completeTransaction($transaction, $gatewayRefs),
         };
 
