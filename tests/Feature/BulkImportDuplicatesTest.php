@@ -197,6 +197,14 @@ class BulkImportDuplicatesTest extends TestCase
         $this->assertSame(3, MeasurementData::count());
     }
 
+    public function test_the_owner_gets_an_upload_button_for_both_imports(): void
+    {
+        $html = $this->get(route('quick-input.bulk-import.index'))->assertOk()->assertDontSee('You need add permission')->getContent();
+
+        $this->assertSame(1, substr_count($html, 'id="import_file"'));
+        $this->assertGreaterThanOrEqual(1, substr_count($html, 'Upload &amp; import'));
+    }
+
     public function test_scope_3_has_the_same_check(): void
     {
         $send = fn (array $extra = []) => $this->upload('quick-input.scope3-bulk-import.import', Scope3BulkImportService::HEADERS, [self::WASTE], $extra);

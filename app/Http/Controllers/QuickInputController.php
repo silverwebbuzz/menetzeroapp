@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Measurement;
 use App\Models\MeasurementData;
+use App\Models\User;
 use App\Models\Location;
 use App\Models\EmissionSourceMaster;
 use App\Support\JsonField;
@@ -60,13 +61,24 @@ class QuickInputController extends Controller
     {
         $this->requirePermission('measurements.view', null, ['measurements.*', 'manage_measurements']);
 
-        $company = Auth::user()->getActiveCompany();
+        $user = Auth::user();
+        $company = $user->getActiveCompany();
 
         if (!$company) {
             abort(403, 'No active company found.');
         }
 
-        return view('quick-input.bulk-import');
+        return view('quick-input.bulk-import', ['canAddEntries' => $this->canAddEntries($user, $company->id)]);
+    }
+
+    private function canAddEntries(User $user, int $companyId): bool
+    {
+        return $user->isAdmin()
+            || $user->isCompanyAdmin($companyId)
+            || $user->hasPermission('measurements.add', $companyId)
+            || $user->hasPermission('measurements.*', $companyId)
+            || $user->hasPermission('manage_measurements', $companyId)
+            || $user->hasModulePermission('measurements', 'add', $companyId);
     }
 
     public function index(Request $request)
@@ -175,14 +187,9 @@ class QuickInputController extends Controller
         // Calculate summary statistics
         $summary = $this->measurementService->calculateSummary($company->id, $request->all());
 
-        $canAddEntries = $user->isAdmin()
-            || $user->isCompanyAdmin($company->id)
-            || $user->hasPermission('measurements.add', $company->id)
-            || $user->hasPermission('measurements.*', $company->id)
-            || $user->hasPermission('manage_measurements', $company->id)
-            || $user->hasModulePermission('measurements', 'add', $company->id);
+        $canAddEntries = $this->canAddEntries($user, $company->id);
 
-        // Mirrors $canAddEntries — gates the bulk-select checkboxes so the UI
+        // Mirrors canAddEntries() — gates the bulk-select checkboxes so the UI
         // does not offer an action bulkDestroy() would reject.
         $canDeleteEntries = $user->isAdmin()
             || $user->isCompanyAdmin($company->id)
