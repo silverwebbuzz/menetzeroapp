@@ -1,6 +1,8 @@
 @extends('layouts.public')
 
 @section('title', 'Contact Us — ' . ($settings['brand_name'] ?? 'MENetZero'))
+{{-- menetzero.com has the page search engines should show; this one stays open for app links and payment gateway review. --}}
+@section('robots', 'noindex, follow')
 
 @section('content')
 <section class="mkt-hero">
