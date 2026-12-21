@@ -1,6 +1,10 @@
 @extends('layouts.public')
 
 @section('title', 'Verified Carbon Consultants — MENetZero')
+{{-- Filtered and later pages repeat this list, and an empty directory has nothing to find. --}}
+@if($activeEmirate || $activeSpecialty || $consultants->currentPage() > 1 || $consultantCount === 0)
+    @section('robots', 'noindex, follow')
+@endif
 
 @section('content')
 <section class="mkt-hero">

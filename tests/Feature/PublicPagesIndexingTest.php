@@ -2,11 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Services\ConsultantDirectoryService;
 use Tests\TestCase;
 
 /**
  * Pricing and contact also exist on menetzero.com, which is the copy search
- * engines should list. The app's copies stay reachable but out of the index.
+ * engines should list. The app's copies stay reachable but out of the index,
+ * and so do near-copies of the consultant list.
  */
 class PublicPagesIndexingTest extends TestCase
 {
@@ -24,6 +26,21 @@ class PublicPagesIndexingTest extends TestCase
 
         $this->get(route('home'))->assertOk()->assertDontSee('name="robots"', false);
         $this->get(route('smart-inputs.index'))->assertOk()->assertDontSee('name="robots"', false);
+    }
+
+    public function test_an_empty_consultant_list_is_not_indexed(): void
+    {
+        $this->get(route('consultant-list.index'))->assertOk()->assertSee(self::NOINDEX, false);
+    }
+
+    public function test_only_the_full_consultant_list_is_indexed(): void
+    {
+        $this->partialMock(ConsultantDirectoryService::class)->shouldReceive('approvedCount')->andReturn(3);
+
+        $this->get(route('consultant-list.index'))->assertOk()->assertDontSee('name="robots"', false);
+        foreach ([['emirate' => 'Ajman'], ['specialty' => 'GRI standards'], ['page' => 2]] as $query) {
+            $this->get(route('consultant-list.index', $query))->assertOk()->assertSee(self::NOINDEX, false);
+        }
     }
 
     public function test_pages_link_to_icon_files_that_exist(): void
