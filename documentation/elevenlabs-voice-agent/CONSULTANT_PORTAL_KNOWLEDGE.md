@@ -73,7 +73,7 @@ Exit a workspace with **Back to Agency Hub** in the header, or leave via Workspa
 3. **Add first managed client** — create client company, set **Primary Reporting Year (PRY)**, use Free (1 client) or a paid place. [Add client](https://app.menetzero.com/consultant/clients/create) · [Managed clients](https://app.menetzero.com/consultant/clients)
 4. **Enter the client workspace** — switch into the client portal to work. [Workspaces](https://app.menetzero.com/consultant/workspace)
 5. **Set up locations & input data** — inside workspace: locations, boundaries, Quick Input or bulk import. Use Company portal guide for details.
-6. **Buy places when ready** — Carbon or ESG, 5 clients or more. [Plans & Billing](https://app.menetzero.com/consultant/packs)
+6. **Buy places when ready** — Carbon or ESG, at least 2 clients in the first order. [Plans & Billing](https://app.menetzero.com/consultant/packs)
 
 **Tips:**
 - Free includes **one managed client** — enough to test the workflow (watermarked trial exports).
@@ -81,7 +81,7 @@ Exit a workspace with **Back to Agency Hub** in the header, or leave via Workspa
 - Say **managed client(s)** / **capacity** in the app. Sales docs may say “entity” — same meaning.
 - Packs add up: a new pack never replaces one already paid for.
 - When adding a client, **choose which package** still has remaining places — entitlements follow that row.
-- Per client a year, excluding VAT: Carbon AED 1,800 and ESG AED 3,600 in blocks of 5. Each extra client in the same order is AED 1,900 for Carbon and AED 3,800 for ESG. The smallest order is 5 clients: AED 9,000 for Carbon or AED 18,000 for ESG. Packs end on 31 December, and during the year you pay only for the days left. Enterprise is quoted by sales.
+- Carbon costs AED 2,000 and ESG AED 4,000 per client a year, excluding VAT. If you hold 5 or more clients on the same package, new clients cost AED 1,800 for Carbon or AED 3,600 for ESG. The first order for a year is at least 2 clients: AED 4,000 for Carbon or AED 8,000 for ESG. After that you can add one client at a time. Packs end on 31 December, and during the year you pay only for the days left. Enterprise is quoted by sales.
 
 ---
 
@@ -118,7 +118,7 @@ Steps:
 - **Managed client / capacity** = one client company workspace + Primary Reporting Year. (Sales docs may say “entity”.)
 - **Free** = 1 managed client: one site, Scope 1 and 2, watermarked downloads, no Scope 3 or bulk import. Free remains when packs are added.
 - **Paid packages** = Carbon, ESG or Enterprise, with the same features a company gets. An agency may hold **several packs** at once.
-- **Prices.** Per client a year, excluding VAT: Carbon AED 1,800 and ESG AED 3,600 in blocks of 5. Each extra client in the same order is AED 1,900 for Carbon and AED 3,800 for ESG. The smallest order is 5 clients: AED 9,000 for Carbon or AED 18,000 for ESG. Packs end on 31 December, and during the year you pay only for the days left. Enterprise is quoted by sales. Never quote any other figure.
+- **Prices.** Carbon costs AED 2,000 and ESG AED 4,000 per client a year, excluding VAT. If you hold 5 or more clients on the same package, new clients cost AED 1,800 for Carbon or AED 3,600 for ESG. The first order for a year is at least 2 clients: AED 4,000 for Carbon or AED 8,000 for ESG. After that you can add one client at a time. Packs end on 31 December, and during the year you pay only for the days left. Enterprise is quoted by sales. Never quote any other figure.
 - Consultant directory is typically **hidden** on managed client workspaces.
 - End SME users: no separate login in the standard agency model (v1).
 - If SME switches consultancy: new engagement under new consultant; no automatic data migration.
@@ -147,7 +147,7 @@ For how-to on Locations, Quick Input, DEWA bills, reports, disclosures: open [Co
 
 ## 9. Packs, prices & renewal
 
-**Prices.** Per client a year, excluding VAT: Carbon AED 1,800 and ESG AED 3,600 in blocks of 5. Each extra client in the same order is AED 1,900 for Carbon and AED 3,800 for ESG. The smallest order is 5 clients: AED 9,000 for Carbon or AED 18,000 for ESG. Packs end on 31 December, and during the year you pay only for the days left. Enterprise is quoted by sales.
+**Prices.** Carbon costs AED 2,000 and ESG AED 4,000 per client a year, excluding VAT. If you hold 5 or more clients on the same package, new clients cost AED 1,800 for Carbon or AED 3,600 for ESG. The first order for a year is at least 2 clients: AED 4,000 for Carbon or AED 8,000 for ESG. After that you can add one client at a time. Packs end on 31 December, and during the year you pay only for the days left. Enterprise is quoted by sales.
 
 **Pages:**
 - [Plans & Billing](https://app.menetzero.com/consultant/packs)
@@ -236,7 +236,7 @@ list at once. If they ask for it in writing, list every step as a numbered list.
 
 1. Open **Plans & Billing** in the left sidebar.
 2. Choose **Carbon** or **ESG**.
-3. Enter how many clients you need. The minimum is 5.
+3. Enter how many clients you need. The first order for a year is at least 2.
 4. If you are asked for a year, choose the year the places should cover.
 5. Click **Buy now** and pay online in AED.
 6. Click **Add client** and choose the new pack.

@@ -69,9 +69,18 @@ class PackCheckoutController extends Controller
             ->get();
 
         $checkoutAvailable = PaymentGateway::checkoutAvailable();
-        $minSlots = \App\Data\ConsultantAgencyPlanMatrix::MIN_SLOTS;
         $contractYears = $this->consultantSubscriptions->purchasableContractYears();
         $slotPricing = \App\Data\ConsultantAgencyPlanMatrix::SLOT_PRICING;
+
+        // Per year on sale: the smallest quantity, and the slots already held
+        // at each depth, which decide the rate.
+        $yearRules = [];
+        foreach ($contractYears as $year) {
+            $yearRules[$year] = ['min' => $this->consultantSubscriptions->minimumSlots($consultantOrg->id, $year)];
+            foreach (array_keys($slotPricing) as $code) {
+                $yearRules[$year]['held'][$code] = $this->consultantSubscriptions->paidSlotsHeld($consultantOrg->id, $year, $code);
+            }
+        }
 
         return view('consultant.agency.packs.index', compact(
             'subscription',
@@ -82,7 +91,7 @@ class PackCheckoutController extends Controller
             'invoices',
             'planIds',
             'checkoutAvailable',
-            'minSlots',
+            'yearRules',
             'slotPricing',
         ));
     }
@@ -105,13 +114,19 @@ class PackCheckoutController extends Controller
 
         $data = $request->validate([
             'plan_id' => 'required|exists:subscription_plans,id',
-            // Minimum enforced here as well as in the form: the field is a
-            // number input and nothing stops a smaller value being posted.
-            'quantity' => 'required|integer|min:' . ConsultantAgencyPlanMatrix::MIN_SLOTS . '|max:500',
+            'quantity' => 'required|integer|min:1|max:500',
             'contract_year' => ['nullable', 'integer', Rule::in($this->consultantSubscriptions->purchasableContractYears())],
         ]);
 
         $slots = (int) $data['quantity'];
+        $contractYear = (int) ($data['contract_year'] ?? $this->consultantSubscriptions->purchasableContractYears()[0]);
+
+        // Checked here as well as in the form: nothing stops a smaller number
+        // being posted.
+        $minimum = $this->consultantSubscriptions->minimumSlots($consultantOrg->id, $contractYear);
+        if ($slots < $minimum) {
+            return back()->withInput()->withErrors(['quantity' => "Your first order for {$contractYear} needs at least {$minimum} clients."]);
+        }
 
         // is_active keeps a retired pack from being sold; an agency already on
         // one keeps it, but nobody new can buy it.
@@ -132,7 +147,7 @@ class PackCheckoutController extends Controller
         $quote = $this->consultantSubscriptions->resolvePackPurchase(
             $consultantOrg,
             $plan,
-            (int) ($data['contract_year'] ?? $this->consultantSubscriptions->purchasableContractYears()[0]),
+            $contractYear,
             $chargeCurrency,
             $slots,
         );
@@ -160,10 +175,8 @@ class PackCheckoutController extends Controller
     }
 
     /**
-     * Add slots to an existing pack. Priced at the depth of that pack, in
-     * volume bands -- blocks of five cost less per slot than singles, and both
-     * cost less than the entry rate, so expanding is never dearer than
-     * starting.
+     * Add slots to an existing pack. Priced at the depth of that pack,
+     * at the rate for the total the agency then holds.
      */
     public function processExtraSlots(Request $request)
     {

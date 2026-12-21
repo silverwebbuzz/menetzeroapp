@@ -109,7 +109,7 @@ Q: How many clients can I have on Free?
 A: One managed client, with one site, Scope 1 and 2, and watermarked downloads.
 
 Q: How do I add more than one client?
-A: Buy a pack under Plans & Billing: https://app.menetzero.com/consultant/packs. The smallest order is 5 clients. Then click Add client and pick a pack with free places.
+A: Buy a pack under Plans & Billing: https://app.menetzero.com/consultant/packs. The first order for a year is at least 2 clients, and after that you can add one at a time. Then click Add client and pick a pack with free places.
 
 Q: Can two consultants share the same managed client data automatically if the SME switches?
 A: No automatic migration. A new engagement under the new consultant is created; the previous consultant keeps archived history as applicable.
@@ -137,7 +137,7 @@ Q: What is Enterprise for consultants?
 A: Custom / white-label / implementation — arranged with our team.
 
 Q: How much does it cost?
-A: Per client a year, excluding VAT: Carbon AED 1,800 and ESG AED 3,600 in blocks of 5. Each extra client in the same order is AED 1,900 for Carbon and AED 3,800 for ESG. The smallest order is 5 clients: AED 9,000 for Carbon or AED 18,000 for ESG. Packs end on 31 December, and during the year you pay only for the days left. Enterprise is quoted by sales.
+A: Carbon costs AED 2,000 and ESG AED 4,000 per client a year, excluding VAT. If you hold 5 or more clients on the same package, new clients cost AED 1,800 for Carbon or AED 3,600 for ESG. The first order for a year is at least 2 clients: AED 4,000 for Carbon or AED 8,000 for ESG. After that you can add one client at a time. Packs end on 31 December, and during the year you pay only for the days left. Enterprise is quoted by sales.
 
 Q: Can I export clean reports on Free?
 A: No. Free downloads carry a watermark. Clean reports need a Carbon or ESG place.
@@ -158,7 +158,7 @@ Q: Why can’t I upgrade billing inside the client workspace?
 A: Billing for a managed client is handled by the consultant. Leave the workspace and open Plans & Billing.
 
 Q: Exact prices?
-A: Per client a year, excluding VAT: Carbon AED 1,800 and ESG AED 3,600 in blocks of 5. Each extra client in the same order is AED 1,900 for Carbon and AED 3,800 for ESG. The smallest order is 5 clients: AED 9,000 for Carbon or AED 18,000 for ESG. Packs end on 31 December, and during the year you pay only for the days left. Enterprise is quoted by sales.
+A: Carbon costs AED 2,000 and ESG AED 4,000 per client a year, excluding VAT. If you hold 5 or more clients on the same package, new clients cost AED 1,800 for Carbon or AED 3,600 for ESG. The first order for a year is at least 2 clients: AED 4,000 for Carbon or AED 8,000 for ESG. After that you can add one client at a time. Packs end on 31 December, and during the year you pay only for the days left. Enterprise is quoted by sales.
 
 ---
 

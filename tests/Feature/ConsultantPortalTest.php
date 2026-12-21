@@ -68,6 +68,32 @@ class ConsultantPortalTest extends TestCase
         $this->assertSame(round(9000 * 183 / 365, 2), (float) PaymentTransaction::sole()->amount);
     }
 
+    public function test_the_first_order_is_two_clients_and_the_rate_follows_the_total_held(): void
+    {
+        $this->travelTo('2026-01-01 10:00');
+        $this->register();
+        $carbon = DB::table('subscription_plans')->where('plan_code', 'consultant_carbon')->value('id');
+        $this->portal('post', '/consultant/packs/checkout', ['plan_id' => $carbon, 'quantity' => 1])->assertSessionHasErrors('quantity');
+        $this->assertSame(0, PaymentTransaction::count());
+
+        $this->portal('get', '/consultant/packs')->assertOk()->assertSee('AED 4,000')->assertSee('min="2"', false);
+        $this->buy('consultant_carbon', null, 2);
+        $this->portal('get', '/consultant/packs')->assertOk()->assertSee('min="1"', false);
+        $this->buy('consultant_carbon', null, 1);
+        $this->buy('consultant_carbon', null, 2);
+        $this->buy('consultant_carbon', null, 1);
+        // ESG clients are counted apart from Carbon clients.
+        $this->buy('consultant_esg', null, 1);
+
+        $this->assertSame([4000.0, 2000.0, 3600.0, 1800.0, 4000.0], PaymentTransaction::orderBy('id')->pluck('amount')->map(fn ($a) => (float) $a)->all());
+
+        // Each year starts again with a first order.
+        $this->travelTo('2026-12-01 10:00');
+        $this->portal('post', '/consultant/packs/checkout', ['plan_id' => $carbon, 'quantity' => 1, 'contract_year' => 2027])->assertSessionHasErrors('quantity');
+        $this->portal('get', '/consultant/packs')->assertOk()->assertSee('min="2"', false);
+        $this->assertSame(1, $this->buy('consultant_carbon', 2026, 1)->slot_limit);
+    }
+
     public function test_near_year_end_the_default_is_a_full_next_year(): void
     {
         $this->register();
@@ -96,7 +122,8 @@ class ConsultantPortalTest extends TestCase
     {
         foreach (['consultant.landing', 'consultant.getting-started'] as $route) {
             $this->get(route($route))->assertOk()
-                ->assertSee('AED 1,800')->assertSee('AED 3,600')->assertSee('AED 9,000')->assertSee('AED 18,000')
+                ->assertSee('AED 2,000')->assertSee('AED 1,800')->assertSee('AED 4,000')->assertSee('AED 3,600')->assertSee('AED 8,000')
+                ->assertDontSee('AED 9,000')
                 ->assertDontSee('No public AED')->assertDontSee('MenetZero');
         }
     }
@@ -105,7 +132,7 @@ class ConsultantPortalTest extends TestCase
     {
         $this->register();
         $this->portal('get', '/consultant/help')->assertOk()
-            ->assertSee('AED 9,000')->assertDontSee('Basic')->assertDontSee('one entry per category');
+            ->assertSee('at least 2 clients')->assertDontSee('AED 9,000')->assertDontSee('Basic')->assertDontSee('one entry per category');
     }
 
     /** Each request signs in from the session, as a browser does. */
@@ -133,11 +160,11 @@ class ConsultantPortalTest extends TestCase
         return Company::findOrFail(Consultant::sole()->agency_company_id);
     }
 
-    private function buy(string $planCode, ?int $year = null): ConsultantSubscription
+    private function buy(string $planCode, ?int $year = null, int $quantity = 5): ConsultantSubscription
     {
         $this->portal('post', '/consultant/packs/checkout', array_filter([
             'plan_id' => DB::table('subscription_plans')->where('plan_code', $planCode)->value('id'),
-            'quantity' => 5,
+            'quantity' => $quantity,
             'contract_year' => $year,
         ]))->assertSessionHasNoErrors();
 

@@ -62,6 +62,22 @@ class ConsultantAgencySubscriptionService
         return $daysLeft <= self::EARLY_PURCHASE_DAYS ? [$year + 1, $year] : [$year];
     }
 
+    /** Active Carbon, ESG or Enterprise slots for a contract year, at one depth or at all of them. */
+    public function paidSlotsHeld(int $consultantCompanyId, int $contractYear, ?string $planCode = null): int
+    {
+        return (int) ConsultantSubscription::forConsultant($consultantCompanyId)
+            ->active()
+            ->where('contract_year', $contractYear)
+            ->whereHas('plan', fn ($q) => $q->whereIn('plan_code', $planCode ? [$planCode] : ConsultantAgencyPlanMatrix::DEPTH_PLAN_CODES))
+            ->sum('slot_limit');
+    }
+
+    /** Smallest quantity a practice may buy for a contract year. */
+    public function minimumSlots(int $consultantCompanyId, int $contractYear): int
+    {
+        return $this->paidSlotsHeld($consultantCompanyId, $contractYear) > 0 ? 1 : ConsultantAgencyPlanMatrix::MIN_SLOTS;
+    }
+
     public function getActiveSubscription(int $consultantCompanyId): ?ConsultantSubscription
     {
         $subscriptions = ConsultantSubscription::forConsultant($consultantCompanyId)
@@ -294,9 +310,8 @@ class ConsultantAgencySubscriptionService
      * $slots is the number of managed-client slots being bought. It was
      * previously absent and the quote was always one slot's list price, so a
      * five-slot purchase was charged for one. Priced through
-     * ConsultantAgencyPlanMatrix::extraSlotPriceAed(), which applies the
-     * volume bands, rather than multiplying the entry rate -- otherwise buying
-     * five singly would cost more than buying a block of five.
+     * ConsultantAgencyPlanMatrix::slotPriceAed(), with the slots already held,
+     * so adding clients later gets the volume rate too.
      */
     public function resolvePackPurchase(
         Company $consultantOrg,
@@ -317,7 +332,11 @@ class ConsultantAgencySubscriptionService
 
         // Banded AED total for the whole purchase. Falls back to the plan's own
         // price x slots for a pack with no bands (legacy, enterprise).
-        $annualAed = ConsultantAgencyPlanMatrix::extraSlotPriceAed($plan->plan_code, $slots);
+        $annualAed = ConsultantAgencyPlanMatrix::slotPriceAed(
+            $plan->plan_code,
+            $slots,
+            $this->paidSlotsHeld($consultantOrg->id, $contractYear, $plan->plan_code),
+        );
         if ($annualAed <= 0) {
             $annualAed = (float) $plan->price_annual * $slots;
         }
@@ -581,9 +600,10 @@ class ConsultantAgencySubscriptionService
         $chargeCurrency = strtoupper($chargeCurrency);
         // Depth-aware: an ESG slot and a Carbon slot are different products,
         // and a flat rate would sell one of them at the wrong price.
-        $annualTotal = ConsultantAgencyPlanMatrix::extraSlotPriceAed(
+        $annualTotal = ConsultantAgencyPlanMatrix::slotPriceAed(
             $subscription->plan?->plan_code,
-            $quantity
+            $quantity,
+            $this->paidSlotsHeld((int) $subscription->consultant_company_id, $contractYear, $subscription->plan?->plan_code),
         );
         $chargeAmount = $chargeCurrency === 'INR'
             ? PlanEntitlementDefaults::defaultPriceInr($annualTotal)

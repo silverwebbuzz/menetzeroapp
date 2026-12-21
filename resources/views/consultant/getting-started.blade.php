@@ -92,6 +92,7 @@
     @include('consultant.partials.pack-prices')
     <ul>
         <li>You pay MeNetZero, and you set the price for your own client.</li>
+        <li>After your first order you can add one client at a time.</li>
         <li>Pay online under <strong>Plans &amp; Billing</strong>. The places open as soon as the payment clears.</li>
         <li>Every pack ends on 31 December. If you buy during the year, you pay only for the days left.</li>
         <li>From mid-November you can buy next year's pack and start using it straight away.</li>

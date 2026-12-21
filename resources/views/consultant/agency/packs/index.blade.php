@@ -127,7 +127,7 @@
                 {{ $subscription && !$isTrial ? 'Add client slots' : 'Choose a plan' }}
             </h2>
             <p class="text-sm text-gray-600 mb-4">
-                One slot is one client. Buy at least {{ $minSlots }} at a time. Packs add up, so you can hold Carbon and ESG together.
+                One slot is one client. Your first order for a year is at least {{ \App\Data\ConsultantAgencyPlanMatrix::MIN_SLOTS }} clients. After that you can add one at a time, and hold Carbon and ESG together.
             </p>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -135,7 +135,11 @@
                     @php
                         $code = $pack['plan_code'];
                         $planId = $planIds[$code] ?? null;
-                        $bands = $slotPricing[$code];
+                        $rates = $slotPricing[$code];
+                        $firstYear = $contractYears[0];
+                        $minSlots = $yearRules[$firstYear]['min'];
+                        $volumeFrom = \App\Data\ConsultantAgencyPlanMatrix::VOLUME_FROM;
+                        $rules = collect($yearRules)->map(fn ($rule) => ['min' => $rule['min'], 'held' => $rule['held'][$code]]);
                         $clientList = $pack['client_list_price_aed'] ?? null;
                     @endphp
 
@@ -146,8 +150,7 @@
                         <div class="rounded-xl border border-gray-200 bg-white p-5">
                             <h3 class="font-semibold text-gray-900">{{ $pack['plan_name'] }}</h3>
                             <p class="mt-1 text-sm text-gray-600">
-                                AED {{ number_format($bands['block5']) }} per client / year in blocks of 5,
-                                AED {{ number_format($bands['single']) }} for each extra client
+                                AED {{ number_format($rates['standard']) }} per client / year, or AED {{ number_format($rates['volume']) }} when you hold {{ $volumeFrom }} or more
                                 @if ($clientList)
                                     <span class="text-gray-500">&middot; a company buying direct pays AED {{ number_format($clientList) }}</span>
                                 @endif
@@ -162,8 +165,11 @@
                                         <label for="qty_{{ $code }}" class="block text-xs text-gray-500 mb-1">Slots</label>
                                         <input type="number" id="qty_{{ $code }}" name="quantity"
                                                value="{{ $minSlots }}" min="{{ $minSlots }}" max="500" step="1"
-                                                               data-single="{{ $bands['single'] }}"
-                                               data-block5="{{ $bands['block5'] }}"
+                                               data-standard="{{ $rates['standard'] }}"
+                                               data-volume="{{ $rates['volume'] }}"
+                                               data-volume-from="{{ $volumeFrom }}"
+                                               data-rules="{{ $rules->toJson() }}"
+                                               data-year="{{ $firstYear }}"
                                                data-total="total_{{ $code }}"
                                                class="js-slot-qty w-24 border border-gray-300 rounded-lg px-3 py-2 text-sm">
                                     </div>
@@ -173,7 +179,7 @@
                                             {{-- Priced through the same band helper the server quote uses,
                                                  so the figure is right before JS runs and matches what
                                                  processCheckout() re-quotes. --}}
-                                            AED {{ number_format(\App\Data\ConsultantAgencyPlanMatrix::extraSlotPriceAed($code, $minSlots)) }}
+                                            AED {{ number_format(\App\Data\ConsultantAgencyPlanMatrix::slotPriceAed($code, $minSlots, $yearRules[$firstYear]['held'][$code])) }}
                                         </div>
                                     </div>
                                 </div>
@@ -204,34 +210,31 @@
             </p>
 
             <script>
-                // Mirrors ConsultantAgencyPlanMatrix::extraSlotPriceAed(): blocks
-                // of five at the block rate, remainder at the single rate. This
-                // is a PREVIEW -- processCheckout() re-quotes server-side, so a
-                // changed value here cannot change what is charged.
+                // Mirrors ConsultantAgencyPlanMatrix::slotPriceAed(): the rate
+                // depends on the slots held for that year after the purchase.
+                // This is a PREVIEW -- processCheckout() re-quotes server-side,
+                // so a changed value here cannot change what is charged.
                 (function () {
-                    var inputs = document.querySelectorAll('.js-slot-qty');
-
-                    function price(qty, single, block5) {
-                        var blocks = Math.floor(qty / 5);
-                        var remainder = qty % 5;
-                        return (blocks * 5 * block5) + (remainder * single);
-                    }
-
-                    function sync(el) {
+                    document.querySelectorAll('.js-slot-qty').forEach(function (el) {
                         var target = document.getElementById(el.dataset.total);
-                        if (!target) { return; }
+                        var year = el.form.querySelector('[name="contract_year"]');
+                        var rules = JSON.parse(el.dataset.rules);
 
-                        var qty = parseInt(el.value, 10);
-                        var min = parseInt(el.min, 10) || 1;
-                        if (isNaN(qty) || qty < min) { qty = min; }
+                        function sync() {
+                            var rule = rules[year ? year.value : el.dataset.year];
+                            el.min = rule.min;
 
-                        var total = price(qty, parseInt(el.dataset.single, 10), parseInt(el.dataset.block5, 10));
-                        target.textContent = 'AED ' + total.toLocaleString('en-AE');
-                    }
+                            var qty = parseInt(el.value, 10);
+                            if (isNaN(qty) || qty < rule.min) { qty = rule.min; }
 
-                    inputs.forEach(function (el) {
-                        el.addEventListener('input', function () { sync(el); });
-                        sync(el);
+                            var volume = rule.held + qty >= parseInt(el.dataset.volumeFrom, 10);
+                            var total = qty * parseInt(volume ? el.dataset.volume : el.dataset.standard, 10);
+                            target.textContent = 'AED ' + total.toLocaleString('en-AE');
+                        }
+
+                        el.addEventListener('input', sync);
+                        if (year) { year.addEventListener('change', sync); }
+                        sync();
                     });
                 })();
             </script>

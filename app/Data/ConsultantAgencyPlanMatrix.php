@@ -76,24 +76,27 @@ class ConsultantAgencyPlanMatrix
     ];
 
     /**
-     * Minimum slots on a first self-serve purchase.
+     * Minimum slots on the first purchase for a contract year; after that a
+     * practice adds one client at a time.
      *
-     * Five, not ten: a solo UAE practice testing the product should not face a
-     * five-figure commitment, and consultants add clients one at a time.
+     * Two, not one: at one, a company could sign up as a consultant and get
+     * its own workspace for less than the client price.
      */
-    public const MIN_SLOTS = 5;
+    public const MIN_SLOTS = 2;
+
+    /** A practice holding this many slots at one depth buys at the volume rate. */
+    public const VOLUME_FROM = 5;
 
     /**
-     * Per-slot price by purchase size. Expansion is never dearer than entry --
-     * a consultant buying their 6th client must not pay more than for their
-     * 1st, or the pricing punishes exactly the growth it should reward.
+     * AED per slot for a year. The rate follows the total held at that depth
+     * after the purchase, so the 6th client costs no more than the 5th.
      *
-     * consultant_carbon resells at client_carbon (3,000) and consultant_esg at
-     * client_esg (6,500), leaving roughly 33-40% margin at every tier.
+     * Client list prices are 3,000 (Carbon) and 6,500 (ESG), which leaves the
+     * consultant 33-45% margin.
      */
     public const SLOT_PRICING = [
-        'consultant_carbon' => ['entry' => 2000, 'single' => 1900, 'block5' => 1800],
-        'consultant_esg' => ['entry' => 4000, 'single' => 3800, 'block5' => 3600],
+        'consultant_carbon' => ['standard' => 2000, 'volume' => 1800],
+        'consultant_esg' => ['standard' => 4000, 'volume' => 3600],
     ];
 
     /** Request form uses company codes; activation writes consultant_* rows. */
@@ -149,33 +152,23 @@ class ConsultantAgencyPlanMatrix
     public const EXTRA_SLOT_PRICE_AED = 1299;
 
     /**
-     * AED for `$quantity` extra slots on a pack, using the volume bands in
-     * SLOT_PRICING.
+     * AED for a year of `$quantity` slots, for a practice that already holds
+     * `$held` slots at the same depth and contract year.
      *
-     * A flat rate cannot price these: an ESG slot resells at AED 6,500 and a
-     * Carbon slot at 3,000, so one number either gives an ESG slot away or
-     * overcharges for a Carbon one. Depth comes from the pack the agency
-     * already holds.
-     *
-     * Blocks of five take the block rate and the remainder the single rate,
-     * both below the entry rate -- expansion is never dearer than entry.
      * A pack with no SLOT_PRICING entry (legacy, enterprise) falls back to the
      * flat constant it was sold under, because repricing an existing agency's
      * renewal is not this method's job.
      */
-    public static function extraSlotPriceAed(?string $planCode, int $quantity): float
+    public static function slotPriceAed(?string $planCode, int $quantity, int $held = 0): float
     {
         $quantity = max(0, $quantity);
 
-        $bands = self::SLOT_PRICING[$planCode] ?? null;
-        if ($bands === null) {
+        $rates = self::SLOT_PRICING[$planCode] ?? null;
+        if ($rates === null) {
             return self::EXTRA_SLOT_PRICE_AED * $quantity;
         }
 
-        $blocks = intdiv($quantity, 5);
-        $remainder = $quantity % 5;
-
-        return ($blocks * 5 * $bands['block5']) + ($remainder * $bands['single']);
+        return $quantity * $rates[$held + $quantity >= self::VOLUME_FROM ? 'volume' : 'standard'];
     }
 
     /** AED to unlock a new PRY for an existing managed client mid-contract. */
@@ -537,7 +530,7 @@ class ConsultantAgencyPlanMatrix
      * PRICE IS WHOLESALE, not the client list price. A consultant buying a
      * slot resells that slot to their client, so charging them the client
      * price would leave zero margin and no reason to carry the product.
-     * SLOT_PRICING holds the entry rate per depth; the client plan is still
+     * SLOT_PRICING holds the rates per depth; the client plan is still
      * the source for entitlements and the display name.
      *
      * Legacy packs have no SLOT_PRICING entry and keep the mirrored client
@@ -550,7 +543,7 @@ class ConsultantAgencyPlanMatrix
     {
         $client = PlanEntitlementDefaults::forPlanCode($clientCode) ?? [];
         $clientPrice = (float) ($client['price_annual'] ?? 0);
-        $priceAnnual = (float) (self::SLOT_PRICING[$consultantCode]['entry'] ?? $clientPrice);
+        $priceAnnual = (float) (self::SLOT_PRICING[$consultantCode]['standard'] ?? $clientPrice);
         $name = 'Consultant — ' . ($client['plan_name'] ?? $clientCode);
 
         return [

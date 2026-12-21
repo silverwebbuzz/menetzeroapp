@@ -365,7 +365,7 @@
             <a href="{{ route('login') }}" class="mkt-btn mkt-btn-outline mkt-btn-lg">Sign in</a>
         </div>
         <p class="mt-8 text-xs text-gray-400 max-w-xl mx-auto">
-            No public AED list prices. Reports on Free are watermarked trial working papers.
+            Prices are in AED on the pricing page. Reports on Free are watermarked trial working papers.
         </p>
     </div>
 </section>

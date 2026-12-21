@@ -132,7 +132,7 @@
             @foreach([
                 ['Will MeNetZero contact my clients?', 'No. You work in the client\'s workspace yourself, and your client does not need a login.'],
                 ['Can I use it for reports on last year?', 'Yes. Set the client\'s reporting year when you add them. For example, a 2027 pack can be used for a 2026 report.'],
-                ['Can I add more clients during the year?', 'Yes. Buy another pack, and it is added to the places you already have.'],
+                ['Can I add more clients during the year?', 'Yes, one at a time if you like. The price per client depends on how many you hold in total.'],
                 ['What happens on 31 December?', 'Your pack ends. Next year\'s packs go on sale ' . \App\Services\ConsultantAgencySubscriptionService::EARLY_PURCHASE_DAYS . ' days before, and you then choose which clients to continue.'],
                 ['Does MeNetZero verify the emissions?', 'No. The reports are working papers. You check the data and give the professional sign-off.'],
                 ['Do I have to be in the public directory?', 'No, it is optional. If you want to be listed, we check your trade licence and CV first. Your phone and email are never shown.'],

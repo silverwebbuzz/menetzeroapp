@@ -7,7 +7,7 @@ return [
         'tips' => [
             'Free includes one managed client: one site, Scope 1 & 2, and watermarked GHG, MOCCAE and Excel downloads.',
             'Each client has a Primary Reporting Year (PRY) set when you create the engagement.',
-            'Carbon costs AED 1,800 and ESG AED 3,600 per client a year in blocks of 5, excluding VAT. The smallest order is 5 clients: AED 9,000 for Carbon or AED 18,000 for ESG.',
+            'Carbon costs AED 2,000 and ESG AED 4,000 per client a year, excluding VAT. If you hold 5 or more clients on the same package, new clients cost AED 1,800 for Carbon or AED 3,600 for ESG. The first order for a year is at least 2 clients: AED 4,000 for Carbon or AED 8,000 for ESG. After that you can add one client at a time.',
             'Packs end on 31 December. During the year you pay only for the days left. Next year’s packs go on sale 45 days before.',
             'You can hold several packs at once, for example Carbon and ESG. Pick one when you add a client.',
         ],
@@ -132,7 +132,7 @@ return [
                 'route' => 'consultant.packs.index',
                 'link_label' => 'Open Plans & Billing',
                 'points' => [
-                    'Choose Carbon or ESG and how many clients you need, 5 or more. For Enterprise, contact support.',
+                    'Choose Carbon or ESG and how many clients you need. The first order for a year is at least 2, and after that you can add one at a time. For Enterprise, contact support.',
                     'You can hold both, for example 5 Carbon clients and 5 ESG clients. A new pack is added to the ones you have.',
                     'Pay online in AED. Capacity activates as soon as the payment clears.',
                     'Each purchase appears as its own capacity row with its own expiry date.',
@@ -369,11 +369,11 @@ return [
         ],
         [
             'q' => 'How do I add more than one client?',
-            'a' => 'Buy a pack under Plans & Billing. The smallest order is 5 clients. Then click Add client and choose a pack with free places.',
+            'a' => 'Buy a pack under Plans & Billing. The first order for a year is at least 2 clients, and after that you can add one at a time. Then click Add client and choose a pack with free places.',
         ],
         [
             'q' => 'What does it cost?',
-            'a' => 'Per client a year, excluding VAT: Carbon AED 1,800 and ESG AED 3,600 in blocks of 5, and AED 1,900 or AED 3,800 for each extra client in the same order. Enterprise is quoted by sales.',
+            'a' => 'Carbon costs AED 2,000 and ESG AED 4,000 per client a year, excluding VAT. If you hold 5 or more clients on the same package, new clients cost AED 1,800 for Carbon or AED 3,600 for ESG. The first order for a year is at least 2 clients: AED 4,000 for Carbon or AED 8,000 for ESG. After that you can add one client at a time. Enterprise is quoted by sales.',
         ],
         [
             'q' => 'Can I hold Carbon and ESG packs at the same time?',
