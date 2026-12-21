@@ -3,13 +3,13 @@
 return [
     'intro' => [
         'title' => 'How the consultant agency portal works',
-        'body' => 'The consultant portal is your agency hub: manage client workspaces, request managed-client capacity, maintain your public directory profile, and respond to leads. When you enter a client workspace, you use the same emissions tools as a company — this guide covers both sides.',
+        'body' => 'The consultant portal is your agency hub: manage client workspaces, buy client places, maintain your public directory profile, and respond to leads. When you enter a client workspace, you use the same emissions tools as a company — this guide covers both sides.',
         'tips' => [
-            'Free includes one managed client with Free rules (Scope 1 & 2 full, Scope 3 one entry per category, watermarked GHG / Excel / IEQT trial downloads).',
+            'Free includes one managed client: one site, Scope 1 & 2, and watermarked GHG, MOCCAE and Excel downloads.',
             'Each client has a Primary Reporting Year (PRY) set when you create the engagement.',
-            'Agency packs — buy the managed-client slots you need at each package depth (you can mix depths, e.g. Carbon ×5 and ESG ×5).',
-            'AED prices are shown on Agency packs and charged at checkout; capacity activates once payment clears.',
-            'After activation you may hold several capacity rows at once — each with its own package depth, slot count, and expiry. Pick a depth when adding a client.',
+            'Carbon costs AED 1,800 and ESG AED 3,600 per client a year in blocks of 5, excluding VAT. The smallest order is 5 clients: AED 9,000 for Carbon or AED 18,000 for ESG.',
+            'Packs end on 31 December. During the year you pay only for the days left. Next year’s packs go on sale 45 days before.',
+            'You can hold several packs at once, for example Carbon and ESG. Pick one when you add a client.',
         ],
     ],
 
@@ -72,7 +72,7 @@ return [
                     'Always set Country, and for the UAE the Emirate. The form lets you skip them, but the client cannot enter data until Country is set.',
                     'Add sector, industry and a contact person so reports print correctly.',
                     'If you hold more than one capacity package, choose which one this client uses (for example Carbon or ESG).',
-                    'Free includes one managed client. Buy agency packs (step 6) for more clients or clean exports.',
+                    'Free includes one managed client. Buy packs (step 6) for more clients or clean exports.',
                 ],
                 'why' => 'The client record is the company workspace where all of their emissions, reports and disclosures live.',
                 'done' => 'The client appears in your Clients list and in the workspace switcher.',
@@ -130,10 +130,10 @@ return [
                 'badge' => 'Optional',
                 'who' => 'Consultant',
                 'route' => 'consultant.packs.index',
-                'link_label' => 'Open Agency packs',
+                'link_label' => 'Open Plans & Billing',
                 'points' => [
-                    'Choose a package depth (Carbon, ESG or Enterprise) and how many client slots you need at that depth.',
-                    'You can mix depths, for example 5 Carbon clients and 5 ESG clients.',
+                    'Choose Carbon or ESG and how many clients you need, 5 or more. For Enterprise, contact support.',
+                    'You can hold both, for example 5 Carbon clients and 5 ESG clients. A new pack is added to the ones you have.',
                     'Pay online in AED. Capacity activates as soon as the payment clears.',
                     'Each purchase appears as its own capacity row with its own expiry date.',
                 ],
@@ -142,7 +142,7 @@ return [
                 'screenshot' => [
                     'src' => 'images/help/consultant/setup/06-packs.webp',
                     'variant' => 'pack-card',
-                    'title' => 'Agency packs',
+                    'title' => 'Plans & Billing',
                 ],
             ],
         ],
@@ -172,7 +172,7 @@ return [
                 'Portfolio emissions — combined tCO₂e across clients with data.',
                 'Managed clients — used vs available on your Free or paid capacity.',
                 'Directory status — draft, pending review, approved, or rejected.',
-                'Quick actions — add client, open workspaces, request clients.',
+                'Quick actions — add client, open workspaces, buy places.',
             ],
             'links' => [
                 ['route' => 'consultant.dashboard', 'label' => 'Dashboard'],
@@ -197,7 +197,7 @@ return [
                 'Archive or remove — frees capacity when an engagement ends.',
             ],
             'tips' => [
-                'Set PRY correctly at creation — it drives default year filters in Quick Input and reports.',
+                'Set PRY to the year of the report, not the year you are working in. For a 2026 report prepared in 2027, enter 2026. You can enter data only for that year.',
                 'Say “managed client” in the app — sales docs may still say “entity”; both mean one client company.',
             ],
             'links' => [
@@ -232,7 +232,7 @@ return [
             ],
             'tips' => [
                 'While inside a workspace, left navigation matches the company portal: Locations, Input Data, Reports, Disclosures.',
-                'Billing for the client is usually locked — capacity and upgrades go through Agency packs in the agency hub.',
+                'Billing for the client is usually locked — capacity and upgrades go through Plans & Billing in the agency hub.',
             ],
             'links' => [
                 ['route' => 'consultant.workspace.switcher', 'label' => 'Workspaces'],
@@ -240,7 +240,7 @@ return [
         ],
         [
             'id' => 'packs',
-            'title' => 'Agency packs & capacity',
+            'title' => 'Plans & Billing & capacity',
             'summary' => 'Buy package depth × managed-client capacity online.',
             'highlights' => [
                 [
@@ -250,9 +250,9 @@ return [
                     'caption' => 'Pick a package depth and slot count. AED prices shown before checkout.',
                 ],
             ],
-            'body' => 'After Free (one managed client), open Agency packs and buy the capacity you need at each depth (Carbon or ESG). Each purchase creates its own subscription row with its own slot count and expiry, so you can mix depths by buying more than once. Enterprise is quoted by sales.',
+            'body' => 'After Free (one managed client), open Plans & Billing and buy the capacity you need at each depth (Carbon or ESG). Each purchase creates its own subscription row with its own slot count and expiry, so you can mix depths by buying more than once. Enterprise is quoted by sales.',
             'steps' => [
-                'Agency packs — choose a package depth and how many slots you need.',
+                'Plans & Billing — choose a package depth and how many slots you need.',
                 'Checkout — pay online in AED; capacity activates when payment clears (Free stays).',
                 'Add client — choose which package depth has remaining places for that workspace.',
                 'Orders / renewal — history and renewal prompts when relevant.',
@@ -263,7 +263,7 @@ return [
                 'Capacity is per package row — Carbon slots cannot be used for an ESG client.',
             ],
             'links' => [
-                ['route' => 'consultant.packs.index', 'label' => 'Agency packs'],
+                ['route' => 'consultant.packs.index', 'label' => 'Plans & Billing'],
                 ['route' => 'consultant.orders.index', 'label' => 'Orders'],
             ],
         ],
@@ -276,7 +276,7 @@ return [
                     'title' => 'Directory profile fields',
                     'variant' => 'directory-profile',
                     'theme' => 'consultant',
-                    'caption' => 'Headline and services appear on your public listing once approved.',
+                    'caption' => 'Your bio and specialties appear on your public listing once approved.',
                 ],
                 [
                     'title' => 'Inbound lead',
@@ -287,7 +287,7 @@ return [
             ],
             'body' => 'Once approved, your practice appears on the public consultant directory. SMEs can request introductions; you manage leads in the portal.',
             'steps' => [
-                'Profile — headline, services, regions, and logo.',
+                'Profile — bio, specialties, emirates, languages and experience.',
                 'Documents — upload proof for verification team.',
                 'Submit for review — moves status to pending until approved.',
                 'Leads — respond to intro requests from companies.',
@@ -346,7 +346,7 @@ return [
                     'caption' => 'Add team members who can help manage clients and directory settings.',
                 ],
             ],
-            'body' => 'Add team members to your agency with roles controlling access to clients, Agency packs, and directory settings.',
+            'body' => 'Add team members to your agency with roles controlling access to clients, Plans & Billing, and directory settings.',
             'steps' => [
                 'Invite staff by email.',
                 'Assign roles with module permissions.',
@@ -361,23 +361,23 @@ return [
     'faq' => [
         [
             'q' => 'What is the difference between the agency hub and a client workspace?',
-            'a' => 'The agency hub (/consultant/dashboard) manages your practice, managed clients, and capacity requests. A client workspace is the company portal for one client — where you enter emissions data and run reports.',
+            'a' => 'The agency hub (/consultant/dashboard) manages your practice, managed clients, and packs. A client workspace is the company portal for one client — where you enter emissions data and run reports.',
         ],
         [
             'q' => 'Can I export clean reports on Free?',
-            'a' => 'Free allows data entry and watermarked trial downloads (GHG / Excel / IEQT where offered). Clean official exports need a paid package bought from Agency packs. Check Agency packs for your current entitlements.',
+            'a' => 'Free allows data entry and watermarked GHG, MOCCAE and Excel downloads. Clean reports need a Carbon or ESG place from Plans & Billing.',
         ],
         [
             'q' => 'How do I add more than one client?',
-            'a' => 'Buy slots from Agency packs at the depth you need (buy more than once to mix depths). After activation, Add client and choose a package that still has remaining places. AED prices are shown before checkout.',
+            'a' => 'Buy a pack under Plans & Billing. The smallest order is 5 clients. Then click Add client and choose a pack with free places.',
         ],
         [
-            'q' => 'What packages can consultants request?',
-            'a' => 'The same capability tiers as companies: Carbon, ESG and Enterprise. Each purchase covers one depth, so buy more than once to mix. The price is the package list price × slots.',
+            'q' => 'What does it cost?',
+            'a' => 'Per client a year, excluding VAT: Carbon AED 1,800 and ESG AED 3,600 in blocks of 5, and AED 1,900 or AED 3,800 for each extra client in the same order. Enterprise is quoted by sales.',
         ],
         [
-            'q' => 'Can I hold Basic and ESG capacity at the same time?',
-            'a' => 'Yes. Activation creates separate capacity rows. When you add a client, pick which package depth that workspace should use.',
+            'q' => 'Can I hold Carbon and ESG packs at the same time?',
+            'a' => 'Yes. Each pack keeps its own places and end date. When you add a client, pick the pack it should use.',
         ],
         [
             'q' => 'Where do I get help with DEWA bills and bulk import columns?',

@@ -42,7 +42,7 @@
     @php $onlyTrial = collect($capacityOptions)->every(fn ($b) => !empty($b['is_trial'])); @endphp
     @if($onlyTrial)
         <div class="cd-callout mb-6">
-            <strong>Free trial workspace</strong> — this client gets Free rules: Scope 1 &amp; 2 full, Scope 3 (1 entry per category), disclosure form previews. Official PDF exports unlock after paid capacity is activated.
+            <strong>Free trial workspace</strong> — one site, Scope 1 and 2 entry, a preview of the disclosure forms, and watermarked reports. Scope 3, bulk import and clean reports need a Carbon or ESG place.
             <a href="{{ route('consultant.packs.index') }}" class="font-medium underline">Agency packs</a>
         </div>
     @endif

@@ -67,7 +67,7 @@
 <ul class="space-y-2.5 text-white/90 text-base font-medium">
     <li class="flex gap-3"><span>1.</span> Complete your practice profile</li>
     <li class="flex gap-3"><span>2.</span> Upload trade licence and credentials</li>
-    <li class="flex gap-3"><span>3.</span> Submit for directory verification</li>
+    <li class="flex gap-3"><span>3.</span> Submit for directory review, if you want to be listed</li>
     <li class="flex gap-3"><span>4.</span> Add your first client and enter the workspace</li>
 </ul>
 
@@ -75,15 +75,15 @@
 <ul class="space-y-2.5 text-white/90 text-base font-medium">
     <li class="flex gap-3"><span>✓</span> One managed client free — test the full workflow</li>
     <li class="flex gap-3"><span>✓</span> Single login across all client workspaces</li>
-    <li class="flex gap-3"><span>✓</span> Locations, Quick Input, bulk import and reports</li>
-    <li class="flex gap-3"><span>✓</span> IFRS S1 &amp; S2, GRI, SASB and UAE ESG disclosures</li>
+    <li class="flex gap-3"><span>✓</span> Scope 1 and 2 entry, with watermarked trial reports</li>
+    <li class="flex gap-3"><span>✓</span> A look at the IFRS, GRI, SASB and UAE ESG forms</li>
     <li class="flex gap-3"><span>✓</span> Your clients don't need their own logins</li>
 </ul>
 
 <p class="mt-5 mb-1 text-xs font-bold uppercase tracking-wider text-white/60">When you're ready to scale</p>
 <ul class="space-y-2.5 text-white/90 text-base font-medium">
-    <li class="flex gap-3"><span>✓</span> Verified directory listing brings inbound leads</li>
-    <li class="flex gap-3"><span>✓</span> Request client capacity — mix package depths</li>
+    <li class="flex gap-3"><span>✓</span> Optional listing in our consultant directory</li>
+    <li class="flex gap-3"><span>✓</span> Buy client places online, Carbon and ESG together if you need both</li>
     <li class="flex gap-3"><span>✓</span> Clean, unwatermarked exports on paid packages</li>
 </ul>
 @endsection

@@ -29,7 +29,7 @@ class ConsultantAgencyRenewalService
 
     public function renewalWindowDays(): int
     {
-        return 45;
+        return ConsultantAgencySubscriptionService::EARLY_PURCHASE_DAYS;
     }
 
     public function getRenewableSubscription(int $consultantCompanyId): ?ConsultantSubscription

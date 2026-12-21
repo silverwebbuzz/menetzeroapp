@@ -53,7 +53,7 @@
                     </div>
                     <div>
                         <div class="text-gray-500 text-xs">Contract year</div>
-                        <div class="font-semibold text-gray-900">{{ $contractYear }}</div>
+                        <div class="font-semibold text-gray-900">{{ $subscription->contract_year ?? $contractYear }}</div>
                     </div>
                     <div>
                         <div class="text-gray-500 text-xs">Term started</div>
@@ -67,6 +67,15 @@
                     </div>
                 </div>
             </div>
+
+            {{-- With several packs, the card above shows one of them. --}}
+            @if(count($slotSummary['buckets'] ?? []) > 1)
+                <ul class="mt-4 border-t border-gray-100 pt-3 space-y-1 text-sm text-gray-600">
+                    @foreach($slotSummary['buckets'] as $bucket)
+                        <li>{{ $bucket['plan_name'] }}: {{ $bucket['used'] }} of {{ $bucket['slot_limit'] }} used, until {{ \Illuminate\Support\Carbon::parse($bucket['expires_at'])->format('d M Y') }}</li>
+                    @endforeach
+                </ul>
+            @endif
 
             {{-- Renew is offered only inside the 45-day window, because
                  RenewalController::index() redirects away outside it
@@ -118,8 +127,7 @@
                 {{ $subscription && !$isTrial ? 'Add client slots' : 'Choose a plan' }}
             </h2>
             <p class="text-sm text-gray-600 mb-4">
-                Each slot is one managed client for the contract year. Minimum {{ $minSlots }} to start;
-                blocks of five cost less per slot.
+                One slot is one client. Buy at least {{ $minSlots }} at a time. Packs add up, so you can hold Carbon and ESG together.
             </p>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -138,9 +146,10 @@
                         <div class="rounded-xl border border-gray-200 bg-white p-5">
                             <h3 class="font-semibold text-gray-900">{{ $pack['plan_name'] }}</h3>
                             <p class="mt-1 text-sm text-gray-600">
-                                AED {{ number_format($bands['entry']) }} per slot / year
+                                AED {{ number_format($bands['block5']) }} per client / year in blocks of 5,
+                                AED {{ number_format($bands['single']) }} for each extra client
                                 @if ($clientList)
-                                    <span class="text-gray-400">&middot; your client would pay AED {{ number_format($clientList) }}</span>
+                                    <span class="text-gray-500">&middot; a company buying direct pays AED {{ number_format($clientList) }}</span>
                                 @endif
                             </p>
 
@@ -152,9 +161,8 @@
                                     <div>
                                         <label for="qty_{{ $code }}" class="block text-xs text-gray-500 mb-1">Slots</label>
                                         <input type="number" id="qty_{{ $code }}" name="quantity"
-                                               value="{{ $suggestedSlots }}" min="{{ $minSlots }}" max="500" step="1"
-                                               data-entry="{{ $bands['entry'] }}"
-                                               data-single="{{ $bands['single'] }}"
+                                               value="{{ $minSlots }}" min="{{ $minSlots }}" max="500" step="1"
+                                                               data-single="{{ $bands['single'] }}"
                                                data-block5="{{ $bands['block5'] }}"
                                                data-total="total_{{ $code }}"
                                                class="js-slot-qty w-24 border border-gray-300 rounded-lg px-3 py-2 text-sm">
@@ -165,10 +173,21 @@
                                             {{-- Priced through the same band helper the server quote uses,
                                                  so the figure is right before JS runs and matches what
                                                  processCheckout() re-quotes. --}}
-                                            AED {{ number_format(\App\Data\ConsultantAgencyPlanMatrix::extraSlotPriceAed($code, $suggestedSlots)) }}
+                                            AED {{ number_format(\App\Data\ConsultantAgencyPlanMatrix::extraSlotPriceAed($code, $minSlots)) }}
                                         </div>
                                     </div>
                                 </div>
+
+                                @if (count($contractYears) > 1)
+                                    <label for="year_{{ $code }}" class="block text-xs text-gray-500 mt-4 mb-1">Capacity for</label>
+                                    <select id="year_{{ $code }}" name="contract_year" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                                        @foreach ($contractYears as $year)
+                                            <option value="{{ $year }}">
+                                                {{ $year }}: {{ $year > now()->year ? "use it from today until 31 Dec {$year}" : "ends 31 Dec {$year}, you pay only for the days left" }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                @endif
 
                                 <button type="submit" class="mt-4 w-full py-2.5 bg-brand hover:opacity-90 text-white font-medium rounded-lg text-sm">
                                     Buy now
@@ -180,8 +199,8 @@
             </div>
 
             <p class="mt-4 text-xs text-gray-500">
-                Charged once for the contract year. A mid-year purchase is pro-rated to 31 December,
-                so the amount confirmed at checkout may be lower than shown here.
+                Prices exclude VAT. Every pack ends on 31 December. If you buy during the year you pay only for the
+                days left, so the amount at checkout can be lower than the total shown here.
             </p>
 
             <script>
@@ -220,7 +239,7 @@
 
         <div class="mb-6 border-t border-gray-200 pt-6">
             <h2 class="text-lg font-semibold text-gray-900">Prefer an invoice, or need Enterprise?</h2>
-            <p class="text-sm text-gray-600">Slot prices are listed above and you can buy them directly. Use this form only for an invoice, a custom arrangement, or Enterprise.</p>
+            <p class="text-sm text-gray-600"><a href="{{ route('consultant.support') }}" class="text-brand hover:underline">Send us a message</a> with the package and the number of clients.</p>
         </div>
     @endif
 

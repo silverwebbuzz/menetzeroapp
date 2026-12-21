@@ -16,6 +16,7 @@ use App\Services\PaymentService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\Rule;
 
 class PackCheckoutController extends Controller
 {
@@ -69,12 +70,7 @@ class PackCheckoutController extends Controller
 
         $checkoutAvailable = PaymentGateway::checkoutAvailable();
         $minSlots = \App\Data\ConsultantAgencyPlanMatrix::MIN_SLOTS;
-
-        // Default the quantity to what the agency actually needs. An agency
-        // already managing more clients than MIN_SLOTS would otherwise land on
-        // a pre-filled 5, submit it, and be told to archive clients -- the
-        // form would be steering them into its own validation error.
-        $suggestedSlots = max($minSlots, (int) ($slotSummary['used'] ?? 0));
+        $contractYears = $this->consultantSubscriptions->purchasableContractYears();
         $slotPricing = \App\Data\ConsultantAgencyPlanMatrix::SLOT_PRICING;
 
         return view('consultant.agency.packs.index', compact(
@@ -82,7 +78,7 @@ class PackCheckoutController extends Controller
             'slotSummary',
             'contractYear',
             'buyablePacks',
-            'suggestedSlots',
+            'contractYears',
             'invoices',
             'planIds',
             'checkoutAvailable',
@@ -111,10 +107,8 @@ class PackCheckoutController extends Controller
             'plan_id' => 'required|exists:subscription_plans,id',
             // Minimum enforced here as well as in the form: the field is a
             // number input and nothing stops a smaller value being posted.
-            // Cap raised from 50: an agency with more than 50 active clients
-            // could not buy enough slots to satisfy validatePackChange(), so
-            // self-serve was impossible for exactly the largest customers.
             'quantity' => 'required|integer|min:' . ConsultantAgencyPlanMatrix::MIN_SLOTS . '|max:500',
+            'contract_year' => ['nullable', 'integer', Rule::in($this->consultantSubscriptions->purchasableContractYears())],
         ]);
 
         $slots = (int) $data['quantity'];
@@ -135,7 +129,13 @@ class PackCheckoutController extends Controller
             return back()->with('error', $e->getMessage());
         }
 
-        $quote = $this->consultantSubscriptions->resolvePackPurchase($consultantOrg, $plan, null, $chargeCurrency, $slots);
+        $quote = $this->consultantSubscriptions->resolvePackPurchase(
+            $consultantOrg,
+            $plan,
+            (int) ($data['contract_year'] ?? $this->consultantSubscriptions->purchasableContractYears()[0]),
+            $chargeCurrency,
+            $slots,
+        );
 
         if (!$quote['requires_payment'] || $quote['charge_amount'] <= 0) {
             return back()->with('error', 'This pack is not available for online checkout.');

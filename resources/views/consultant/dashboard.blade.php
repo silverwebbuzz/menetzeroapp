@@ -15,7 +15,7 @@
 
 @if(!empty($needsRenewal) && $renewalSubscription)
     <div class="cd-notice mb-4" style="border-color:#fde68a;background:#fffbeb;color:#92400e;">
-        <span><strong>Renewal due</strong> — {{ $renewalSubscription->plan?->plan_name }} ends {{ $renewalSubscription->expires_at->format('d M Y') }}. Request capacity offline for {{ (int) $renewalSubscription->contract_year + 1 }}.</span>
+        <span><strong>Renewal due</strong> — {{ $renewalSubscription->plan?->plan_name }} ends {{ $renewalSubscription->expires_at->format('d M Y') }}. Buy places for {{ (int) $renewalSubscription->contract_year + 1 }}, then move your clients across.</span>
         <a href="{{ route('consultant.renewal.index') }}" class="btn btn-warning btn-sm">Renew for {{ (int) $renewalSubscription->contract_year + 1 }}</a>
     </div>
 @endif
@@ -168,7 +168,7 @@
                 <div class="card-header">
                     <div>
                         <h3 class="ent-card-title">Lead pipeline</h3>
-                        <p class="ent-card-subtitle">Introduction requests through MenetZero</p>
+                        <p class="ent-card-subtitle">Introduction requests through MeNetZero</p>
                     </div>
                     <a href="{{ route('consultant.intro-requests.index') }}" class="btn btn-ghost btn-sm">All leads →</a>
                 </div>

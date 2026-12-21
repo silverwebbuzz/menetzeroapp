@@ -60,7 +60,7 @@
                 </div>
 
                 <p class="text-xs text-gray-400 mt-4">
-                    Phone and email are not published. MenetZero routes introduction requests to protect consultant privacy.
+                    Phone and email are not published. MeNetZero routes introduction requests to protect consultant privacy.
                 </p>
             </div>
 
@@ -100,7 +100,7 @@
                 </form>
 
                 <p class="text-xs text-gray-400 mt-4 text-center">
-                    Already a MenetZero client?
+                    Already a MeNetZero client?
                     <a href="{{ route('login') }}" class="mkt-text-brand hover:underline">Sign in</a> for priority consultant access.
                 </p>
             </div>

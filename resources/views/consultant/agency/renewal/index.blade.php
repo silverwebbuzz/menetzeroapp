@@ -46,7 +46,7 @@
 @if($boardCount === 0)
     <div class="bg-white border border-gray-200 rounded-xl p-8 text-sm text-gray-600 max-w-3xl">
         No active clients sit on expiring capacity. If you still need seats for {{ $nextYear }},
-        <a href="{{ route('consultant.packs.index') }}" class="text-brand hover:underline">request clients</a>.
+        <a href="{{ route('consultant.packs.index') }}" class="text-brand hover:underline">buy places</a>.
     </div>
 @else
     <form action="{{ route('consultant.renewal.process') }}" method="POST" class="space-y-4 max-w-4xl" id="renew-board-form">
@@ -90,7 +90,7 @@
                     @if(empty($row['targets']))
                         <p class="text-xs text-amber-800 bg-amber-50 border border-amber-100 rounded-lg px-3 py-2">
                             No spare same/higher seats yet.
-                            <a href="{{ route('consultant.packs.index') }}" class="underline font-medium">Request capacity</a>
+                            <a href="{{ route('consultant.packs.index') }}" class="underline font-medium">Buy places</a>
                             first, or mark Leave (history only).
                         </p>
                     @else

@@ -14,11 +14,11 @@ When guiding a user, name the **sidebar menu item**, then give the **link**.
 
 ## 1. What the consultant portal is
 
-The consultant portal is the **agency hub**: manage client workspaces, **request managed-client capacity**, maintain a public directory profile, and respond to leads.
+The consultant portal is the **agency hub**: manage client workspaces, **buy client places**, maintain a public directory profile, and respond to leads.
 
 When a consultant **enters a client workspace**, they use the same emissions tools as a company (Locations, Quick Input, Reports, Disclosures). For detailed company-tool help, use the Company portal knowledge / Company portal guide.
 
-**Problem it solves:** UAE carbon consultants serve many SMEs. Instead of each SME buying a separate package, the consultant works from **one login**, requests **managed-client capacity** (can mix package depths in one request), and switches between **client workspaces**. Each capacity row has its own depth, slot count, and expiry. Pricing is offline — no public AED grid.
+**Problem it solves:** UAE carbon consultants serve many SMEs. Instead of each SME buying a separate package, the consultant works from **one login**, buys **client places** (Carbon and ESG can be held together), and switches between **client workspaces**. Each pack has its own package, number of places and end date. Prices are public and paid online in AED.
 
 ---
 
@@ -40,7 +40,7 @@ Do not send consultants to the company `/login` for agency work.
 
 | Area | Purpose | Typical URL |
 |------|---------|-------------|
-| **Agency hub** | Practice, clients, capacity requests, directory, leads | https://app.menetzero.com/consultant/dashboard |
+| **Agency hub** | Practice, clients, packs, directory, leads | https://app.menetzero.com/consultant/dashboard |
 | **Client workspace** | Enter emissions and reports for one client | Same company UI while “in” a client; header shows agency mode |
 
 Exit a workspace with **Back to Agency Hub** in the header, or leave via Workspaces.
@@ -54,7 +54,7 @@ Exit a workspace with **Back to Agency Hub** in the header, or leave via Workspa
 | — | Dashboard | Portfolio overview, capacity, directory status | https://app.menetzero.com/consultant/dashboard |
 | Client workspaces | Managed clients | Create and edit client company records | https://app.menetzero.com/consultant/clients |
 | Client workspaces | Workspaces | Enter / switch client portals | https://app.menetzero.com/consultant/workspace |
-| Client workspaces | Agency packs / Request clients | Request capacity — qty per package, mix allowed (no public prices) | https://app.menetzero.com/consultant/packs |
+| Client workspaces | Plans & Billing | Buy Carbon or ESG places online, see packs and invoices | https://app.menetzero.com/consultant/packs |
 | Client workspaces | Renewal | Renew when due (after paid activation) | https://app.menetzero.com/consultant/renewal |
 | Directory | Profile | Public listing profile | https://app.menetzero.com/consultant/profile |
 | Directory | Documents | Verification uploads | https://app.menetzero.com/consultant/documents |
@@ -70,18 +70,18 @@ Exit a workspace with **Back to Agency Hub** in the header, or leave via Workspa
 
 1. **Complete consultant profile** — practice name, bio, services, credentials. Submit for review to appear in the public directory. [Edit profile](https://app.menetzero.com/consultant/profile)
 2. **Upload verification documents** — trade licence, certifications. [Documents](https://app.menetzero.com/consultant/documents)
-3. **Add first managed client** — create client company, set **Primary Reporting Year (PRY)**, use Free (1 client) or paid capacity after activation. [Add client](https://app.menetzero.com/consultant/clients/create) · [Managed clients](https://app.menetzero.com/consultant/clients)
+3. **Add first managed client** — create client company, set **Primary Reporting Year (PRY)**, use Free (1 client) or a paid place. [Add client](https://app.menetzero.com/consultant/clients/create) · [Managed clients](https://app.menetzero.com/consultant/clients)
 4. **Enter the client workspace** — switch into the client portal to work. [Workspaces](https://app.menetzero.com/consultant/workspace)
 5. **Set up locations & input data** — inside workspace: locations, boundaries, Quick Input or bulk import. Use Company portal guide for details.
-6. **Request clients when ready** — more capacity at one or more package depths (mix allowed). [Request clients](https://app.menetzero.com/consultant/packs)
+6. **Buy places when ready** — Carbon or ESG, 5 clients or more. [Plans & Billing](https://app.menetzero.com/consultant/packs)
 
 **Tips:**
 - Free includes **one managed client** — enough to test the workflow (watermarked trial exports).
 - Each client has a **PRY** set when you create the engagement.
 - Say **managed client(s)** / **capacity** in the app. Sales docs may say “entity” — same meaning.
-- Paid requests can include **multiple package lines** (e.g. Scope Basic ×5 and ESG Starter ×5). Activation creates one capacity row per line.
+- Packs add up: a new pack never replaces one already paid for.
 - When adding a client, **choose which package** still has remaining places — entitlements follow that row.
-- No self-serve checkout or public AED prices — MENetZero quotes offline (typically package list × client count per line) and activates after payment.
+- Per client a year, excluding VAT: Carbon AED 1,800 and ESG AED 3,600 in blocks of 5. Each extra client in the same order is AED 1,900 for Carbon and AED 3,800 for ESG. The smallest order is 5 clients: AED 9,000 for Carbon or AED 18,000 for ESG. Packs end on 31 December, and during the year you pay only for the days left. Enterprise is quoted by sales.
 
 ---
 
@@ -94,7 +94,7 @@ Daily starting point:
 - Client capacity — used vs available on Free or paid capacity
 - Directory status — draft, pending review, approved, or rejected
 - New leads summary
-- Quick actions — add client, open workspaces, request clients
+- Quick actions — add client, open workspaces, buy places
 
 ---
 
@@ -116,9 +116,9 @@ Steps:
 ### Agency model rules (plain language)
 
 - **Managed client / capacity** = one client company workspace + Primary Reporting Year. (Sales docs may say “entity”.)
-- **Free** = 1 managed client with Free rules (watermarked trial downloads; Scope 3 one entry/category). Free remains when paid rows are added.
-- **Paid packages** = Scope Basic, Scope Pro, ESG Starter, ESG Complete, or Enterprise — same capability options as direct companies. An agency may hold **several capacity rows** at once (different depths and expiries).
-- Preferential annual rates may still be negotiated offline. Suggested quote is typically **package list × number of clients per line**. Guide users to Request clients; never invent AED.
+- **Free** = 1 managed client: one site, Scope 1 and 2, watermarked downloads, no Scope 3 or bulk import. Free remains when packs are added.
+- **Paid packages** = Carbon, ESG or Enterprise, with the same features a company gets. An agency may hold **several packs** at once.
+- **Prices.** Per client a year, excluding VAT: Carbon AED 1,800 and ESG AED 3,600 in blocks of 5. Each extra client in the same order is AED 1,900 for Carbon and AED 3,800 for ESG. The smallest order is 5 clients: AED 9,000 for Carbon or AED 18,000 for ESG. Packs end on 31 December, and during the year you pay only for the days left. Enterprise is quoted by sales. Never quote any other figure.
 - Consultant directory is typically **hidden** on managed client workspaces.
 - End SME users: no separate login in the standard agency model (v1).
 - If SME switches consultancy: new engagement under new consultant; no automatic data migration.
@@ -139,30 +139,26 @@ Steps:
 
 While inside a workspace, left navigation matches the company portal: Dashboard, Locations, Quick Input, Disclosures, Reports, etc.
 
-**Billing for the managed client is often locked** — capacity upgrades go through **Request clients** (Agency packs page), not the client Plan & billing page.
+**Billing for the managed client is often locked** — places are bought under **Plans & Billing**, not the client Plan & billing page.
 
 For how-to on Locations, Quick Input, DEWA bills, reports, disclosures: open [Company portal guide](https://app.menetzero.com/consultant/company-portal-guide) or use the Company knowledge document.
 
 ---
 
-## 9. Request clients, capacity & renewal
+## 9. Packs, prices & renewal
 
-**Commercial model:** After Free (1 managed client), consultants **Request clients**. They enter quantities for one or more package depths in a single request (mix allowed), for example:
-1. Scope Basic × 5
-2. ESG Starter × 5
-
-Suggested quote is typically **company package list price × client count for each line** (excl. VAT), summed. Sales may override offline. Enterprise is always custom. There is **no self-serve checkout** and **no public price cards**.
+**Prices.** Per client a year, excluding VAT: Carbon AED 1,800 and ESG AED 3,600 in blocks of 5. Each extra client in the same order is AED 1,900 for Carbon and AED 3,800 for ESG. The smallest order is 5 clients: AED 9,000 for Carbon or AED 18,000 for ESG. Packs end on 31 December, and during the year you pay only for the days left. Enterprise is quoted by sales.
 
 **Pages:**
-- [Request clients / Agency packs](https://app.menetzero.com/consultant/packs)
+- [Plans & Billing](https://app.menetzero.com/consultant/packs)
 - [Orders](https://app.menetzero.com/consultant/orders)
 - [Renewal](https://app.menetzero.com/consultant/renewal)
 
-**Flow:** Multi-line request form → MENetZero quotes offline → payment outside the app → admin activates **one capacity row per line** (own slot count + expiry; Free stays) → when adding a client, pick which row to use.
+**Buying:** choose Carbon or ESG and the number of clients → pay online in AED → the places open when the payment clears. A new pack is added to the packs already held.
 
-**Free vs paid:** Free = 1 client, watermarked trial exports. Paid packages unlock entitlements matching the chosen depth for that client. Do not invent old Essential/Complete or consultant_5/10/25/50 pack grids.
+**Year end:** every pack ends on 31 December. From 45 days before, next year's pack can be bought and used straight away. The consultant then opens Renewal and chooses which clients to continue.
 
-Product source of truth for multi-row capacity: `documentation/CONSULTANT_MULTI_PACKAGE_PLAN.md`.
+**Free vs paid:** Free = 1 client, watermarked downloads. Do not mention older package names; only Carbon, ESG and Enterprise are sold.
 
 ---
 
@@ -176,7 +172,7 @@ Product source of truth for multi-row capacity: `documentation/CONSULTANT_MULTI_
 Once approved, the practice appears on the public consultant directory. SMEs can request introductions.
 
 Steps:
-1. Profile — headline, services, regions, logo.
+1. Profile — bio, specialties, emirates, languages, experience.
 2. Documents — upload proof for verification.
 3. Submit for review — status pending until approved.
 4. Leads — respond to intro requests from companies.
@@ -187,7 +183,7 @@ Directory statuses: draft, pending review, approved, rejected.
 
 ## 11. Working inside a client workspace (most common tasks)
 
-Paid managed clients follow the **package of the capacity row** they were created under (Scope Basic through Enterprise). Scope Basic focuses on clean GHG / MOCCAE / Excel / IEQT. Scope Pro and ESG packages unlock disclosure PDF suites when those are part of the package. Enterprise adds custom / white-label options.
+Paid managed clients follow the package of the pack they were added to. Carbon gives clean GHG, MOCCAE, IEQT and Excel reports and Scope 3. ESG adds the IFRS, GRI, SASB and UAE ESG reports. Enterprise adds custom / white-label options.
 
 Common consultant tasks:
 1. Locations & emission boundaries
@@ -236,14 +232,14 @@ list at once. If they ask for it in writing, list every step as a numbered list.
 7. Save, then upload the file in the same panel.
 8. Check the result message for any rejected rows.
 
-### PROCEDURE: Request more client capacity
+### PROCEDURE: Buy more client places
 
-1. Open **Agency packs** or **Request clients** in the sidebar.
-2. Choose the package depth you need for those clients.
-3. Enter how many clients you need at that depth.
-4. Submit the request. MENetZero replies with an offline quote.
-5. Once paid, the capacity row is activated and appears in your packs.
-6. New clients can then be added against that row.
+1. Open **Plans & Billing** in the left sidebar.
+2. Choose **Carbon** or **ESG**.
+3. Enter how many clients you need. The minimum is 5.
+4. If you are asked for a year, choose the year the places should cover.
+5. Click **Buy now** and pay online in AED.
+6. Click **Add client** and choose the new pack.
 
 ---
 
@@ -251,7 +247,7 @@ list at once. If they ask for it in writing, list every step as a numbered list.
 
 **Page:** [Team & Access](https://app.menetzero.com/consultant/team)
 
-Invite colleagues; assign roles for clients, Request clients, and directory settings.
+Invite colleagues; assign roles for clients, billing, and directory settings.
 
 Steps:
 1. Invite by email.
@@ -271,9 +267,7 @@ Free may limit team features — check current entitlements.
 | Managed client | End SME workspace linked to the consultant (sales may say “entity”) |
 | Capacity | How many managed clients you may hold |
 | PRY | Primary Reporting Year for that engagement |
-| Request clients | In-app form — quantities per package depth (mix allowed); pricing offline |
-| Package / capacity row | Scope Basic / Pro / ESG Starter / Complete / Enterprise capacity with its own slot count and expiry |
-| Standard (legacy term) | Older name for GHG-focused paid client profile — prefer Scope Basic in new answers |
+| Pack | Carbon, ESG or Enterprise places bought in one order, with their own end date |
 | Enterprise | Custom / white-label deployment |
 | Directory | Public listing of approved consultants |
 | Lead / intro request | Company asking to be introduced to the consultant |

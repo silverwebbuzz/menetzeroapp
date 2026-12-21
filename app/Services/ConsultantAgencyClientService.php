@@ -122,7 +122,7 @@ class ConsultantAgencyClientService
 
             if ($used >= (int) $subscription->slot_limit) {
                 throw new RuntimeException(
-                    'No remaining places on that package. Choose another depth or request more clients.'
+                    'No remaining places on that package. Choose another package, or buy more places under Plans & Billing.'
                 );
             }
 
@@ -133,7 +133,7 @@ class ConsultantAgencyClientService
 
         if ($available === []) {
             throw new RuntimeException(
-                'No client slots available. Your free trial may already be used — request paid capacity from MENetZero.'
+                'You have no client places left. Buy more under Plans & Billing, or archive a client you have finished.'
             );
         }
 

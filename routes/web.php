@@ -73,6 +73,7 @@ Route::prefix('smart-inputs')
 // MENetZero Consultant portal — consultant = agency (directory + client workspaces)
 Route::prefix('consultant')->name('consultant.')->group(function () {
     Route::get('/', [\App\Http\Controllers\Consultant\AuthController::class, 'landing'])->name('landing');
+    Route::get('/getting-started', fn () => view('consultant.getting-started'))->name('getting-started');
     Route::get('/register', [\App\Http\Controllers\Consultant\AuthController::class, 'showRegister'])->name('register');
     Route::post('/register', [\App\Http\Controllers\Consultant\AuthController::class, 'register'])->name('register.post');
     Route::get('/login', [\App\Http\Controllers\Consultant\AuthController::class, 'showLogin'])->name('login');

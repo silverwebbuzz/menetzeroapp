@@ -18,7 +18,7 @@
         </h1>
         <p class="mkt-lead">
             Browse admin-approved sustainability consultants in the UAE. Contact details are never shown publicly —
-            request an introduction and we route qualified leads through MenetZero.
+            request an introduction and we pass your request on through MeNetZero.
         </p>
     </div>
 </section>
@@ -79,8 +79,8 @@
                 </article>
             @empty
                 <div class="col-span-full mkt-feature-card text-center py-12">
-                    <h3 class="text-xl font-bold text-gray-900 mb-2">Directory launching soon</h3>
-                    <p class="text-gray-500 mb-6">Our first consultants are being verified. Check back shortly or register your practice.</p>
+                    <h3 class="text-xl font-bold text-gray-900 mb-2">No consultants listed yet</h3>
+                    <p class="text-gray-500 mb-6">Are you a consultant? Register your practice, and it will appear here once we have checked your documents.</p>
                     <a href="{{ route('consultant.landing') }}" class="mkt-btn mkt-btn-primary">Join as a consultant</a>
                 </div>
             @endforelse
@@ -92,7 +92,7 @@
 
         <div class="mkt-feature-card text-center max-w-2xl mx-auto" style="padding:1.5rem;">
             <h3 class="text-lg font-bold text-gray-900 mb-2">Are you a sustainability consultant?</h3>
-            <p class="text-sm text-gray-500 mb-4">Get listed for free at launch — verified profiles receive leads from MenetZero clients and public visitors.</p>
+            <p class="text-sm text-gray-500 mb-4">Listing is free. Companies send their request through MeNetZero, so your contact details stay private.</p>
             <a href="{{ route('consultant.register') }}" class="mkt-btn mkt-btn-primary">Apply for listing</a>
         </div>
     </div>

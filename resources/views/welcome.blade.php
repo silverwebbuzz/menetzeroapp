@@ -35,7 +35,7 @@
 <section class="mkt-section mkt-section-bg">
     <div class="mkt-container">
         <div class="mkt-section-head">
-            <h2>Why UAE companies choose MenetZero</h2>
+            <h2>Why UAE companies choose MeNetZero</h2>
             <p>Built for Middle East SMEs and mid-market organisations — not generic global carbon software</p>
         </div>
         <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -96,7 +96,7 @@
                 <ul class="space-y-3 text-sm text-gray-600">
                     <li class="flex items-start"><span class="mkt-checkmark">✓</span> Business travel, commuting, and logistics</li>
                     <li class="flex items-start"><span class="mkt-checkmark">✓</span> Purchased goods, waste, and supply chain</li>
-                    <li class="flex items-start"><span class="mkt-checkmark">✓</span> One entry per category on Free; full value-chain capacity on Carbon and above</li>
+                    <li class="flex items-start"><span class="mkt-checkmark">✓</span> Included from the Carbon package, with 12 entries per category a year</li>
                     <li class="flex items-start"><span class="mkt-checkmark">✓</span> Higher Scope 3 intensity available on request</li>
                 </ul>
             </div>
@@ -334,11 +334,11 @@
         </div>
         <div class="space-y-4">
             @foreach([
-                ['Can I really start for free?', 'Yes. Free includes Scope 1 & 2, Scope 3 (one entry per category), and watermarked trial downloads. Official clean exports unlock after your package is activated.'],
-                ['How do I get a paid package?', 'Sign in, open Plan & billing, and request a package. MENetZero confirms features and pricing offline, then activates after payment.'],
-                ['Which package do I need for MOCCAE?', 'Carbon or above. It produces clean GHG inventory, MOCCAE Scope 1 & 2 and IEQT files you can submit. Free downloads are watermarked trial files, fine for checking numbers but not for submission.'],
-                ['What about full UAE ESG / IFRS / GRI?', 'Those sit on ESG packages (and Enterprise for white-label / custom). Request the package that matches your disclosure needs.'],
-                ['Do I need a consultant to use MenetZero?', 'No. The platform is self-serve for companies. Consultants are optional — for review, sign-off, or if you prefer expert guidance alongside the software.'],
+                ['Can I really start for free?', 'Yes. Free includes Scope 1 & 2 entry and watermarked trial downloads. Scope 3 starts with the Carbon package. Official clean exports unlock after your package is activated.'],
+                ['How do I get a paid package?', 'Sign in, open Plans & Billing, choose a package and pay online in AED. It opens as soon as the payment clears.'],
+                ['Which package do I need for MOCCAE?', 'Essential covers MOCCAE and GHG reports for one site. Choose Carbon if you also need the IEQT export, Scope 3 or more sites. Free downloads are watermarked trial files, fine for checking numbers but not for submission.'],
+                ['What about full UAE ESG / IFRS / GRI?', 'Those sit on ESG packages (and Enterprise for white-label / custom). Choose the package that matches your disclosure needs.'],
+                ['Do I need a consultant to use MeNetZero?', 'No. The platform is self-serve for companies. Consultants are optional — for review, sign-off, or if you prefer expert guidance alongside the software.'],
                 ['I manage emissions for clients, not my own company', 'Use the consultant portal instead. Explore Free here is for organisations tracking their own footprint. Visit /consultant for agency features.'],
             ] as $faq)
                 <details class="mkt-feature-card group" style="padding:1.25rem;">

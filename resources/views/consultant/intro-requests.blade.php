@@ -14,7 +14,7 @@
     <div class="card-header">
         <div>
             <h3 class="card-title">Introduction requests</h3>
-            <p class="card-subtitle">From MenetZero clients and the public directory — contact details included for you to follow up</p>
+            <p class="card-subtitle">From MeNetZero clients and the public directory — contact details included for you to follow up</p>
         </div>
     </div>
     <div class="card-body p-0">

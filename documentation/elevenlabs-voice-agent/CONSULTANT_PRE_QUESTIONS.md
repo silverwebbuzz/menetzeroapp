@@ -13,7 +13,7 @@ Use these as Knowledge Base content for ElevenLabs. Written in natural user phra
 ## Getting started
 
 Q: What is the consultant portal?
-A: It is your agency hub — manage client workspaces, request managed-client capacity, maintain your directory profile, and respond to leads. Guide: https://app.menetzero.com/consultant/help
+A: It is your agency hub — manage client workspaces, buy client places, maintain your directory profile, and respond to leads. Guide: https://app.menetzero.com/consultant/help
 
 Q: How is this different from the company portal?
 A: The agency hub manages your practice and clients. A client workspace is the company portal for one client, where you enter emissions and run reports.
@@ -28,7 +28,7 @@ Q: I tried company login with my consultant email — what happens?
 A: The system may tell you this is a consultant account and to sign in at the consultant portal.
 
 Q: What should I do first after signing up?
-A: Complete Profile → upload Documents → Add managed client → Enter workspace → set Locations and Quick Input → Request clients when you need more capacity or clean exports. Same flow as Help & guide.
+A: Complete Profile → upload Documents → Add managed client → Enter workspace → set Locations and Quick Input → buy a pack when you need more clients or clean reports. Same flow as Help & guide.
 
 Q: Where is the consultant help guide?
 A: Sidebar Help & guide, or https://app.menetzero.com/consultant/help
@@ -47,7 +47,7 @@ A: In the standard agency model, end SMEs usually do not get separate logins —
 ## Agency hub vs workspace
 
 Q: What is the agency hub?
-A: Your consultant dashboard and practice area: managed clients, capacity requests, profile, leads. https://app.menetzero.com/consultant/dashboard
+A: Your consultant dashboard and practice area: managed clients, packs, profile, leads. https://app.menetzero.com/consultant/dashboard
 
 Q: What is a client workspace?
 A: The company portal opened for one managed client — Locations, Quick Input, Reports, Disclosures — while the header shows agency mode.
@@ -106,59 +106,59 @@ Q: How do I free capacity?
 A: Archive or remove an engagement when it ends — that frees capacity for another client.
 
 Q: How many clients can I have on Free?
-A: Free includes one managed client — enough to test the workflow (watermarked trial exports).
+A: One managed client, with one site, Scope 1 and 2, and watermarked downloads.
 
 Q: How do I add more than one client?
-A: Request clients — enter how many you need for each package (you can mix depths, e.g. Basic ×5 and ESG ×5): https://app.menetzero.com/consultant/packs — pricing offline; after activation, Add client and pick a package with remaining places.
+A: Buy a pack under Plans & Billing: https://app.menetzero.com/consultant/packs. The smallest order is 5 clients. Then click Add client and pick a pack with free places.
 
 Q: Can two consultants share the same managed client data automatically if the SME switches?
 A: No automatic migration. A new engagement under the new consultant is created; the previous consultant keeps archived history as applicable.
 
 ---
 
-## Capacity, Request clients & commercial rules
+## Packs and prices
 
-Q: What is Request clients?
-A: The in-app form on Agency packs where you enter quantities for one or more packages (Scope Basic, Scope Pro, ESG Starter, ESG Complete, Enterprise — mix allowed). Features only — no public AED. https://app.menetzero.com/consultant/packs
+Q: Where do I buy more client places?
+A: Under Plans & Billing: https://app.menetzero.com/consultant/packs. Choose Carbon or ESG and the number of clients, then pay online in AED.
 
-Q: Can I buy Basic and ESG at the same time?
-A: Yes. One request can include several package lines. Activation creates separate capacity rows. When you add a client, choose which package that workspace uses.
+Q: Can I hold Carbon and ESG packs at the same time?
+A: Yes. Buy each one as its own order. Packs add up, and each keeps its own places and end date. When you add a client, choose which pack it uses.
 
-Q: What packages can I request as a consultant?
-A: Scope Basic, Scope Pro, ESG Starter, ESG Complete, and Enterprise — capability cards without prices. Same depth options companies use, applied to your managed clients after activation.
+Q: What packages can I buy as a consultant?
+A: Carbon and ESG online. Enterprise is arranged with our team.
 
-Q: What does Scope Basic include for each client?
-A: Typically Scope 1 & 2, bulk import, and clean GHG / MOCCAE / Excel / IEQT. Prefer that package for inventory-focused engagements.
+Q: What does Carbon include for each client?
+A: Up to 5 sites, Scope 1, 2 and 3 with 12 Scope 3 entries per category a year, Excel import, and clean GHG, MOCCAE, IEQT and Excel reports.
 
-Q: What do Scope Pro / ESG packages add?
-A: Broader Scope 3 and ESG disclosure PDF/CSV suites (UAE ESG Report, Scorecard, IFRS/GRI) depending on the package. Choose the card that matches the engagement.
+Q: What does ESG add?
+A: Everything in Carbon, plus IFRS S1 and S2, GRI, SASB and UAE ESG reports and the ESG Scorecard.
 
 Q: What is Enterprise for consultants?
-A: Custom / white-label / implementation — confirmed offline with MENetZero.
+A: Custom / white-label / implementation — arranged with our team.
 
-Q: How is pricing suggested?
-A: Typically package list price × number of managed clients (excl. VAT). Sales may adjust offline. Never invent exact AED in voice answers.
+Q: How much does it cost?
+A: Per client a year, excluding VAT: Carbon AED 1,800 and ESG AED 3,600 in blocks of 5. Each extra client in the same order is AED 1,900 for Carbon and AED 3,800 for ESG. The smallest order is 5 clients: AED 9,000 for Carbon or AED 18,000 for ESG. Packs end on 31 December, and during the year you pay only for the days left. Enterprise is quoted by sales.
 
 Q: Can I export clean reports on Free?
-A: Free allows data entry and watermarked trial downloads. Clean official exports need a paid package via Request clients.
+A: No. Free downloads carry a watermark. Clean reports need a Carbon or ESG place.
 
 Q: Can I export the UAE ESG Report for clients?
-A: When your activated package includes disclosure exports (typically Scope Pro or ESG packages). Scope Basic is inventory-focused. Ask MENetZero if unsure.
+A: Yes, for clients on an ESG place. Carbon covers GHG, MOCCAE, IEQT and Excel.
 
 Q: Where do I renew?
-A: When due, open Renewal: https://app.menetzero.com/consultant/renewal — or contact MENetZero.
+A: Packs end on 31 December. From 45 days before, buy next year’s pack under Plans & Billing, then open Renewal and choose which clients to continue: https://app.menetzero.com/consultant/renewal
 
 Q: Where is order / request history?
 A: Orders: https://app.menetzero.com/consultant/orders
 
 Q: How do I pay?
-A: There is no self-serve checkout for paid capacity. Submit Request clients, pay the offline quote MENetZero sends, then admin activates. Do not share card details with the voice assistant.
+A: Online in AED under Plans & Billing: https://app.menetzero.com/consultant/packs. The places open as soon as the payment clears. Do not share card details with the voice assistant.
 
 Q: Why can’t I upgrade billing inside the client workspace?
-A: Managed-client billing is often locked. Use Request clients in the agency hub.
+A: Billing for a managed client is handled by the consultant. Leave the workspace and open Plans & Billing.
 
 Q: Exact prices?
-A: Not shown in the app. MENetZero confirms offline. Never invent AED amounts.
+A: Per client a year, excluding VAT: Carbon AED 1,800 and ESG AED 3,600 in blocks of 5. Each extra client in the same order is AED 1,900 for Carbon and AED 3,800 for ESG. The smallest order is 5 clients: AED 9,000 for Carbon or AED 18,000 for ESG. Packs end on 31 December, and during the year you pay only for the days left. Enterprise is quoted by sales.
 
 ---
 
@@ -196,7 +196,7 @@ Q: How do I bulk import Scope 3 for a client?
 A: Enter the client workspace, open Input Data, then Bulk import — Scope 3. Download the Excel template, fill only the Data Entry sheet, and upload. Guide: https://app.menetzero.com/quick-input/scope3-help-guide
 
 Q: How much Scope 3 data can a managed client hold?
-A: Depends on the package depth. Free-rule clients get one entry per category and no bulk import; paid depths allow up to 12 per category per year.
+A: Carbon and ESG clients can have 12 entries per category a year. Scope 3 and bulk import are not included for the free client.
 
 Q: A client's Scope 3 import failed on activity type or unit?
 A: Both must be copied exactly from the Reference sheet in the workbook. A wrong unit is the most common cause.
@@ -249,7 +249,7 @@ Q: How do I respond to an intro request?
 A: Open Leads and follow up on the request from the portal.
 
 Q: What are Orders?
-A: History of capacity requests and related order activity: https://app.menetzero.com/consultant/orders
+A: History of your orders: https://app.menetzero.com/consultant/orders
 
 ---
 
@@ -262,7 +262,7 @@ Q: Can team members manage clients?
 A: Yes if their role permissions allow clients, workspaces, packs, or directory modules.
 
 Q: Is team invite limited on free trial?
-A: Trial may limit team features (for example view-only). Check your current entitlements on Request clients / dashboard.
+A: Trial may limit team features (for example view-only). Check your places under Plans & Billing.
 
 Q: How many users can an agency have?
 A: Capacity typically allows multiple users on the consultant org — confirm your limit with MENetZero. Use Team & Access to manage them.
@@ -272,19 +272,19 @@ A: Capacity typically allows multiple users on the consultant org — confirm yo
 ## Troubleshooting
 
 Q: I can’t add another client.
-A: You likely have no free capacity. Submit Request clients: https://app.menetzero.com/consultant/packs
+A: You likely have no free capacity. Buy a pack, or archive a finished client: https://app.menetzero.com/consultant/packs
 
 Q: I can’t export for my client.
 A: Confirm a paid package is activated and you are in the PRY. Free downloads are watermarked. UAE ESG PDFs need a package that includes disclosure exports.
 
 Q: Client billing page is missing.
-A: Expected for managed clients — use Request clients in the agency hub.
+A: Expected for managed clients — use Plans & Billing in the agency hub.
 
 Q: Forms look locked in Quick Input.
 A: Select year and location first inside the client workspace.
 
 Q: I don’t see Renewal in the menu.
-A: Renewal appears when renewal is relevant for your subscription. Otherwise manage from Request clients / Orders.
+A: Renewal appears when renewal is relevant for your subscription. Otherwise use Plans & Billing.
 
 Q: Wrong client data while editing.
 A: Check the agency header — you may be in the wrong workspace. Switch via Workspaces.
@@ -308,8 +308,8 @@ A: https://app.menetzero.com/consultant/clients/create
 Q: Where are Workspaces?
 A: https://app.menetzero.com/consultant/workspace
 
-Q: Where are Agency packs / Request clients?
-A: https://app.menetzero.com/consultant/packs — use the Request clients form (no public prices).
+Q: Where are the packs and prices?
+A: Plans & Billing: https://app.menetzero.com/consultant/packs
 
 Q: Where is Renewal?
 A: https://app.menetzero.com/consultant/renewal
@@ -339,8 +339,8 @@ A: https://app.menetzero.com/consultant/company-portal-guide
 
 ## Concept checks
 
-Q: What is the difference between capacity and Request clients?
-A: Capacity is how many managed clients you may hold on each package row. Request clients is how you ask MENetZero to quote and activate more — enter quantities per package (mix allowed).
+Q: What is client capacity?
+A: It is how many clients you can have at once, across the free place and every pack you hold.
 
 Q: What is the difference between Profile and Documents?
 A: Profile is public listing content. Documents are verification files for approval.

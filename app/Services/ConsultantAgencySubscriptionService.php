@@ -16,6 +16,9 @@ use RuntimeException;
 
 class ConsultantAgencySubscriptionService
 {
+    /** Next year's packs go on sale this many days before 31 Dec, with the renewal board. */
+    public const EARLY_PURCHASE_DAYS = 45;
+
     /**
      * Last day of the calendar contract year (31 Dec).
      */
@@ -42,6 +45,21 @@ class ConsultantAgencySubscriptionService
         $totalDays = $yearStart->isLeapYear() ? 366 : 365;
 
         return round($annualPrice * ($daysRemaining / $totalDays), 2);
+    }
+
+    /**
+     * Contract years on sale, the default first. Every pack ends on 31 Dec, so
+     * near year end the default is next year: a few days of this year is
+     * rarely what someone wants to pay for.
+     *
+     * @return list<int>
+     */
+    public function purchasableContractYears(): array
+    {
+        $year = (int) now()->year;
+        $daysLeft = (int) now()->startOfDay()->diffInDays($this->contractYearEnd($year)->startOfDay());
+
+        return $daysLeft <= self::EARLY_PURCHASE_DAYS ? [$year + 1, $year] : [$year];
     }
 
     public function getActiveSubscription(int $consultantCompanyId): ?ConsultantSubscription
@@ -307,7 +325,8 @@ class ConsultantAgencySubscriptionService
         $annualPrice = $chargeCurrency === 'INR'
             ? PlanEntitlementDefaults::defaultPriceInr($annualAed)
             : $annualAed;
-        $isMidYear = !now()->startOfDay()->equalTo(Carbon::create($contractYear, 1, 1)->startOfDay());
+        // Next year's capacity, bought early, is a full year at full price.
+        $isMidYear = now()->startOfDay()->greaterThan(Carbon::create($contractYear, 1, 1)->startOfDay());
         $chargeAmount = $isMidYear
             ? $this->proRataToContractYearEnd($annualPrice, $contractYear)
             : $annualPrice;
@@ -358,6 +377,9 @@ class ConsultantAgencySubscriptionService
             'contract_year' => $contractYear,
             'starts_at' => now()->toDateString(),
             'payment_transaction_id' => $transaction->id,
+            // Carbon and ESG packs add up. Replacing would cancel a pack the
+            // agency has already paid for and move its clients to this depth.
+            'replace_existing' => !ConsultantAgencyPlanMatrix::isDepthPlan($plan->plan_code),
             'metadata' => array_merge($gatewayRefs, [
                 'provision_type' => $metadata['provision_type'] ?? 'paid',
             ]),
@@ -880,7 +902,9 @@ class ConsultantAgencySubscriptionService
         ?ConsultantSubscription $current,
         ?int $slots = null,
     ): void {
-        if (!$current) {
+        // Depth packs are added next to what the agency holds, so existing
+        // clients keep their places whatever quantity is bought.
+        if (!$current || ConsultantAgencyPlanMatrix::isDepthPlan($plan->plan_code)) {
             return;
         }
 
