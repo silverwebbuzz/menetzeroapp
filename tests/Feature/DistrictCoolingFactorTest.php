@@ -258,6 +258,46 @@ class DistrictCoolingFactorTest extends TestCase
         $this->assertSame(149, $this->preview(['quantity' => 1, 'unit' => 'kWh', 'energy_type' => 'Heat'])['factor']['id']);
     }
 
+    // --- steam ---------------------------------------------------------------
+
+    private const STEAM_MIGRATION = 'database/migrations/2026_12_21_000001_replace_uae_steam_factor.php';
+
+    public function test_steam_uses_the_epa_boiler_factor_instead_of_the_electricity_one(): void
+    {
+        $steam = require base_path(self::STEAM_MIGRATION);
+        $steam->up();
+        $count = EmissionFactor::count();
+        $steam->up();
+        $this->assertSame($count, EmissionFactor::count());
+
+        $factor = EmissionFactor::where('fuel_type', 'Steam')->where('is_active', true)->sole();
+        $perKwh = (66.33 + 0.00125 * 28 + 0.000125 * 265) / 293.07107;
+        $this->assertEqualsWithDelta($perKwh, (float) $factor->total_co2e_factor, 1e-6);
+
+        $preview = $this->preview(['quantity' => 1000, 'unit' => 'kWh', 'energy_type' => 'Steam']);
+        $this->assertSame($factor->id, $preview['factor']['id']);
+        $this->assertEqualsWithDelta(226.56, (float) $preview['calculation']['co2e'], 1e-6);
+
+        // Heat and cooling keep their own.
+        $this->assertSame(149, $this->preview(['quantity' => 1, 'unit' => 'kWh', 'energy_type' => 'Heat'])['factor']['id']);
+
+        $steam->down();
+        $this->assertSame(10012, $this->preview(['quantity' => 1, 'unit' => 'kWh', 'energy_type' => 'Steam'])['factor']['id']);
+    }
+
+    public function test_recalculate_moves_a_saved_steam_entry_only_when_applied(): void
+    {
+        $this->entry(1, 11, 10012, 120000, 'kWh', 48492.0, null, 'Steam');
+        (require base_path(self::STEAM_MIGRATION))->up();
+        $this->assertEqualsWithDelta(48492.0, (float) MeasurementData::find(1)->calculated_co2e, 1e-6);
+
+        $this->artisan('emissions:recalculate')->assertSuccessful();
+        $this->assertEqualsWithDelta(48492.0, (float) MeasurementData::find(1)->calculated_co2e, 1e-6);
+
+        $this->artisan('emissions:recalculate', ['--apply' => true])->assertSuccessful();
+        $this->assertEqualsWithDelta(27187.2, (float) MeasurementData::find(1)->calculated_co2e, 1e-3);
+    }
+
     // --- bulk import ---------------------------------------------------------
 
     public function test_bulk_import_uses_emirate_year_and_old_templates_still_work(): void

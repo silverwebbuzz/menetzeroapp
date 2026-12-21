@@ -23,6 +23,7 @@ use Illuminate\Support\Facades\DB;
  *     emirate and reporting year were not taken into account when it was saved;
  *   - district cooling, likewise: its factor follows the emirate's grid, and
  *     the flat ones used before December 2026 were wrong;
+ *   - purchased steam, which used an electricity factor until then;
  *   - everything else: the same factor row, which carries corrected values.
  *
  * What is never touched: entries with a user-supplied factor (market-based
@@ -153,10 +154,19 @@ class RecalculateEmissionsCommand extends Command
 
     private function isCooling(MeasurementData $entry): bool
     {
-        // Entries saved before fuel_type was filled still have their factor's.
-        $energyType = $entry->fuel_type ?: EmissionFactor::whereKey($entry->emission_factor_id)->value('fuel_type');
+        return CoolingUnit::isCooling($entry->emissionSource?->quick_input_slug, $this->energyType($entry));
+    }
 
-        return CoolingUnit::isCooling($entry->emissionSource?->quick_input_slug, $energyType);
+    private function isSteam(MeasurementData $entry): bool
+    {
+        return $entry->emissionSource?->quick_input_slug === 'heat-steam-cooling'
+            && strcasecmp((string) $this->energyType($entry), 'Steam') === 0;
+    }
+
+    private function energyType(MeasurementData $entry): ?string
+    {
+        // Entries saved before fuel_type was filled still have their factor's.
+        return $entry->fuel_type ?: EmissionFactor::whereKey($entry->emission_factor_id)->value('fuel_type');
     }
 
     private function factorFor(MeasurementData $entry, EmissionCalculationService $calculator, GridRegionResolver $gridRegions): ?EmissionFactor
@@ -184,6 +194,14 @@ class RecalculateEmissionsCommand extends Command
                 'fuel_type' => $isCooling ? 'Cooling' : null,
                 'unit' => $isCooling ? CoolingUnit::normalise($entry->unit) : $entry->unit,
                 'reporting_year' => $entry->measurement?->fiscal_year,
+            ]);
+        }
+
+        if ($this->isSteam($entry)) {
+            return $calculator->selectEmissionFactor($source->id, [
+                'region' => GridRegionResolver::NATIONAL,
+                'fuel_type' => 'Steam',
+                'unit' => $entry->unit,
             ]);
         }
 
