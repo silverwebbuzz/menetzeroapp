@@ -111,7 +111,7 @@
     @if(session('import_errors') && count(session('import_errors')) > 0)
         <div class="mnz-panel" style="border-color:var(--warn-line);background:var(--warn-tint)">
             <div class="mnz-panel__body" style="color:var(--warn)">
-                <p style="font-weight:600;margin:0 0 8px">Rows skipped during import:</p>
+                <p style="font-weight:600;margin:0 0 8px">Rows to check from your import:</p>
                 <ul style="margin:0;padding-left:18px;font-size:12.5px;max-height:160px;overflow-y:auto">
                     @foreach(session('import_errors') as $importError)
                         <li>{{ $importError }}</li>

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Exports\Scope12BulkTemplateExport;
+use App\Http\Controllers\Concerns\RedirectsAfterBulkImport;
 use App\Models\Location;
 use App\Services\Scope12BulkImportService;
 use Illuminate\Http\Request;
@@ -12,6 +13,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class Scope12BulkImportController extends Controller
 {
+    use RedirectsAfterBulkImport;
+
     public function __construct(
         protected Scope12BulkImportService $importService
     ) {}
@@ -129,27 +132,9 @@ class Scope12BulkImportController extends Controller
                 $rows = array_map('str_getcsv', array_filter(explode("\n", str_replace("\r\n", "\n", $content)), fn ($line) => trim($line) !== ''));
             }
 
-            $result = $this->importService->importRows($rows, $company->id, $user->id);
+            $result = $this->importService->importRows($rows, $company->id, $user->id, $request->boolean('allow_duplicates'));
 
-            if ($result['imported'] === 0) {
-                return redirect()
-                    ->route('quick-input.bulk-import.index')
-                    ->with('error', 'Import failed. ' . implode(' ', array_slice($result['errors'], 0, 5)))
-                    ->with('import_errors', $result['errors']);
-            }
-
-            $message = "Successfully imported {$result['imported']} Scope 1 & 2 " . ($result['imported'] === 1 ? 'entry' : 'entries') . '.';
-            if (!empty($result['errors'])) {
-                $message .= ' ' . count($result['errors']) . ' row(s) had errors and were skipped.';
-            }
-            if ($result['skipped'] > 0) {
-                $message .= " {$result['skipped']} empty row(s) skipped.";
-            }
-
-            return redirect()
-                ->route('quick-input.index')
-                ->with('success', $message)
-                ->with('import_errors', $result['errors']);
+            return $this->redirectAfterBulkImport($result, 'Scope 1 & 2');
         } catch (\Throwable $e) {
             report($e);
             return redirect()

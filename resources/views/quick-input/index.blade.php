@@ -37,7 +37,7 @@
          did import) and carries the skipped-row detail with it. --}}
     @if(session('import_errors') && count(session('import_errors')) > 0)
         <div class="mb-4 bg-amber-50 border border-amber-300 text-amber-900 px-4 py-3 rounded relative" role="alert">
-            <p class="font-semibold mb-2">Rows skipped during import:</p>
+            <p class="font-semibold mb-2">Rows to check from your import:</p>
             <ul class="list-disc list-inside text-sm max-h-40 overflow-y-auto">
                 @foreach(session('import_errors') as $importError)
                     <li>{{ $importError }}</li>

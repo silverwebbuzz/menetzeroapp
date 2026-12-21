@@ -2,10 +2,13 @@
 
 namespace App\Services;
 
+use App\Models\Company;
+use App\Models\EmissionFactor;
 use App\Models\EmissionSourceMaster;
 use App\Models\Location;
 use App\Models\MeasurementData;
 use App\Support\CoolingUnit;
+use App\Support\ImportDuplicateGuard;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -178,9 +181,10 @@ class Scope12BulkImportService
 
     /**
      * @param  array<int, array<int, mixed>>  $rawRows  First row = headers
-     * @return array{imported: int, skipped: int, errors: array<int, string>}
+     * @return array{imported: int, skipped: int, errors: array<int, string>, duplicates?: array<int, int>, repeats?: array<int, int>}
+     *         duplicates and repeats are row numbers: not added because already saved, and added though the file repeats them
      */
-    public function importRows(array $rawRows, int $companyId, int $userId): array
+    public function importRows(array $rawRows, int $companyId, int $userId, bool $allowDuplicates = false): array
     {
         if (empty($rawRows)) {
             return ['imported' => 0, 'skipped' => 0, 'errors' => ['The uploaded file contains no data rows.']];
@@ -210,12 +214,26 @@ class Scope12BulkImportService
         $imported = 0;
         $skipped = 0;
         $errors = [];
+        $duplicates = [];
+        $repeats = [];
+        // Entries do not store car or van; only the factor tells them apart.
+        $guard = new ImportDuplicateGuard(array_filter([$sources->get('vehicle')?->id]));
 
         DB::beginTransaction();
         try {
+            // One import at a time per company: a double click on Upload would
+            // otherwise run two that cannot see each other's rows.
+            Company::whereKey($companyId)->lockForUpdate()->first();
+
             foreach ($rawRows as $index => $row) {
                 $line = $index + 2;
-                $parsed = $this->parseRow($row, $columnMap);
+
+                try {
+                    $parsed = $this->parseRow($row, $columnMap);
+                } catch (\InvalidArgumentException $e) {
+                    $errors[] = "Row {$line}: {$e->getMessage()}";
+                    continue;
+                }
 
                 if ($parsed === null) {
                     $skipped++;
@@ -223,7 +241,14 @@ class Scope12BulkImportService
                 }
 
                 try {
-                    $this->importSingleRow($parsed, $locations, $sources, $companyId, $userId);
+                    $outcome = $this->importSingleRow($parsed, $locations, $sources, $companyId, $userId, $guard, $allowDuplicates);
+                    if ($outcome === 'duplicate') {
+                        $duplicates[] = $line;
+                        continue;
+                    }
+                    if ($outcome === 'repeat') {
+                        $repeats[] = $line;
+                    }
                     $imported++;
                 } catch (\Throwable $e) {
                     $errors[] = "Row {$line}: {$e->getMessage()}";
@@ -231,18 +256,15 @@ class Scope12BulkImportService
                 }
             }
 
-            if ($imported === 0 && empty($errors)) {
+            if ($imported === 0) {
                 DB::rollBack();
+
                 return [
                     'imported' => 0,
                     'skipped' => $skipped,
-                    'errors' => ['No valid data rows found. Check that required columns are filled.'],
+                    'errors' => $errors || $duplicates ? $errors : ['No valid data rows found. Check that required columns are filled.'],
+                    'duplicates' => $duplicates,
                 ];
-            }
-
-            if ($imported === 0 && !empty($errors)) {
-                DB::rollBack();
-                return ['imported' => 0, 'skipped' => $skipped, 'errors' => $errors];
             }
 
             DB::commit();
@@ -251,7 +273,7 @@ class Scope12BulkImportService
             throw $e;
         }
 
-        return ['imported' => $imported, 'skipped' => $skipped, 'errors' => $errors];
+        return ['imported' => $imported, 'skipped' => $skipped, 'errors' => $errors, 'duplicates' => $duplicates, 'repeats' => $repeats];
     }
 
     /**
@@ -261,7 +283,7 @@ class Scope12BulkImportService
     protected function mapHeaders(array $headerRow): ?array
     {
         $normalise = function ($value) {
-            $v = strtolower(trim(preg_replace('/[^a-z0-9_]/', '_', (string) $value)));
+            $v = strtolower(trim(preg_replace('/[^a-z0-9_]/i', '_', (string) $value)));
             $v = preg_replace('/_+/', '_', $v);
             return trim($v, '_');
         };
@@ -399,13 +421,16 @@ class Scope12BulkImportService
         return $map[$key] ?? null;
     }
 
+    /** @return string 'added', 'repeat' (added, but the file has the same row earlier) or 'duplicate' (not added) */
     protected function importSingleRow(
         array $row,
         $locations,
         $sources,
         int $companyId,
-        int $userId
-    ): void {
+        int $userId,
+        ImportDuplicateGuard $guard,
+        bool $allowDuplicates
+    ): string {
         if ($row['fiscal_year'] < 2000 || $row['fiscal_year'] > 2100) {
             throw new \InvalidArgumentException('Fiscal year must be between 2000 and 2100.');
         }
@@ -440,12 +465,12 @@ class Scope12BulkImportService
             'fuel_category' => $row['fuel_category'],
             'fuel_type' => $fuelType,
             'unit' => $row['unit'],
-            'vehicle_category' => $slug === 'vehicle' ? 'LDV (Vans, Pickup trucks, SUVs)' : null,
-            'vehicle_type' => $row['vehicle_type'] ?: ($slug === 'vehicle' ? 'Average (up to 3.5 tonnes)' : null),
+            'vehicle_category' => null,
+            'vehicle_type' => $slug === 'vehicle' ? null : $row['vehicle_type'],
         ];
 
-        if ($slug === 'vehicle' && $fuelType) {
-            $conditions['fuel_type'] = $fuelType;
+        if ($slug === 'vehicle') {
+            $conditions = array_merge($conditions, $this->vehicleConditions($emissionSource->id, $row));
         }
 
         // Same rule as Quick Input: a named emirate is used as given; a blank
@@ -463,6 +488,19 @@ class Scope12BulkImportService
 
         $emissionFactor = $this->calculationService->selectEmissionFactor($emissionSource->id, array_filter($conditions, fn ($v) => $v !== null && $v !== ''));
 
+        // The selector ends with any factor of the source. For a vehicle that
+        // could be another type of vehicle, so refuse it rather than save a wrong figure.
+        if ($emissionFactor && $slug === 'vehicle') {
+            foreach (['fuel_type', 'vehicle_type'] as $field) {
+                if (!empty($conditions[$field]) && strcasecmp((string) $emissionFactor->{$field}, $conditions[$field]) !== 0) {
+                    throw new \InvalidArgumentException(
+                        'No emission factor found for a vehicle with sub_type "' . $row['sub_type'] . '", vehicle type "'
+                        . ($row['vehicle_type'] ?? '') . '" and unit "' . $row['unit'] . '". Check the spelling of the vehicle type.'
+                    );
+                }
+            }
+        }
+
         if (!$emissionFactor) {
             throw new \InvalidArgumentException(
                 'No emission factor found for category "' . $slug . '", sub_type "' . ($row['sub_type'] ?? '') . '", unit "' . $row['unit'] . '". Check Reference sheet.'
@@ -477,6 +515,18 @@ class Scope12BulkImportService
         $entryDate = $row['entry_date']
             ? Carbon::parse($row['entry_date'])->toDateString()
             : null;
+
+        $identity = [
+            'emission_source_id' => $emissionSource->id,
+            'fuel_type' => $fuelType,
+            'unit' => $row['unit'],
+            'quantity' => $row['quantity'],
+            'entry_date' => $entryDate,
+            'emission_factor_id' => $emissionFactor->id,
+        ];
+        if (!$allowDuplicates && $guard->isAlreadySaved($measurement->id, $identity)) {
+            return 'duplicate';
+        }
 
         $additionalData = array_filter([
             'fuel_category' => $row['fuel_category'],
@@ -508,6 +558,32 @@ class Scope12BulkImportService
         ]);
 
         $this->measurementService->updateMeasurementTotals($measurement->id);
+
+        return $guard->repeatsRowInFile($measurement->id, $identity) ? 'repeat' : 'added';
+    }
+
+    /**
+     * The template has a vehicle type but no category, so a type that is not a
+     * van's ("Average car") is looked up in every category. Litres need neither,
+     * as in Quick Input: the fuel burned does not depend on the vehicle.
+     *
+     * @return array{vehicle_category: ?string, vehicle_type: ?string}
+     */
+    protected function vehicleConditions(int $emissionSourceId, array $row): array
+    {
+        if (!in_array(strtolower(trim($row['unit'])), ['km', 'kilometres', 'kilometers', 'miles', 'mile', 'mi'], true)) {
+            return ['vehicle_category' => null, 'vehicle_type' => null];
+        }
+
+        $vans = 'LDV (Vans, Pickup trucks, SUVs)';
+        $type = $row['vehicle_type'] ?: 'Average (up to 3.5 tonnes)';
+        $isVan = !$row['vehicle_type'] || EmissionFactor::where('emission_source_id', $emissionSourceId)
+            ->where('is_active', true)
+            ->where('vehicle_category', $vans)
+            ->where('vehicle_type', $type)
+            ->exists();
+
+        return ['vehicle_category' => $isVan ? $vans : null, 'vehicle_type' => $type];
     }
 
     protected function resolveFuelType(string $slug, ?string $subType): ?string

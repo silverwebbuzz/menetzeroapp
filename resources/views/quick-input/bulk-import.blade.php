@@ -37,7 +37,7 @@
 
     @if(session('import_errors') && count(session('import_errors')) > 0)
         <div class="mb-4 bg-amber-50 border border-amber-300 text-amber-900 px-4 py-3 rounded relative" role="alert">
-            <p class="font-semibold mb-2">Import row errors:</p>
+            <p class="font-semibold mb-2">Rows to check:</p>
             <ul class="list-disc list-inside text-sm max-h-40 overflow-y-auto">
                 @foreach(session('import_errors') as $importError)
                     <li>{{ $importError }}</li>
@@ -80,6 +80,7 @@
                     <li><strong>Excel (recommended)</strong> — Instructions, Data Guide, examples, blank sheet, your locations</li>
                     <li><strong>CSV</strong> — Blank template or sample file with dummy data</li>
                     <li>One row = one bill (e.g. January DEWA invoice)</li>
+                    <li>Rows that are already saved are not added again, so you can fix errors and upload the same file</li>
                 </ul>
             </div>
             <div class="flex flex-col gap-2 min-w-[220px]">
@@ -106,6 +107,10 @@
                     <label for="import_file" class="form-label">Upload completed file</label>
                     <input type="file" name="import_file" id="import_file" accept=".xlsx,.xls,.csv,.txt" required class="form-control">
                     <p class="form-help">Excel (.xlsx) or CSV — max 5 MB. Use the <strong>Data Entry</strong> sheet for Excel uploads.</p>
+                    <label class="flex items-start gap-2 mt-3 text-sm text-gray-600">
+                        <input type="checkbox" name="allow_duplicates" value="1" class="mt-1">
+                        <span>Also import rows that look already saved. Leave this off unless you are adding real entries that match saved ones.</span>
+                    </label>
                 </div>
                 @if(!empty($canAddEntries))
                 <button type="submit" class="btn btn-primary whitespace-nowrap">
@@ -196,6 +201,10 @@
                     <label for="scope3_import_file" class="form-label">Upload completed file</label>
                     <input type="file" name="import_file" id="scope3_import_file" accept=".xlsx,.xls,.csv,.txt" required class="form-control">
                     <p class="form-help">Excel (.xlsx) or CSV — max 5 MB. Only the <strong>Data Entry</strong> sheet is imported; the calculator sheets are ignored.</p>
+                    <label class="flex items-start gap-2 mt-3 text-sm text-gray-600">
+                        <input type="checkbox" name="allow_duplicates" value="1" class="mt-1">
+                        <span>Also import rows that look already saved. Leave this off unless you are adding real entries that match saved ones.</span>
+                    </label>
                 </div>
                 @if(!empty($canAddEntries))
                 <button type="submit" class="btn btn-primary whitespace-nowrap">

@@ -321,7 +321,7 @@ class DistrictCoolingFactorTest extends TestCase
                 'location_name' => $location, 'fiscal_year' => 2025, 'entry_date' => null, 'category' => 'heat-steam-cooling',
                 'sub_type' => 'Cooling', 'quantity' => 1000.0, 'unit' => $unit, 'region' => $region,
                 'fuel_category' => null, 'vehicle_type' => null, 'notes' => null,
-            ], $locations, collect(['heat-steam-cooling' => $source]), 1, 1);
+            ], $locations, collect(['heat-steam-cooling' => $source]), 1, 1, new \App\Support\ImportDuplicateGuard(), true);
 
             $saved = MeasurementData::orderByDesc('id')->first();
             $this->assertEqualsWithDelta($expected, (float) $saved->calculated_co2e, 1e-4, "{$location} {$region}");
