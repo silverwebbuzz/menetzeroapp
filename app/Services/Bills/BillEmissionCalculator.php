@@ -6,6 +6,7 @@ use App\Models\EmissionFactor;
 use App\Models\EmissionSourceMaster;
 use App\Services\EmissionCalculationService;
 use App\Services\GridRegionResolver;
+use App\Support\CoolingUnit;
 use Carbon\Carbon;
 
 /**
@@ -78,7 +79,6 @@ class BillEmissionCalculator
 
     private const IMPERIAL_GALLON_LITRES = 4.54609;
     private const US_GALLON_LITRES = 3.785411784;
-    private const TON_HOUR_KWH = 3.5168525;
 
     public function __construct(
         private readonly EmissionCalculationService $calculator,
@@ -179,8 +179,10 @@ class BillEmissionCalculator
         }
 
         $conditions = array_filter(['fuel_type' => $fuelType, 'unit' => $factorUnit], fn ($v) => $v !== null);
-        if ($def['slug'] === 'electricity') {
-            // Each emirate's grid has its own factor, published per year.
+        $usesGridFactor = $def['slug'] === 'electricity' || CoolingUnit::isCooling($def['slug'], $fuelType);
+        if ($usesGridFactor) {
+            // Each emirate's grid has its own factor, published per year;
+            // district cooling plants run on that grid.
             $conditions['region'] = $this->gridRegions->regionForEmirate($source->id, $emirate);
             if ($year !== null) {
                 $conditions['reporting_year'] = $year;
@@ -209,8 +211,9 @@ class BillEmissionCalculator
         if ($conversionNote) {
             $result['notes'][] = $conversionNote;
         }
-        if ($def['slug'] === 'electricity' && $emirate !== null && $factor->region !== $emirate) {
-            $result['notes'][] = "No {$emirate} grid factor yet, so the UAE average was used.";
+        if ($usesGridFactor && $emirate !== null && $factor->region !== $emirate) {
+            $kind = $def['slug'] === 'electricity' ? 'grid' : 'cooling';
+            $result['notes'][] = "No {$emirate} {$kind} factor yet, so the UAE average was used.";
         }
 
         return $result;
@@ -285,7 +288,7 @@ class BillEmissionCalculator
             'tonnes' => [['tonnes', $q, null], ['kg', $q * 1000, 'Converted tonnes to kg.']],
             'TRh' => [
                 ['TRh', $q, null],
-                ['kWh', $q * self::TON_HOUR_KWH, 'Converted ton-hours of cooling to kWh (1 TRh = 3.517 kWh); check the factor is per kWh of cooling delivered.'],
+                ['kWh', $q * CoolingUnit::KWH_PER_TON_HOUR, 'Converted ton-hours to kWh of cooling delivered (1 TRh = 3.517 kWh).'],
             ],
             default => [],
         };
@@ -298,7 +301,7 @@ class BillEmissionCalculator
 
         return match (true) {
             str_contains($u, 'kwh') => 'kWh',
-            preg_match('/\btr-?h|ton.?hour|\brth\b/', $u) === 1 => 'TRh',
+            CoolingUnit::normalise($u) === CoolingUnit::TON_HOUR => 'TRh',
             str_contains($u, 'litre'), str_contains($u, 'liter'), $u === 'l' => 'litres',
             str_contains($u, 'cubic'), str_contains($u, 'm3'), str_contains($u, 'm³') => 'm3',
             str_contains($u, 'tonne'), $u === 't' => 'tonnes',

@@ -266,7 +266,7 @@
                             <summary>{{ $slug === 'heat-steam-cooling' ? 'Emission factor methodology (optional)' : 'Scope 2 reporting (optional)' }}</summary>
                             <p class="scope2-reporting-block__intro">
                                 @if($slug === 'heat-steam-cooling')
-                                    DEWA SR2023 grid factor applies to purchased electricity only, not steam or district heat. Use supplier or custom methodology when you have a factor from Empower, Tabreed, DEFRA Heat &amp; Steam, or another published source.
+                                    District cooling uses the emirate&rsquo;s grid factor for the reporting year &times; 0.95 kWh of electricity per ton-hour of cooling, a typical UAE plant efficiency. Where no emirate factor is available, a UAE average is used. If Empower, Tabreed or another provider gives you its own factor, choose the supplier methodology and enter it here. The grid factor does not apply to steam or district heat.
                                 @else
                                     IFRS S2 expects location-based figures by default. Expand this section when you have supplier-specific factors or renewable energy certificates.
                                 @endif

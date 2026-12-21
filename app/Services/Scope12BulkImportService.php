@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\EmissionSourceMaster;
 use App\Models\Location;
 use App\Models\MeasurementData;
+use App\Support\CoolingUnit;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -71,8 +72,8 @@ class Scope12BulkImportService
             ['Dubai Head Office', 2025, '2025-01-31', 'electricity', '', 50000, 'kWh', 'Dubai', '', '', 'SCOPE 2 | DEWA electricity bill — enter total kWh from bill'],
             ['Abu Dhabi Branch', 2025, '2025-01-31', 'electricity', '', 32000, 'kWh', 'Abu Dhabi', '', '', 'SCOPE 2 | ADDC electricity bill — use Abu Dhabi region'],
             ['Sharjah Warehouse', 2025, '2025-01-31', 'electricity', '', 15000, 'kWh', 'UAE', '', '', 'SCOPE 2 | SEWA or other emirate — use UAE if emirate unknown'],
-            ['Dubai Head Office', 2025, '2025-02-28', 'heat-steam-cooling', 'Cooling', 10000, 'kWh', 'UAE', '', '', 'SCOPE 2 | District cooling (Empower/Tabreed) — kWh from supplier bill'],
-            ['Dubai Head Office', 2025, '2025-02-28', 'heat-steam-cooling', 'Cooling', 850, 'RT', 'UAE', '', '', 'SCOPE 2 | District cooling — use RT if billed in refrigeration tonnes'],
+            ['Dubai Head Office', 2025, '2025-02-28', 'heat-steam-cooling', 'Cooling', 10000, 'TRh', 'Dubai', '', '', 'SCOPE 2 | District cooling (Empower/Tabreed) — ton-hours consumed, shown as TRh or RTh on the bill'],
+            ['Dubai Head Office', 2025, '2025-02-28', 'heat-steam-cooling', 'Cooling', 35000, 'kWh', 'Dubai', '', '', 'SCOPE 2 | Alternative: if the bill shows cooling in kWh. Do not enter the contracted capacity (RT)'],
             // —— SCOPE 1: FUELS & GAS ——
             ['Dubai Head Office', 2025, '2025-01-15', 'natural-gas', 'Natural gas', 5000, 'cubic metres', 'UAE', '', '', 'SCOPE 1 | Gas utility bill — boilers, kitchen (m³ or Nm³)'],
             ['Dubai Head Office', 2025, '2025-01-15', 'natural-gas', 'Natural gas', 52000, 'kWh (Net CV)', 'UAE', '', '', 'SCOPE 1 | Alternative: if gas bill shows kWh instead of m³'],
@@ -112,7 +113,7 @@ class Scope12BulkImportService
             [''],
             ['WHERE UAE CLIENTS FIND THE NUMBERS'],
             ['• Electricity (Scope 2) — Total kWh on DEWA, ADDC, or SEWA bill. Set region = Dubai / Abu Dhabi / UAE'],
-            ['• District cooling (Scope 2) — kWh or RT on Empower, Tabreed, or district cooling invoice'],
+            ['• District cooling (Scope 2) — Ton-hours (TRh/RTh) or kWh of cooling on the Empower, Tabreed, or other cooling invoice. Not the contracted capacity in RT'],
             ['• Natural gas (Scope 1) — m³ or kWh on gas utility bill'],
             ['• Diesel / Petrol (Scope 1) — Litres from fuel invoices, generator logs, or ENOC/ADNOC receipts'],
             ['• LPG (Scope 1) — Litres or kg from cylinder delivery invoices'],
@@ -128,7 +129,7 @@ class Scope12BulkImportService
             [''],
             ['CATEGORY QUICK GUIDE'],
             ['electricity          → sub_type blank | unit: kWh | region: Dubai or Abu Dhabi'],
-            ['heat-steam-cooling   → sub_type: Cooling, Heat, or Steam | unit: kWh or RT'],
+            ['heat-steam-cooling   → sub_type: Cooling (unit: TRh or kWh), Heat or Steam (unit: kWh)'],
             ['natural-gas          → sub_type: Natural gas | unit: cubic metres or kWh (Net CV)'],
             ['fuel                 → sub_type: Diesel/Petrol/LPG (full name in Reference) | unit: litres'],
             ['vehicle              → sub_type: Diesel or Petrol | unit: km (preferred) or litres'],
@@ -148,8 +149,8 @@ class Scope12BulkImportService
         return [
             ['Category', 'Scope', 'sub_type (copy exactly)', 'Unit', 'UAE source / notes'],
             ['electricity', '2', '(leave blank)', 'kWh', 'DEWA / ADDC / SEWA bill total kWh'],
-            ['heat-steam-cooling', '2', 'Cooling', 'kWh', 'Empower, Tabreed district cooling bill'],
-            ['heat-steam-cooling', '2', 'Cooling', 'RT', 'If supplier bills in refrigeration tonnes'],
+            ['heat-steam-cooling', '2', 'Cooling', 'TRh', 'Ton-hours consumed on the Empower or Tabreed bill (also written RTh)'],
+            ['heat-steam-cooling', '2', 'Cooling', 'kWh', 'If the bill shows kWh of cooling'],
             ['heat-steam-cooling', '2', 'Steam', 'kWh', 'Purchased steam — rare in UAE offices'],
             ['heat-steam-cooling', '2', 'Heat', 'kWh', 'Purchased district heating — rare in UAE'],
             ['natural-gas', '1', 'Natural gas', 'cubic metres', 'Gas utility bill (m³)'],
@@ -428,6 +429,12 @@ class Scope12BulkImportService
 
         $fuelType = $this->resolveFuelType($slug, $row['sub_type']);
 
+        $isCooling = CoolingUnit::isCooling($slug, $fuelType);
+        if ($isCooling) {
+            // Templates downloaded before December 2026 say RT.
+            $row['unit'] = CoolingUnit::normalise($row['unit']);
+        }
+
         $conditions = [
             'region' => $row['region'],
             'fuel_category' => $row['fuel_category'],
@@ -443,11 +450,14 @@ class Scope12BulkImportService
 
         // Same rule as Quick Input: a named emirate is used as given; a blank
         // (stored as 'UAE') takes the location's emirate. The year picks the
-        // grid factor's edition.
-        if ($slug === 'electricity') {
-            if ($conditions['region'] === GridRegionResolver::NATIONAL) {
-                $conditions['region'] = app(GridRegionResolver::class)->regionFor($emissionSource->id, $location);
-            }
+        // grid factor's edition. A named emirate without a factor of its own
+        // gets the UAE average: left as is, the selector would drop the region
+        // and could pick another emirate's factor.
+        if ($slug === 'electricity' || $isCooling) {
+            $gridRegions = app(GridRegionResolver::class);
+            $conditions['region'] = $conditions['region'] === GridRegionResolver::NATIONAL
+                ? $gridRegions->regionFor($emissionSource->id, $location)
+                : $gridRegions->regionForEmirate($emissionSource->id, $conditions['region']);
             $conditions['reporting_year'] = $row['fiscal_year'];
         }
 

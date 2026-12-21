@@ -279,9 +279,9 @@ return [
             'is_biogenic' => 'Check if this activity is biogenic carbon (IFRS S2 reports separately from fossil GHG).',
         ],
         'heat-steam-cooling' => [
-            'amount' => 'Use kWh or RT as shown on your Empower, Tabreed, or district cooling bill.',
-            'emission_factor_methodology' => 'DEWA grid factor applies to electricity, not steam. Choose supplier or custom for district cooling when you have a better factor.',
-            'supplier_emission_factor' => 'Enter when methodology is Supplier or Custom. Must match your quantity unit (kWh or RT).',
+            'amount' => 'District cooling: the ton-hours consumed (TRh or RTh on your Empower or Tabreed bill), or kWh of cooling. Do not enter the contracted capacity in RT.',
+            'emission_factor_methodology' => 'Default works out cooling from the emirate\'s grid factor and a typical plant efficiency. Choose supplier when your cooling provider gives you its own factor.',
+            'supplier_emission_factor' => 'Enter when methodology is Supplier or Custom. Must match your quantity unit (TRh or kWh).',
             'methodology_reference' => 'Document or standard used for your custom factor (shown on reports).',
         ],
         'natural-gas' => [

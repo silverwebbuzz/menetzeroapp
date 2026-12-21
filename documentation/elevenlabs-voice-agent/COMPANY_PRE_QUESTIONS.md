@@ -153,7 +153,7 @@ Q: What unit do I use for electricity?
 A: Always kWh.
 
 Q: How do I enter district cooling / Empower / Tabreed?
-A: Scope 2 → district cooling / heat-steam-cooling if you have a separate cooling bill. Use kWh or RT as shown on the invoice. Skip if cooling is only on DEWA so you don’t double-count.
+A: Scope 2 → district cooling / heat-steam-cooling if you have a separate cooling bill. Enter the ton-hours consumed (TRh or RTh) or kWh of cooling shown on the invoice, not the contracted capacity in RT. Skip if cooling is only on DEWA so you don’t double-count.
 
 Q: What documents do I need for a typical UAE office?
 A: DEWA or ADDC bill, optional district cooling bill, diesel receipts for generators, fuel card or mileage for vehicles, AC service invoice only if gas was refilled.

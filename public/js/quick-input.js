@@ -520,11 +520,18 @@
                     html += ' <span class="px-2 py-1 text-xs rounded-full bg-green-100 text-green-800 ml-2">' + factor.fuel_type + '</span>';
                 }
                 html += ' (' + (factor.region || 'Default') + ' - ' + (factor.source_standard || 'Standard') + ')';
+                html += '<div id="preview-factor-reference" class="mt-1"></div>';
                 html += '</div>';
             }
 
             html += '</div>';
             previewContent.innerHTML = html;
+
+            // Set as text: the reference is free text from the factor table.
+            const referenceEl = document.getElementById('preview-factor-reference');
+            if (referenceEl && factor.source_reference) {
+                referenceEl.textContent = 'Source: ' + factor.source_reference;
+            }
 
             // Scroll to preview
             previewSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });

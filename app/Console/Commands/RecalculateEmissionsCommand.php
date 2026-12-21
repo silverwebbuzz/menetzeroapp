@@ -7,6 +7,7 @@ use App\Models\MeasurementData;
 use App\Services\EmissionCalculationService;
 use App\Services\GridRegionResolver;
 use App\Services\MeasurementService;
+use App\Support\CoolingUnit;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
@@ -20,6 +21,8 @@ use Illuminate\Support\Facades\DB;
  * What is recalculated:
  *   - grid electricity (location-based): the factor is chosen again, because
  *     emirate and reporting year were not taken into account when it was saved;
+ *   - district cooling, likewise: its factor follows the emirate's grid, and
+ *     the flat ones used before December 2026 were wrong;
  *   - everything else: the same factor row, which carries corrected values.
  *
  * What is never touched: entries with a user-supplied factor (market-based
@@ -86,7 +89,8 @@ class RecalculateEmissionsCommand extends Command
             }
 
             try {
-                $result = $calculator->calculateCO2e((float) $entry->quantity, $factor, $entry->unit);
+                $unit = $this->isCooling($entry) ? CoolingUnit::normalise($entry->unit) : $entry->unit;
+                $result = $calculator->calculateCO2e((float) $entry->quantity, $factor, $unit);
             } catch (\Throwable $e) {
                 // Grouped, not one line per entry: a bad unit conversion
                 // repeats across hundreds of rows and buries the summary.
@@ -147,27 +151,38 @@ class RecalculateEmissionsCommand extends Command
         return self::SUCCESS;
     }
 
+    private function isCooling(MeasurementData $entry): bool
+    {
+        // Entries saved before fuel_type was filled still have their factor's.
+        $energyType = $entry->fuel_type ?: EmissionFactor::whereKey($entry->emission_factor_id)->value('fuel_type');
+
+        return CoolingUnit::isCooling($entry->emissionSource?->quick_input_slug, $energyType);
+    }
+
     private function factorFor(MeasurementData $entry, EmissionCalculationService $calculator, GridRegionResolver $gridRegions): ?EmissionFactor
     {
         $source = $entry->emissionSource;
         $isLocationBasedGrid = $source
             && $source->quick_input_slug === 'electricity'
             && $entry->scope2_method !== 'market';
+        $isCooling = $this->isCooling($entry);
 
-        if ($isLocationBasedGrid) {
+        if ($isLocationBasedGrid || $isCooling) {
             $region = $gridRegions->regionFor($source->id, $entry->measurement->location);
 
             // Location says nothing about the emirate, but the entry was saved
             // against one (bulk import lets the user name it): keep that
             // emirate rather than fall back to the national average.
             $savedRegion = EmissionFactor::whereKey($entry->emission_factor_id)->value('region');
-            if ($region === GridRegionResolver::NATIONAL && $savedRegion && $savedRegion !== GridRegionResolver::NATIONAL) {
+            if ($region === GridRegionResolver::NATIONAL && $savedRegion
+                && !in_array($savedRegion, [GridRegionResolver::NATIONAL, 'Global'], true)) {
                 $region = $savedRegion;
             }
 
             return $calculator->selectEmissionFactor($source->id, [
                 'region' => $region,
-                'unit' => $entry->unit,
+                'fuel_type' => $isCooling ? 'Cooling' : null,
+                'unit' => $isCooling ? CoolingUnit::normalise($entry->unit) : $entry->unit,
                 'reporting_year' => $entry->measurement?->fiscal_year,
             ]);
         }

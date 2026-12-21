@@ -77,11 +77,11 @@ class Scope12HelpGuide
                 'category_value' => 'heat-steam-cooling',
                 'sub_type' => 'Cooling',
                 'units' => [
-                    ['unit' => 'kWh', 'when' => 'If your cooling bill shows kWh or electrical equivalent', 'example' => '10,000'],
-                    ['unit' => 'RT', 'when' => 'If billed in RT (refrigeration tonnes) — common on Tabreed invoices', 'example' => '850'],
+                    ['unit' => 'TRh', 'when' => 'Ton-hours of cooling consumed, the usual unit — also written RTh or RT-h', 'example' => '10,000'],
+                    ['unit' => 'kWh', 'when' => 'If your cooling bill shows kWh of cooling (1 TRh = 3.517 kWh)', 'example' => '35,000'],
                 ],
                 'where_uae' => [
-                    ['source' => 'Empower / Tabreed / ADC Energy invoice', 'look_for' => 'Consumption in kWh or RT for the period', 'field' => 'sub_type = Cooling, unit matches bill'],
+                    ['source' => 'Empower / Tabreed / ADC Energy invoice', 'look_for' => 'Consumption in ton-hours (TRh/RTh) or kWh for the period', 'field' => 'sub_type = Cooling, unit matches bill'],
                 ],
                 'example_row' => [
                     'location_name' => 'Your office name',
@@ -89,13 +89,14 @@ class Scope12HelpGuide
                     'category' => 'heat-steam-cooling',
                     'sub_type' => 'Cooling',
                     'quantity' => '10000',
-                    'unit' => 'kWh',
-                    'region' => 'UAE',
+                    'unit' => 'TRh',
+                    'region' => 'Dubai',
                     'notes' => 'Empower district cooling — Q1',
                 ],
                 'mistakes' => [
                     'Do not double-count: if cooling is only on DEWA, do not add a cooling row.',
-                    'Match unit to what the supplier bill shows (kWh vs RT).',
+                    'Do not enter the contracted capacity or demand (RT) — use the consumption in ton-hours (TRh/RTh).',
+                    'Match unit to what the supplier bill shows (TRh vs kWh).',
                 ],
             ],
             [

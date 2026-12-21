@@ -334,7 +334,7 @@ class GhgReportService
                         'default' => 'System default',
                         'supplier' => 'Supplier-provided factor',
                         'custom' => 'Custom / published factor',
-                        'dewa_grid' => 'DEWA grid (Dubai electricity factor)',
+                        'dewa_grid' => 'DEWA grid (Dubai factor)',
                     ];
                     $methodKey = $additional['emission_factor_methodology'] ?? null;
                     if ($methodKey && isset($methodologyLabels[$methodKey])) {

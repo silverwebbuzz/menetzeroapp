@@ -150,7 +150,7 @@ You do not need to be an environmental expert. Typical office documents:
 
 **Electricity (Scope 2):** Use kWh. On DEWA look for Consumption/Usage. Pick the right location: the emirate's grid factor for the reporting year is applied automatically from the location's city (Abu Dhabi: EWEC, Dubai: DEWA, other emirates: UAE national average). Never enter the money amount.
 
-**District cooling (Scope 2):** Only if you get a separate cooling bill. Units may be kWh or RT. Do not double-count if cooling is only on DEWA.
+**District cooling (Scope 2):** Only if you get a separate cooling bill. Enter the consumption in ton-hours (TRh, also written RTh) or kWh of cooling, not the contracted capacity in RT. Do not double-count if cooling is only on DEWA.
 
 **Natural gas (Scope 1):** Piped gas in m³ (or kWh if bill shows kWh). LPG cylinders are not natural gas — use Fuel → LPG.
 

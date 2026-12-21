@@ -15,6 +15,7 @@ use App\Services\MeasurementDocumentService;
 use App\Services\MeasurementService;
 use App\Services\QuickInputFormBuilder;
 use App\Services\SubscriptionService;
+use App\Support\CoolingUnit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -816,6 +817,7 @@ class QuickInputController extends Controller
             ]);
 
             $emissionSource = EmissionSourceMaster::findOrFail($request->emission_source_id);
+            $this->normalizeCoolingUnit($request, $emissionSource);
 
             $unit = $request->input('unit') ?? $request->input('unit_of_measure');
             $conditions = $this->buildFactorConditions($request, $emissionSource, $unit);
@@ -882,6 +884,7 @@ class QuickInputController extends Controller
                     'unit' => $emissionFactor->unit ?? '',
                     'region' => $emissionFactor->region ?? '',
                     'source_standard' => $emissionFactor->source_standard ?? '',
+                    'source_reference' => $emissionFactor->source_reference ?? '',
                     'fuel_type' => $emissionFactor->fuel_type ?? '',
                     'fuel_category' => $emissionFactor->fuel_category ?? '',
                 ]
@@ -1563,6 +1566,20 @@ class QuickInputController extends Controller
         return in_array($answer, ['Yes', 'yes', 'true', '1', 1, true], true);
     }
 
+    /** Older forms and API callers send ton-hours as "RT"; the factors are per TRh. */
+    private function normalizeCoolingUnit(Request $request, EmissionSourceMaster $emissionSource): void
+    {
+        if (!CoolingUnit::isCooling($emissionSource->quick_input_slug, $this->determineFuelType($request, $emissionSource))) {
+            return;
+        }
+
+        foreach (['unit', 'unit_of_measure'] as $field) {
+            if ($request->filled($field)) {
+                $request->merge([$field => CoolingUnit::normalise($request->input($field))]);
+            }
+        }
+    }
+
     /**
      * Normalize vehicle request: sync knowAmountOfFuel and map legacy field names.
      */
@@ -1593,6 +1610,8 @@ class QuickInputController extends Controller
         if ($emissionSource->quick_input_slug === 'vehicle') {
             $this->normalizeVehicleRequest($request);
         }
+
+        $this->normalizeCoolingUnit($request, $emissionSource);
 
         $formFields = $this->formBuilder->buildForm($emissionSource->id);
         $vehicleKnowsFuel = $emissionSource->quick_input_slug === 'vehicle'
@@ -1720,7 +1739,9 @@ class QuickInputController extends Controller
 
         // Grid electricity differs by emirate and by year, and the form asks
         // for neither: both come from the entry's location and reporting year.
-        if ($emissionSource->quick_input_slug === 'electricity') {
+        // District cooling plants run on that same grid.
+        if ($emissionSource->quick_input_slug === 'electricity'
+            || CoolingUnit::isCooling($emissionSource->quick_input_slug, $conditions['fuel_type'])) {
             $conditions['region'] = $this->resolveGridRegion($request, $emissionSource);
             $conditions['reporting_year'] = $request->filled('fiscal_year') ? (int) $request->input('fiscal_year') : null;
         }
@@ -1734,7 +1755,7 @@ class QuickInputController extends Controller
         // national 'UAE' the scripts default to does not.
         $explicit = $request->input('region');
         if ($explicit && $explicit !== GridRegionResolver::NATIONAL) {
-            return $explicit;
+            return $this->gridRegionResolver->regionForEmirate($emissionSource->id, $explicit);
         }
 
         $company = Auth::user()?->getActiveCompany();
@@ -1781,13 +1802,13 @@ class QuickInputController extends Controller
         }
 
         if ($emissionSource->quick_input_slug === 'heat-steam-cooling') {
-            return $this->resolveHeatSteamCoolingEmissionFactor($request);
+            return $this->resolveHeatSteamCoolingEmissionFactor($request, $emissionSource);
         }
 
         return null;
     }
 
-    private function resolveHeatSteamCoolingEmissionFactor(Request $request): ?float
+    private function resolveHeatSteamCoolingEmissionFactor(Request $request, ?EmissionSourceMaster $emissionSource = null): ?float
     {
         $methodology = $request->input('emission_factor_methodology', 'default');
 
@@ -1801,10 +1822,36 @@ class QuickInputController extends Controller
         }
 
         if ($methodology === 'dewa_grid') {
+            $fuelType = $emissionSource ? $this->determineFuelType($request, $emissionSource) : null;
+            if ($emissionSource && CoolingUnit::isCooling($emissionSource->quick_input_slug, $fuelType)) {
+                return $this->dubaiCoolingFactor($request, $emissionSource);
+            }
+
             return $this->dubaiGridFactor($request);
         }
 
         return null;
+    }
+
+    /**
+     * Dubai cooling per unit entered. The electricity factor itself is per kWh
+     * the plant consumes, not per ton-hour or kWh of cooling it delivers.
+     */
+    private function dubaiCoolingFactor(Request $request, EmissionSourceMaster $emissionSource): ?float
+    {
+        $unit = $request->input('unit_of_measure') ?? $request->input('unit');
+        $factor = $this->calculationService->selectEmissionFactor($emissionSource->id, [
+            'region' => 'Dubai',
+            'fuel_type' => 'Cooling',
+            'unit' => $unit,
+            'reporting_year' => $request->filled('fiscal_year') ? (int) $request->input('fiscal_year') : null,
+        ]);
+
+        if (!$factor || $factor->region !== 'Dubai' || $factor->unit !== $unit) {
+            return null;
+        }
+
+        return (float) ($factor->total_co2e_factor ?? $factor->factor_value);
     }
 
     /**
