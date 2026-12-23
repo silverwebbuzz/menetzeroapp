@@ -10,7 +10,7 @@
     $label = 'block text-xs font-medium text-gray-600 mb-1';
     $disabled = $canEdit ? '' : 'disabled';
     $statusText = [
-        'above' => ['At or above the 25,000 tCO₂e threshold. The full workbook applies: we fill the guidance tab, 2c1 and 2c2; sheets 3d1 to 4J (tiers, measuring instruments, data gaps, QA, mitigation) still need completing, usually with your consultant.', 'bg-red-50 border-red-200 text-red-900'],
+        'above' => ['At or above the 25,000 tCO₂e threshold. The full workbook applies: complete this page, then the Full MRV page for sheets 3d1 to 4J (tiers, measuring instruments, data gaps, QA, mitigation).', 'bg-red-50 border-red-200 text-red-900'],
         'near' => ['Below the threshold, but within 20% of it. You only need the short declaration, but a busier year could cross 25,000 t.', 'bg-amber-50 border-amber-200 text-amber-900'],
         'below' => ['Below the 25,000 tCO₂e threshold: EAD only needs the guidance-tab explanation plus sheets 2c1 and 2c2 (Technical Guidance FAQ Q8). The workbook below covers all of it.', 'bg-emerald-50 border-emerald-200 text-emerald-900'],
         'no_data' => ["No Scope 1 entries recorded for {$year} at this site. If the site burns fuel (generators, boilers, vehicles, forklifts), record it first; a fully electric site can still file the short declaration.", 'bg-gray-50 border-gray-200 text-gray-800'],
@@ -53,6 +53,9 @@
                 @if($template)
                     <a href="{{ route('reports.ead.download', ['location' => $location->id, 'year' => $year]) }}" class="btn btn-primary">Download EAD workbook</a>
                 @endif
+                @if($facility->exists && ($emissions['status'] === 'above' || !empty($facility->mrv)))
+                    <a href="{{ route('reports.ead.mrv', ['location' => $location->id, 'year' => $year]) }}" class="btn {{ $emissions['status'] === 'above' ? 'btn-primary' : 'btn-secondary' }}">Full MRV (3d1–4J)</a>
+                @endif
                 @if($evidence['counts']['entries'] > 0)
                     <a href="{{ route('reports.ead.evidence', ['location' => $location->id, 'year' => $year]) }}" class="btn btn-secondary">Download evidence pack (.zip)</a>
                 @endif
@@ -63,7 +66,12 @@
         </div>
     </div>
 
-    <div class="{{ $statusText[1] }} border rounded-lg px-4 py-3 mb-6 text-sm">{{ $statusText[0] }}</div>
+    <div class="{{ $statusText[1] }} border rounded-lg px-4 py-3 mb-6 text-sm">
+        {{ $statusText[0] }}
+        @if($facility->exists && $emissions['status'] !== 'above' && empty($facility->mrv))
+            <a href="{{ route('reports.ead.mrv', ['location' => $location->id, 'year' => $year]) }}" class="underline ml-1">Prepare the full monitoring plan anyway</a>
+        @endif
+    </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
         <div class="card lg:col-span-2">

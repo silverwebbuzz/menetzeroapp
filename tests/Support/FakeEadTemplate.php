@@ -17,6 +17,17 @@ final class FakeEadTemplate
     public const IDENTIFIERS = '2c1_ Identifiers';
     public const FACILITY = '2c2_Facility Description';
     public const STREAMS = '3d1_Source Streams (Calculated)';
+    public const CALCULATION = '3d2_ Calculation Approaches';
+    public const MEASURED = '3e1_Emission Sources (Measured)';
+    public const MEASUREMENT = '3e2_MeasurementBasedApproaches';
+    public const FALLBACK = '3f_Fallback Approach';
+    public const METHANE = '3g_Methane';
+    public const VERIFICATION = '4h_Verification and Data Gaps';
+    public const MANAGEMENT = '4I - Management & QA';
+    public const MITIGATION = '4J - Mitigation Measures';
+
+    /** Lookup EAD puts in 3d2 D25:D49; a writer must leave it alone. */
+    public const ACTIVITY_LOOKUP = "IFERROR(INDEX('2c2_Facility Description'!G\$75:G\$84,MATCH(\$B25,'2c2_Facility Description'!\$C\$75:\$C\$84,0)),\"\")";
 
     public static function bytes(array $overrides = []): string
     {
@@ -43,9 +54,46 @@ final class FakeEadTemplate
                 'C69' => 'Do methane emissions occur at your facility?', 'I69' => true,
                 'C74' => 'Source Stream ID', 'D75' => 'xyz', 'F75' => 'Fuel combusted', 'G75' => 10000, 'H75' => 'MWh',
             ],
+            // Labels at the anchor cells, and EAD's illustrative rows and markers.
             self::STREAMS => [
-                'B9' => 'Source stream ID',
+                'B9' => 'Source stream ID', 'E9' => 'Estimated emissions [t CO2e / year]', 'G9' => 'Selected category',
                 'B10' => ['f' => "'2c2_Facility Description'!C75", 'v' => 'F01'],
+                'C10' => 'Raw meal; Cement clinker; Kiln Input based', 'E10' => 105000, 'F10' => 'Major', 'G10' => 'Major ', 'H10' => 'Illustrative',
+                'B40' => 'Source stream ID', 'C40' => 'Tier level used ', 'H40' => 'Permitted level of uncertainty per chosen Tier (refer Annex II)',
+                'C41' => 3, 'D41' => 'Major', 'E41' => 0.016, 'F41' => 'Commercial standard fuels ', 'G41' => 'Lab. Analysis', 'H41' => '±2.5%', 'I41' => 'Illustrative',
+            ],
+            self::CALCULATION => [
+                'B24' => 'Source Stream ID', 'F24' => 'Source (e.g., maintenance records, fuel logs)',
+                'B25' => 'F01', 'C25' => 'Natural gas ', 'D25' => ['f' => self::ACTIVITY_LOOKUP, 'v' => ''], 'F25' => 'In-house technical data ',
+                'B59' => 'Source Stream ID', 'B60' => 'F03', 'C60' => 'Crude oil', 'F60' => '42.3 TJ/Gg', 'K60' => 'Illustrative',
+                'B91' => 'Ref', 'C91' => 'Associated source stream (ID)', 'J91' => 'Specified uncertainty (+/-%)',
+                'B93' => 'MI01', 'C93' => 'F01', 'D93' => 'Rotary meter', 'F93' => 'XXX', 'J93' => 3, 'M93' => 'Illustrative',
+                'B95' => 'MI02', 'D95' => 'Weigh bridge', 'M95' => 'Illustrative', 'B97' => 'MI1',
+            ],
+            self::MEASURED => [
+                'B8' => 'Emission source ID', 'D8' => 'Category (see above) ', 'C39' => 'Tier level used ',
+                'C9' => ['f' => "'2c2_Facility Description'!G43", 'v' => '0'], 'D9' => 'Major', 'E9' => 'Illustrative', 'C40' => 3,
+            ],
+            self::MEASUREMENT => ['B22' => 'Measurement point ID', 'B23' => 'MI1', 'C23' => 'S03', 'C24' => 'S04'],
+            self::FALLBACK => [
+                'C7' => 'Where a fall-back monitoring methodology is applied, please provide a detailed description',
+                'C19' => 'Please provide a concise justification for the application of a fall-back approach',
+            ],
+            self::METHANE => [
+                'B9' => 'If applicable, please provide the annual volume of methane emissions at site.',
+                'B10' => 'If applicable, please provide the estimated CO2e from methane emissions',
+                'B18' => 'Title of procedure',
+            ],
+            self::VERIFICATION => ['C19' => 'Source stream or other ID', 'H19' => 'Estimated emissions (t CO2e)'],
+            self::MANAGEMENT => [
+                'C6' => 'Job title / post ', 'C7' => 'HSEQ deputy head of unit', 'F7' => 'Overall responsibility for Monitoring & Reporting', 'M7' => 'Illustrative ',
+                'C17' => 'Title of procedure', 'E17' => 'ETS QA/QC of MI', 'M17' => 'Illustrative ', 'E20' => '• Responsible person maintains a calendar',
+                'C28' => 'Title of procedure', 'E28' => 'ETS Data Validation', 'E29' => 'ETS_Management_DataValidation',
+                'C36' => 'Please provide any further details pertaining to quality control',
+            ],
+            self::MITIGATION => [
+                'C5' => 'Description of measure', 'M5' => 'Verification',
+                'C16' => 'Please provide any other information that you think may be relevant. If there is nothing, please add N/A below.',
             ],
         ];
 

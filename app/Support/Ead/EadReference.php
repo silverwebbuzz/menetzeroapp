@@ -85,4 +85,54 @@ final class EadReference
         'phone' => 'Telephone',
         'email' => 'Email',
     ];
+
+    // --- Full MRV (sheets 3d1 to 4J) ----------------------------------------
+
+    /**
+     * Source stream classes (TG Step 5, template 3d1 B6). Each limit is
+     * "jointly less than X t or Y % of the total, up to Z t, whichever is higher".
+     * [floor tonnes, share of total, cap tonnes]
+     */
+    public const DE_MINIMIS_LIMIT = [1000.0, 0.02, 20000.0];
+    public const MINOR_LIMIT = [5000.0, 0.10, 100000.0];
+    public const STREAM_CATEGORIES = ['Major', 'Minor', 'De minimis'];
+
+    /** Maximum permissible uncertainty of activity data per tier (TG Step 5 and 6). */
+    public const TIER_UNCERTAINTY = [1 => 7.5, 2 => 5.0, 3 => 2.5, 4 => 1.5];
+
+    /** 3d1 column F, as in EAD's illustrative row. */
+    public const FUEL_STREAM_TYPES = [
+        'Commercial standard fuels', 'Other gaseous and liquid fuels', 'Solid fuels', 'Process materials', 'Other',
+    ];
+
+    /** 3d1 column G and 3d2 column F: where the activity figure and its accuracy come from. */
+    public const ACCURACY_SOURCES = [
+        'Supplier invoices', 'Supplier meter (fiscal / custody transfer)', 'Own calibrated meter',
+        'Weighbridge', 'Stock-take / tank dips', 'Lab. Analysis', 'Fuel logs', 'Other',
+    ];
+
+    /** Fuels that are commercial standard fuels in the EU MRR sense. */
+    public const COMMERCIAL_FUEL_WORDS = ['diesel', 'gas oil', 'petrol', 'gasoline', 'natural gas', 'lpg', 'kerosene', 'jet', 'fuel oil', 'propane', 'butane', 'cng', 'lng'];
+
+    /** 4J D6, H6 and M6. */
+    public const MEASURE_CATEGORIES = ['Emission Reduction', 'Emission Avoidance', 'Carbon Removal', 'External Offset'];
+    public const MEASURE_STATUSES = ['Implemented', 'Planned', 'Feasibility Study', 'Discontinued'];
+    public const MEASURE_GASES = ['CO₂', 'CH₄', 'Mixed'];
+    public const MEASURE_VERIFICATION = ['Not verified', 'Internally verified', 'Third-party verified'];
+
+    /** Row capacity of the full-MRV tables. */
+    public const MAX_INSTRUMENTS = 25;
+    public const MAX_DATA_GAPS = 10;
+    public const MAX_ROLES = 5;
+    public const MAX_MEASURES = 8;
+
+    /** 4I (b) and (c): one procedure each. */
+    public const PROCEDURE_FIELDS = [
+        'title' => 'Title of procedure',
+        'reference' => 'Reference for procedure',
+        'diagram' => 'Diagram reference (where applicable)',
+        'description' => 'Brief description of procedure',
+        'responsible' => 'Post or department responsible',
+        'records' => 'Location where records are kept',
+    ];
 }

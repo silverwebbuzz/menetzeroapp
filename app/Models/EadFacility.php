@@ -18,6 +18,7 @@ class EadFacility extends Model
         'business_sector', 'business_sector_other', 'primary_activity', 'products', 'methane_occurs',
         'primary_contact', 'alternative_contact',
         'threshold_explanation', 'electric_explanation', 'estimate_justification',
+        'mrv',
     ];
 
     protected $casts = [
@@ -25,6 +26,7 @@ class EadFacility extends Model
         'primary_contact' => 'array',
         'alternative_contact' => 'array',
         'methane_occurs' => 'boolean',
+        'mrv' => 'array',
         'operations_started_on' => 'date',
     ];
 
@@ -36,6 +38,12 @@ class EadFacility extends Model
     public function location()
     {
         return $this->belongsTo(Location::class);
+    }
+
+    /** One part of the full monitoring plan (sheets 3d1 to 4J). */
+    public function mrvPart(string $key, mixed $default = null): mixed
+    {
+        return ($this->mrv ?? [])[$key] ?? $default;
     }
 
     /** Products with at least a category, in template order (P01, P02 ...). */

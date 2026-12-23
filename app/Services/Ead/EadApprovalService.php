@@ -45,6 +45,10 @@ class EadApprovalService
             ->except(['company_id', 'location_id'])
             ->map(fn ($value) => $value instanceof \DateTimeInterface ? $value->format('Y-m-d') : $value)
             ->all();
+        // Left out while empty, so approvals made before the full MRV existed still match.
+        if (empty($details['mrv'])) {
+            unset($details['mrv']);
+        }
 
         return hash('sha256', json_encode($this->sortKeys([
             'company' => $facility->company?->name,

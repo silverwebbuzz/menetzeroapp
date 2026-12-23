@@ -14,7 +14,9 @@ use RuntimeException;
  * contacts) and 2c2 (sector, products, estimated emissions, emission sources,
  * source streams, methane). That is the whole submission for a facility below
  * 25,000 tCO2e (TG FAQ Q8, Q15) and the start of the monitoring plan for one
- * above it; sheets 3d onwards are left as EAD supplied them.
+ * above it. For a facility above it, or one whose full MRV has been saved,
+ * EadFullMrvWriter also fills sheets 3d1 to 4J; otherwise they are left as
+ * EAD supplied them.
  *
  * EAD's illustrative rows (P01 "Refinery products", S01 "x", F01 "xyz" ...)
  * are cleared first so none of them can be submitted by mistake.
@@ -32,6 +34,8 @@ class EadWorkbookBuilder
 
     public function __construct(
         protected EadFacilityService $facilities,
+        protected EadFullMrvService $fullMrv,
+        protected EadFullMrvWriter $fullWriter,
     ) {}
 
     /**
@@ -53,9 +57,14 @@ class EadWorkbookBuilder
         $this->fillIdentifiers($book, $sheets[EadTemplateLayout::IDENTIFIERS], $facility);
         $this->fillFacility($book, $sheets[EadTemplateLayout::FACILITY], $facility, $emissions);
 
-        if ($emissions['status'] === 'above') {
-            $this->warnings[] = 'This facility is at or above 25,000 tCO2e, so the full workbook applies: sheets 3d1 to 4J '
-                . '(tiers, measuring instruments, data gaps, QA, mitigation) still have to be completed.';
+        if (EadFullMrvService::applies($facility, $emissions)) {
+            if (!$check['full_ok'] || !$facility->location) {
+                $this->warnings[] = 'Sheets 3d1 to 4J were left as supplied: this template version lays them out differently ('
+                    . implode(' ', $check['full_errors']) . ').';
+            } else {
+                $mrv = $this->fullMrv->forFacility($facility, $facility->location, $emissions);
+                array_push($this->warnings, ...$this->fullWriter->fill($book, $sheets, $facility, $emissions, $mrv));
+            }
         }
 
         return ['bytes' => $book->save(), 'warnings' => $this->warnings];
@@ -106,8 +115,9 @@ class EadWorkbookBuilder
         $book->setNumber($sheet, 'G30', round($emissions['total_tonnes'], 2));
         $book->setString($sheet, 'C33', $this->facilities->estimateJustification($facility, $emissions));
 
-        $sourceIds = $this->fillSources($book, $sheet, $emissions['sources'], count($products) === 1 ? 'P01' : null);
-        $this->fillStreams($book, $sheet, $emissions['sources'], $sourceIds);
+        $plan = EadStreamPlan::for($emissions);
+        $this->fillSources($book, $sheet, $plan, count($products) === 1 ? 'P01' : null);
+        $this->fillStreams($book, $sheet, $plan);
 
         $book->setBool($sheet, 'I69', $facility->methane_occurs);
     }
@@ -153,71 +163,35 @@ class EadWorkbookBuilder
         return $products;
     }
 
-    /**
-     * One emission source row per MENetZero emission source. Sources beyond
-     * the 25 rows are added together in the last row so the sheet total still
-     * reconciles with G30, as the guidance requires.
-     *
-     * @return string[] source ID (S01 ...) per index of $sources
-     */
-    private function fillSources(XlsxCellWriter $book, string $sheet, array $sources, ?string $productId): array
+    /** One emission source row per MENetZero emission source, numbered by EadStreamPlan. */
+    private function fillSources(XlsxCellWriter $book, string $sheet, array $plan, ?string $productId): void
     {
-        $rows = $sources;
-        if (count($rows) > EadReference::MAX_SOURCES) {
-            $kept = array_slice($rows, 0, EadReference::MAX_SOURCES - 1);
-            $rest = array_slice($rows, EadReference::MAX_SOURCES - 1);
-            $kept[] = [
-                'name' => 'Other Scope 1 sources (' . count($rest) . ' combined)',
-                'ch4_tonnes' => array_sum(array_column($rest, 'ch4_tonnes')),
-                'total_tonnes' => array_sum(array_column($rest, 'total_tonnes')),
-            ];
-            $rows = $kept;
+        if ($plan['sources_combined'] > 0) {
             $this->warnings[] = 'More than ' . EadReference::MAX_SOURCES . ' emission sources: the smallest were combined in S25.';
         }
 
-        $ids = [];
-        foreach ($rows as $i => $source) {
+        foreach ($plan['sources'] as $i => $source) {
             $row = self::SOURCE_FIRST_ROW + $i;
-            $id = sprintf('S%02d', $i + 1);
             $book->setString($sheet, "D{$row}", $source['name']);
             $book->setString($sheet, "E{$row}", $productId);
-            $book->setString($sheet, "F{$row}", ($source['ch4_tonnes'] ?? 0) > 0 ? 'CO2, CH4' : 'CO2');
+            $book->setString($sheet, "F{$row}", $source['ch4_tonnes'] > 0 ? 'CO2, CH4' : 'CO2');
             $book->setNumber($sheet, "G{$row}", round($source['total_tonnes'], 4));
             $book->setBool($sheet, "H{$row}", true);
             $book->setBool($sheet, "I{$row}", false);
             $book->setString($sheet, "J{$row}", EadReference::METHODOLOGY_CALCULATION);
-            $ids[$i] = $id;
         }
-
-        // Sources merged into S25 point their streams at S25.
-        foreach (array_keys($sources) as $i) {
-            $ids[$i] ??= sprintf('S%02d', EadReference::MAX_SOURCES);
-        }
-
-        return $ids;
     }
 
-    private function fillStreams(XlsxCellWriter $book, string $sheet, array $sources, array $sourceIds): void
+    private function fillStreams(XlsxCellWriter $book, string $sheet, array $plan): void
     {
-        $streams = [];
-        foreach ($sources as $i => $source) {
-            foreach ($source['streams'] as $stream) {
-                $streams[] = $stream + ['source_id' => $sourceIds[$i], 'source_name' => $source['name']];
-            }
-        }
-
-        if (count($streams) > EadReference::MAX_STREAMS) {
-            $this->warnings[] = count($streams) . ' source streams found; only the largest '
+        if ($plan['streams_dropped'] > 0) {
+            $this->warnings[] = (count($plan['streams']) + $plan['streams_dropped']) . ' source streams found; only the largest '
                 . EadReference::MAX_STREAMS . ' fit in sheet 2c2.';
-            usort($streams, fn ($a, $b) => $b['tonnes'] <=> $a['tonnes']);
-            $streams = array_slice($streams, 0, EadReference::MAX_STREAMS);
         }
 
-        foreach ($streams as $i => $stream) {
+        foreach ($plan['streams'] as $i => $stream) {
             $row = self::STREAM_FIRST_ROW + $i;
-            $book->setString($sheet, "D{$row}", strcasecmp($stream['fuel'], $stream['source_name']) === 0
-                ? "{$stream['fuel']} combusted on site"
-                : "{$stream['fuel']} used in {$stream['source_name']}");
+            $book->setString($sheet, "D{$row}", $stream['description']);
             $book->setString($sheet, "E{$row}", $stream['source_id']);
             $book->setString($sheet, "F{$row}", EadReference::STREAM_FUEL_COMBUSTED);
             $book->setNumber($sheet, "G{$row}", $stream['quantity'] !== null ? round($stream['quantity'], 2) : null);

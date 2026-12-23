@@ -638,6 +638,8 @@ Route::middleware([
         Route::get('/ead-mrv/{location}', [\App\Http\Controllers\EadMrvController::class, 'edit'])->whereNumber('location')->name('ead.facility');
         Route::put('/ead-mrv/{location}', [\App\Http\Controllers\EadMrvController::class, 'update'])->whereNumber('location')->name('ead.facility.update');
         Route::get('/ead-mrv/{location}/workbook', [\App\Http\Controllers\EadMrvController::class, 'download'])->whereNumber('location')->name('ead.download');
+        Route::get('/ead-mrv/{location}/full', [\App\Http\Controllers\EadMrvController::class, 'mrv'])->whereNumber('location')->name('ead.mrv');
+        Route::put('/ead-mrv/{location}/full', [\App\Http\Controllers\EadMrvController::class, 'updateMrv'])->whereNumber('location')->name('ead.mrv.update');
         Route::get('/ead-mrv/{location}/evidence', [\App\Http\Controllers\EadMrvController::class, 'evidencePack'])->whereNumber('location')->middleware('throttle:10,1')->name('ead.evidence');
         Route::post('/ead-mrv/{location}/approval', [\App\Http\Controllers\EadMrvController::class, 'requestApproval'])->whereNumber('location')->middleware('throttle:10,1')->name('ead.approval.request');
         Route::delete('/ead-mrv/{location}/approval/{approval}', [\App\Http\Controllers\EadMrvController::class, 'cancelApproval'])->whereNumber(['location', 'approval'])->name('ead.approval.cancel');

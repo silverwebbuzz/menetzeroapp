@@ -42,7 +42,7 @@ class EadEmissionsService
 
         $rows = MeasurementData::with([
             'emissionSource:id,name',
-            'emissionFactor:id,unit,source_standard,source_reference,gwp_version',
+            'emissionFactor:id,unit,factor_value,source_standard,source_reference,gwp_version',
             'measurement:id,location_id,period_start,period_end',
         ])
             ->where('scope', 'Scope 1')
@@ -71,6 +71,20 @@ class EadEmissionsService
         }
 
         return $entries;
+    }
+
+    /**
+     * [source name, fuel, unit]: what makes an entry part of one source stream.
+     * The full MRV keys its per-stream settings on these, so they must stay
+     * the same as the grouping in forLocation().
+     */
+    public static function streamParts(MeasurementData $row): array
+    {
+        $source = $row->emissionSource->name ?? 'Unnamed source';
+        $fuel = trim((string) $row->fuel_type) ?: ($row->emissionSource->name ?? 'Fuel');
+        $unit = trim((string) $row->unit) ?: (string) ($row->emissionFactor->unit ?? '');
+
+        return [$source, $fuel, $unit];
     }
 
     public function forLocation(Location $location, int $year): array
@@ -111,8 +125,7 @@ class EadEmissionsService
             $sources[$sourceId]['ch4_kg'] += $ch4;
             $sources[$sourceId]['entry_count']++;
 
-            $fuel = trim((string) $row->fuel_type) ?: ($row->emissionSource->name ?? 'Fuel');
-            $unit = trim((string) $row->unit) ?: (string) ($row->emissionFactor->unit ?? '');
+            [, $fuel, $unit] = self::streamParts($row);
             $streamKey = strtolower($fuel . '|' . $unit);
             $sources[$sourceId]['streams'][$streamKey] ??= [
                 'fuel' => $fuel, 'unit' => $unit, 'quantity' => 0.0, 'has_quantity' => false, 'kg' => 0.0,

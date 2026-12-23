@@ -161,6 +161,11 @@ from `measurement_data` (Scope 1, CO2 + CH4 at AR5, calendar year) each time;
 an entry saved from a bill is placed in the calendar year by the invoice period
 in its `additional_data`, not by its measurement. The evidence list and ZIP pack
 read the entries' `supporting_docs`; nothing extra is stored.
+`ead_facilities.mrv` (added 2026-12-24) is JSON holding the operator's own
+statements for sheets 3d1 to 4J: per-stream tier and uncertainty keyed by
+`source|fuel|unit` (not by F01, which moves), instruments, data gaps, roles,
+QA procedures, mitigation measures. Null until saved; the approval data hash
+ignores it while empty.
 `ead_template_uploads` holds the blank EAD workbook each company uploads,
 because EAD marks it confidential and it is not shipped with the app; the
 export fills that copy. Both cascade with the company, and the template files

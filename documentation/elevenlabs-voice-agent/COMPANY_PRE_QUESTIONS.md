@@ -270,6 +270,12 @@ A: EAD counts only Scope 1 carbon dioxide and methane for the calendar year. Ele
 Q: My consultant sent me an EAD approval link. What do I do?
 A: Open the link; no login is needed. Download the workbook and check it. Then choose Approve or Ask for changes, type your name and submit. If you ask for changes, say what is wrong so your consultant can fix it.
 
+Q: My site is above 25,000 tonnes. What else do I fill in?
+A: Open the site's EAD page and click Full MRV. MENetZero fills the stream classes, formula, factors and methane figures. You state the tier and uncertainty of each major and minor fuel, the measuring instruments, verification, data gaps, responsibilities, QA procedures and mitigation measures, then save.
+
+Q: What is a de minimis, minor or major source stream?
+A: EAD's classes by size. The smallest streams that together are under 1,000 tonnes or 2% of the total (up to 20,000 tonnes) are de minimis and need no tier. Under 5,000 tonnes or 10% (up to 100,000 tonnes) are minor and may use tier 1. All others are major. MENetZero suggests the class; you can change it.
+
 Q: Do I need to keep fuel invoices for EAD?
 A: Yes. EAD accepts invoices as the record of fuel used and asks you to keep them for five years. Upload each fuel invoice with Upload bill and it is attached to its entry. The site's EAD page shows which entries still have no document, and Download evidence pack gives you everything in one ZIP.
 

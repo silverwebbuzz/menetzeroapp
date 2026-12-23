@@ -21,6 +21,17 @@ final class EadTemplateLayout
     public const IDENTIFIERS = '2c1';
     public const FACILITY = '2c2';
 
+    // Full MRV, for facilities at or above 25,000 tCO2e.
+    public const STREAMS = '3d1';
+    public const CALCULATION = '3d2';
+    public const MEASURED = '3e1';
+    public const MEASUREMENT = '3e2';
+    public const FALLBACK = '3f';
+    public const METHANE = '3g';
+    public const VERIFICATION = '4h';
+    public const MANAGEMENT = '4i';
+    public const MITIGATION = '4j';
+
     /** code => [cell => text the label must contain, lower-case] */
     private const ANCHORS = [
         self::GUIDANCE => [
@@ -55,24 +66,79 @@ final class EadTemplateLayout
         ],
     ];
 
+    /**
+     * Checked separately: a template whose later sheets differ can still
+     * carry the short declaration, so a mismatch here only skips 3d1 to 4J.
+     */
+    private const FULL_ANCHORS = [
+        self::STREAMS => [
+            'B9' => 'source stream id',
+            'E9' => 'estimated emissions',
+            'G9' => 'selected category',
+            'B40' => 'source stream id',
+            'C40' => 'tier level',
+            'H40' => 'permitted level',
+        ],
+        self::CALCULATION => [
+            'B24' => 'source stream id',
+            'F24' => 'source',
+            'B59' => 'source stream id',
+            'B91' => 'ref',
+            'C91' => 'associated source stream',
+            'J91' => 'uncertainty',
+        ],
+        self::MEASURED => [
+            'B8' => 'emission source id',
+            'D8' => 'category',
+            'C39' => 'tier level',
+        ],
+        self::MEASUREMENT => [
+            'B22' => 'measurement point id',
+        ],
+        self::FALLBACK => [
+            'C7' => 'fall-back',
+            'C19' => 'justification',
+        ],
+        self::METHANE => [
+            'B9' => 'annual volume of methane',
+            'B10' => 'co2e from methane',
+            'B18' => 'title of procedure',
+        ],
+        self::VERIFICATION => [
+            'C19' => 'source stream or other id',
+            'H19' => 'estimated emissions',
+        ],
+        self::MANAGEMENT => [
+            'C6' => 'job title',
+            'C17' => 'title of procedure',
+            'C28' => 'title of procedure',
+            'C36' => 'further details',
+        ],
+        self::MITIGATION => [
+            'C5' => 'description of measure',
+            'M5' => 'verification',
+            'C16' => 'other information',
+        ],
+    ];
+
     /** Guards against zip bombs: real templates are ~0.4 MB packed, ~3 MB unpacked. */
     private const MAX_UNPACKED_BYTES = 60 * 1024 * 1024;
     private const MAX_ENTRIES = 3000;
 
     /**
-     * @return array{ok: bool, errors: string[], sheets: array<string, string>}
+     * @return array{ok: bool, errors: string[], sheets: array<string, string>, full_ok: bool, full_errors: string[]}
      */
     public static function inspect(string $bytes): array
     {
         $errors = self::checkArchive($bytes);
         if ($errors !== []) {
-            return ['ok' => false, 'errors' => $errors, 'sheets' => []];
+            return ['ok' => false, 'errors' => $errors, 'sheets' => [], 'full_ok' => false, 'full_errors' => []];
         }
 
         try {
             $writer = XlsxCellWriter::open($bytes);
         } catch (RuntimeException $e) {
-            return ['ok' => false, 'errors' => [$e->getMessage()], 'sheets' => []];
+            return ['ok' => false, 'errors' => [$e->getMessage()], 'sheets' => [], 'full_ok' => false, 'full_errors' => []];
         }
 
         $sheets = self::resolveSheets($writer->sheetNames());
@@ -94,7 +160,34 @@ final class EadTemplateLayout
             }
         }
 
-        return ['ok' => $errors === [], 'errors' => array_slice($errors, 0, 5), 'sheets' => $sheets];
+        $fullErrors = self::checkAnchors($writer, $sheets, self::FULL_ANCHORS);
+
+        return [
+            'ok' => $errors === [],
+            'errors' => array_slice($errors, 0, 5),
+            'sheets' => $sheets,
+            'full_ok' => $fullErrors === [],
+            'full_errors' => array_slice($fullErrors, 0, 5),
+        ];
+    }
+
+    private static function checkAnchors(XlsxCellWriter $writer, array $sheets, array $anchorSets): array
+    {
+        $errors = [];
+        foreach ($anchorSets as $code => $anchors) {
+            if (!isset($sheets[$code])) {
+                $errors[] = "Sheet {$code} is missing.";
+                continue;
+            }
+            foreach ($anchors as $cell => $expected) {
+                $actual = strtolower(trim((string) $writer->read($sheets[$code], $cell)));
+                if (!str_contains($actual, $expected)) {
+                    $errors[] = "Sheet {$sheets[$code]}, cell {$cell}: expected \"{$expected}\".";
+                }
+            }
+        }
+
+        return $errors;
     }
 
     /**
@@ -106,7 +199,7 @@ final class EadTemplateLayout
         $found = [];
         foreach ($names as $name) {
             $code = strtolower(trim(strtok(trim($name), '_ -') ?: ''));
-            if (isset(self::ANCHORS[$code]) && !isset($found[$code])) {
+            if ((isset(self::ANCHORS[$code]) || isset(self::FULL_ANCHORS[$code])) && !isset($found[$code])) {
                 $found[$code] = $name;
             }
         }

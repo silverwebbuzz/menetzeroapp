@@ -255,6 +255,8 @@ list at once. If they ask for it in writing, list every step as a numbered list.
 7. The client gets an email link. No login is needed. They download the workbook, then approve it or ask for changes.
 8. When the board shows **Approved by client**, download the approved workbook and submit it to EAD.
 
+For a site at or above 25,000 tonnes, also click **Full MRV (3d1–4J)** on the site page. MENetZero suggests each fuel stream's class and writes the calculation formula, factors and methane figures. You and the client state the tiers and uncertainty, instruments, verification, data gaps, responsibilities, QA procedures and mitigation measures, then save. Until it is saved, the board counts these as missing details.
+
 Before sending, check the **Evidence** column on the board and the Evidence section on the site page. Every fuel entry should have its invoice attached. Upload invoices with **Upload bill** inside the client workspace and they are attached automatically. **Download evidence pack (.zip)** on the site page gives the workbook, every invoice and an index for the client's records.
 
 If the client asks for changes, their comment shows on the site page. Make the changes and send again. If the data changes after approval, the board shows **Data changed since it was sent**; send it again. The link expires after 30 days, and sending again withdraws the earlier link.

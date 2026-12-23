@@ -19,6 +19,7 @@ class EadFacilityService
     public function __construct(
         protected GridRegionResolver $regions,
         protected EadEmissionsService $emissions,
+        protected EadFullMrvService $fullMrv,
     ) {}
 
     /** Active locations in Abu Dhabi emirate (incl. Al Ain, Mussafah, Ruwais ...). */
@@ -38,12 +39,12 @@ class EadFacilityService
     {
         $facility = EadFacility::where('location_id', $location->id)->first();
         if ($facility) {
-            return $facility;
+            return $facility->setRelation('location', $location);
         }
 
         $company = $location->company;
 
-        return new EadFacility([
+        return (new EadFacility([
             'company_id' => $location->company_id,
             'location_id' => $location->id,
             'facility_name' => $location->name,
@@ -56,7 +57,7 @@ class EadFacilityService
                 'email' => $company->email,
                 'phone' => $company->phone,
             ] : null,
-        ]);
+        ]))->setRelation('location', $location);
     }
 
     /**
@@ -112,6 +113,9 @@ class EadFacilityService
         }
         if ($status === 'fully_electric') {
             $items[] = ['How electricity is used and where it comes from', filled($facility->electric_explanation), true];
+        }
+        if ($emissions['status'] === 'above') {
+            array_push($items, ...$this->fullMrv->checklistItems($facility, $emissions));
         }
 
         return array_map(fn ($i) => ['label' => $i[0], 'done' => (bool) $i[1], 'required' => $i[2]], $items);

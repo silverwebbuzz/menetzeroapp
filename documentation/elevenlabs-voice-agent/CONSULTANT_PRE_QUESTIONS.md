@@ -344,6 +344,9 @@ A: On the site's EAD page, under Client approval, click Send for approval. The c
 Q: The board says the data changed since it was sent. What do I do?
 A: Something in the site details or the emissions changed after the client saw it. Check the site, then send it for approval again.
 
+Q: Does MENetZero fill the full EAD MRV sheets for large sites?
+A: Yes, sheets 3d1 to 4J. Open the site and click Full MRV. MENetZero fills what it can calculate; you state the tiers, instruments, procedures and responsibilities, then save. Measurement-based monitoring (CEMS) is not supported; the workbook states it is not used.
+
 Q: What does the Evidence column on the EAD board mean?
 A: How much of the site's EAD tonnes is backed by an attached document, such as a fuel invoice. Open the site to see which entries have none.
 
