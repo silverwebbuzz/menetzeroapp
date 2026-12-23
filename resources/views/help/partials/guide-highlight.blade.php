@@ -13,15 +13,18 @@
     @if($title)
         <p class="portal-guide-highlight__title">{{ $title }}</p>
     @endif
-    <div class="portal-guide-highlight__mock" aria-hidden="true">
+    <div class="portal-guide-highlight__mock" @unless($hasPhoto) aria-hidden="true" @endunless>
         @if($hasPhoto)
-            <img
-                src="{{ asset($src) }}"
-                alt="{{ $highlight['alt'] ?? $title ?? 'Guide illustration' }}"
-                class="portal-guide-highlight__photo"
-                loading="lazy"
-                decoding="async"
-            >
+            {{-- The guide column is narrow, so a click opens the screenshot full size. --}}
+            <a href="{{ asset($src) }}" target="_blank" rel="noopener" title="Open full size" class="portal-guide-highlight__zoom">
+                <img
+                    src="{{ asset($src) }}"
+                    alt="{{ $highlight['alt'] ?? $title ?? 'Guide illustration' }}"
+                    class="portal-guide-highlight__photo"
+                    loading="lazy"
+                    decoding="async"
+                >
+            </a>
         @else
             @include('help.partials.guide-mock', [
                 'variant' => $variant,

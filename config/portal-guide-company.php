@@ -324,7 +324,15 @@ return [
             'summary' => 'Upload a bill or fuel invoice. The AI reads it, you check it, and it is saved with the bill as evidence.',
             'highlights' => [
                 [
+                    'title' => 'Upload bill → drop in a PDF or photo',
+                    'src' => 'images/help/company/bills/upload.webp',
+                    'variant' => 'bill-review',
+                    'theme' => 'company',
+                    'caption' => 'The counter shows how many AI bill reads your plan has left this term.',
+                ],
+                [
                     'title' => 'Check, then approve',
+                    'src' => 'images/help/company/bills/review.webp',
                     'variant' => 'bill-review',
                     'theme' => 'company',
                     'caption' => 'Every value the AI read can be changed. Nothing reaches your emissions until you approve.',

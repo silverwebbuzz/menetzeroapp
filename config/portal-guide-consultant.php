@@ -161,7 +161,7 @@ return [
                     'Send the workbook to the client for approval. They approve from an email link, with no login.',
                     'Once the board shows Approved by client, the client submits the approved workbook on facilitymrv.ead.ae by 31 March.',
                 ],
-                'why' => 'EAD holds the operator responsible for what is submitted, so the client approves the exact workbook first, and the invoices behind every figure are kept for five years.',
+                'why' => 'EAD holds the operator responsible for what is submitted, so the client approves the exact workbook first, and the invoices behind every figure are kept for five years. The Abu Dhabi EAD MRV section below has a 5-minute walkthrough video of the whole flow.',
                 'done' => 'The board shows Approved by client for every Abu Dhabi site, with its evidence documented.',
                 'screenshot' => [
                     'src' => 'images/help/consultant/setup/07-ead.webp',
@@ -302,6 +302,8 @@ return [
             ],
             'links' => [
                 ['route' => 'consultant.ead.index', 'label' => 'Abu Dhabi EAD MRV'],
+                // Unlisted on YouTube: anyone with the link can watch, it is not searchable.
+                ['url' => 'https://youtu.be/QwGNuQgVkX4', 'label' => 'Watch the 5-minute walkthrough video'],
             ],
         ],
         [

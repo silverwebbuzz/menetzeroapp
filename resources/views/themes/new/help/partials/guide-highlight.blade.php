@@ -26,9 +26,10 @@
     shells load the same stylesheets as their old counterparts, so every class
     the mocks use resolves.
 
-    aria-hidden on the frame: these are decorative previews, not content, and
-    are correctly hidden from screen readers. The alt text on a real photo is
-    kept anyway for when a browser ignores the attribute.
+    aria-hidden on the frame only for mocks: they are decorative previews, not
+    content. A real photo is a link to its full-size file, and a link inside an
+    aria-hidden frame would still take keyboard focus while being invisible to
+    screen readers, so photo frames are left visible and rely on the alt text.
 
     Data: $highlight $portal
 --}}
@@ -61,15 +62,18 @@
     @if($title)
         <p class="hgh__title">{{ $title }}</p>
     @endif
-    <div class="hgh__mock portal-guide-highlight__mock" aria-hidden="true">
+    <div class="hgh__mock portal-guide-highlight__mock" @unless($hasPhoto) aria-hidden="true" @endunless>
         @if($hasPhoto)
-            <img
-                src="{{ asset($src) }}"
-                alt="{{ $highlight['alt'] ?? $title ?? 'Guide illustration' }}"
-                class="hgh__photo portal-guide-highlight__photo"
-                loading="lazy"
-                decoding="async"
-            >
+            {{-- The guide column is narrow, so a click opens the screenshot full size. --}}
+            <a href="{{ asset($src) }}" target="_blank" rel="noopener" title="Open full size" class="portal-guide-highlight__zoom">
+                <img
+                    src="{{ asset($src) }}"
+                    alt="{{ $highlight['alt'] ?? $title ?? 'Guide illustration' }}"
+                    class="hgh__photo portal-guide-highlight__photo"
+                    loading="lazy"
+                    decoding="async"
+                >
+            </a>
         @else
             @include('help.partials.guide-mock', [
                 'variant' => $variant,

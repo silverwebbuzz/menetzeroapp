@@ -1661,6 +1661,11 @@ table.min-w-full tbody tr:hover { background-color: var(--canvas); }
     border-radius: var(--radius);
 }
 
+.portal-guide-highlight__zoom {
+    display: block;
+    cursor: zoom-in;
+}
+
 .portal-guide-highlight__caption {
     margin: 0;
     padding: 0.5rem 0.875rem;

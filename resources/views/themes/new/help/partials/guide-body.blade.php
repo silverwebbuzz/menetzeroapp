@@ -220,7 +220,8 @@
                             @if(!empty($section['links']))
                                 <div class="hg-links">
                                     @foreach($section['links'] as $link)
-                                        <a href="{{ route($link['route'], $link['params'] ?? []) }}" class="mnz-btn mnz-btn--ghost">
+                                        {{-- An outside link (the walkthrough video) opens in a new tab. --}}
+                                    <a href="{{ $link['url'] ?? route($link['route'], $link['params'] ?? []) }}" class="mnz-btn mnz-btn--ghost" @if(!empty($link['url'])) target="_blank" rel="noopener" @endif>
                                             {{ $link['label'] }}
                                         </a>
                                     @endforeach

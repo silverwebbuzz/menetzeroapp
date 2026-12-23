@@ -127,7 +127,8 @@
                         @if(!empty($section['links']))
                             <div class="flex flex-wrap gap-2">
                                 @foreach($section['links'] as $link)
-                                    <a href="{{ route($link['route'], $link['params'] ?? []) }}" class="btn btn-secondary btn-sm">
+                                    {{-- An outside link (the walkthrough video) opens in a new tab. --}}
+                                    <a href="{{ $link['url'] ?? route($link['route'], $link['params'] ?? []) }}" class="btn btn-secondary btn-sm" @if(!empty($link['url'])) target="_blank" rel="noopener" @endif>
                                         {{ $link['label'] }}
                                     </a>
                                 @endforeach
