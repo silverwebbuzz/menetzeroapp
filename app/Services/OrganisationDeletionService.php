@@ -259,6 +259,14 @@ class OrganisationDeletionService
             $paths[] = ['public', $company->logo_path];
         }
 
+        // EAD's MRV template is confidential to the operator; our copy goes
+        // with the company (the rows cascade, the files would not).
+        if (DB::getSchemaBuilder()->hasTable('ead_template_uploads')) {
+            foreach (DB::table('ead_template_uploads')->where('company_id', $company->id)->get(['disk', 'path']) as $upload) {
+                $paths[] = [$upload->disk, $upload->path];
+            }
+        }
+
         if (DB::getSchemaBuilder()->hasTable('consultants')
             && DB::getSchemaBuilder()->hasColumn('consultants', 'agency_company_id')) {
             foreach (Consultant::where('agency_company_id', $company->id)->get() as $consultant) {

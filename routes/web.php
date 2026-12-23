@@ -618,6 +618,13 @@ Route::middleware([
         Route::get('/iso-14064', [\App\Http\Controllers\Iso14064ReportController::class, 'preview'])->name('iso14064');
         Route::get('/iso-14064/pdf', [\App\Http\Controllers\Iso14064ReportController::class, 'exportPdf'])->name('iso14064.pdf');
 
+        // Abu Dhabi EAD Facility-Level MRV: one workbook per site per calendar year.
+        Route::get('/ead-mrv', [\App\Http\Controllers\EadMrvController::class, 'index'])->name('ead');
+        Route::post('/ead-mrv/template', [\App\Http\Controllers\EadMrvController::class, 'uploadTemplate'])->name('ead.template');
+        Route::get('/ead-mrv/{location}', [\App\Http\Controllers\EadMrvController::class, 'edit'])->whereNumber('location')->name('ead.facility');
+        Route::put('/ead-mrv/{location}', [\App\Http\Controllers\EadMrvController::class, 'update'])->whereNumber('location')->name('ead.facility.update');
+        Route::get('/ead-mrv/{location}/workbook', [\App\Http\Controllers\EadMrvController::class, 'download'])->whereNumber('location')->name('ead.download');
+
         // MENetZero 2.0 (Phase 5.3): Reports tab aliases. The existing
         // /disclosures/*/report URLs keep working unchanged (requirement 2);
         // these are additional entry points to the same previews.

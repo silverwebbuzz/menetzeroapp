@@ -262,7 +262,13 @@ Q: Which package do I need for the ISO 14064-1 PDF?
 A: The same as the GHG Inventory PDF. On Free the download is watermarked; Scope Basic and above give a clean file.
 
 Q: Does MENetZero produce the EAD Facility-Level MRV template?
-A: Not yet. EAD's programme covers large industrial facilities' Scope 1 emissions. If your facility is in scope, contact us and we will help prepare the data.
+A: Yes, for sites in Abu Dhabi. Open Reports, then Abu Dhabi EAD MRV. Upload the blank template from facilitymrv.ead.ae once, fill in each site's details, and download the filled workbook. A site below 25,000 tonnes needs only the short declaration, which MENetZero fills completely. A site at or above it also needs the technical sheets, usually done with a consultant.
+
+Q: Why is my EAD figure lower than my GHG inventory?
+A: EAD counts only Scope 1 carbon dioxide and methane for the calendar year. Electricity, Scope 3, refrigerant leakage and nitrous oxide are left out. The site page lists what was left out.
+
+Q: Why do I have to upload EAD's template myself?
+A: EAD marks its template confidential, so MENetZero does not include it. Download the blank Excel from facilitymrv.ead.ae and upload it once; MENetZero fills your copy.
 
 ---
 

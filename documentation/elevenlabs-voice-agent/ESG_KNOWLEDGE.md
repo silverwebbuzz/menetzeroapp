@@ -202,7 +202,7 @@ Q: Is the electricity factor the same across the UAE?
 A: No. Each emirate's grid has a different fuel mix, so Abu Dhabi and Dubai factors differ. That is why the location of each site matters — keep each location's city correct.
 
 Q: What is EAD Facility-Level MRV?
-A: The Environment Agency – Abu Dhabi's reporting programme for large industrial sites. It covers Scope 1 carbon dioxide and methane only, for facilities emitting 25,000 tonnes CO₂e or more a year in power and water, oil and gas, and industry. Each facility reports per calendar year on EAD's own template, due 31 March, and is checked by an ISO 14064 accredited verifier. MENetZero does not yet produce the EAD template; most offices and SMEs are not in scope.
+A: The Environment Agency – Abu Dhabi's reporting programme for large industrial sites. It covers Scope 1 carbon dioxide and methane only, for facilities emitting 25,000 tonnes CO₂e or more a year in power and water, oil and gas, and industry. Each facility reports per calendar year on EAD's own template, due 31 March. Checking by an accredited verifier is voluntary until 2027. Sites below the threshold still file a short declaration: an explanation plus the identifier and facility sheets. MENetZero checks each Abu Dhabi site against the threshold and fills EAD's workbook under Reports, Abu Dhabi EAD MRV.
 
 Q: Do Abu Dhabi facilities report to both EAD and MOCCAE?
 A: Facilities in EAD's programme report to EAD and do not submit separately to MOCCAE for the same emissions. Confirm your own position with EAD at ead.gov.ae.

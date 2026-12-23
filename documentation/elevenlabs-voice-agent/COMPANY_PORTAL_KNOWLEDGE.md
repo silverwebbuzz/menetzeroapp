@@ -344,6 +344,26 @@ PDF access follows the GHG Inventory PDF: watermarked on Free, clean on Scope Ba
 4. To fill them, open **Reporting Settings** and complete the **ISO 14064-1 report** section for the same year. Save.
 5. Return to the report and click **Download PDF**.
 
+### Abu Dhabi EAD MRV
+
+**Page:** [Abu Dhabi EAD MRV](https://app.menetzero.com/reports/ead-mrv)
+
+For sites in Abu Dhabi emirate only (a location counts when its city is in the emirate, such as Abu Dhabi, Al Ain, Mussafah or Ruwais). EAD's Facility-Level MRV counts **Scope 1 carbon dioxide and methane only**, per site, per **calendar year**. Electricity, Scope 3, refrigerant leakage and nitrous oxide are not counted, so the EAD figure is lower than the site's GHG inventory.
+
+The page shows each site's total against the **25,000 tonnes** threshold: below, close (above 20,000), at or above, or no data. A site below the threshold only needs a short declaration: the explanation on EAD's guidance tab plus sheets 2c1 and 2c2. MENetZero fills all of that. A site at or above it also needs sheets 3d1 to 4J, usually completed with a consultant.
+
+EAD's template is confidential, so MENetZero does not include it. The company downloads the blank Excel from facilitymrv.ead.ae once and uploads it; MENetZero fills that copy and changes nothing else in it. Uploading the template and editing site details need permission to edit locations. The download uses the Excel export of the package.
+
+### PROCEDURE: Prepare the EAD MRV workbook
+
+1. Open **Reports**, then **Abu Dhabi EAD MRV** in the left sidebar.
+2. Pick the **calendar year**. It defaults to last year, because reports are due by 31 March for the previous year.
+3. Upload the blank template from facilitymrv.ead.ae, once for the company.
+4. Click **Open** next to a site.
+5. Fill in the facility details: permit and licence numbers, coordinates, a description of the site, the contacts, sector, products, and whether methane occurs. The checklist on the right shows what is still missing.
+6. Click **Save facility details**.
+7. Click **Download EAD workbook**, check it in Excel, then submit it to EAD through facilitymrv.ead.ae.
+
 ---
 
 ## 9. Disclosures & sustainability reports
@@ -434,6 +454,7 @@ Managed clients usually do not see this directory (their consultant already mana
 | Quick Input / Input Data | Where activity data is entered |
 | GHG Inventory | Aggregated emissions report and exports |
 | ISO 14064-1 | International inventory standard; Categories 1–6 instead of Scopes 1–3, same totals |
+| EAD MRV | Abu Dhabi facility reporting: Scope 1 CO₂ and CH₄ per site, 25,000 t threshold, EAD's Excel workbook |
 | Grid emission factor | kg CO₂e per kWh of electricity; differs by emirate and year |
 | Watermark | Free-trial stamp on allowed download files |
 | PRY / reporting year | Calendar year you report against |

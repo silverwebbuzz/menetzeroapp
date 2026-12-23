@@ -394,6 +394,15 @@ return [
                     'year' => true,
                 ],
                 [
+                    'label' => 'Abu Dhabi EAD MRV',
+                    'icon' => 'doc',
+                    'route' => 'reports.ead',
+                    'gate' => 'reports',
+                    'active' => ['reports.ead'],
+                    // EAD reports by calendar year, chosen on the page itself.
+                    'year' => false,
+                ],
+                [
                     'label' => 'Disclosure hub',
                     'icon' => 'grid',
                     'route' => 'disclosures.hub',

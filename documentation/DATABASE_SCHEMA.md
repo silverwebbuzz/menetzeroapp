@@ -152,5 +152,16 @@ subscription term are counted from `bill_uploads` against
 (`php artisan bills:grant`), each valid to its `expires_at`. Bill rows are kept
 when a company is deleted (`company_id` is nulled); its top-ups are deleted.
 
+**Abu Dhabi EAD MRV** (added 2026-12-22, `/reports/ead-mrv`) — `ead_facilities`
+is one row per Abu Dhabi location (unique `location_id`) holding what EAD's
+workbook asks that `locations` does not: permit and licence numbers,
+coordinates, sector, products (JSON), contacts (JSON), methane yes/no and
+optional typed explanations. Emissions are never stored there; they are read
+from `measurement_data` (Scope 1, CO2 + CH4 at AR5, calendar year) each time.
+`ead_template_uploads` holds the blank EAD workbook each company uploads,
+because EAD marks it confidential and it is not shipped with the app; the
+export fills that copy. Both cascade with the company, and the template files
+are deleted with it (`OrganisationDeletionService::collectFiles`).
+
 **Site & infrastructure** — `site_pages`, `site_settings`, `email_templates`,
 `cache`, `cache_locks`, `jobs`, `job_batches`, `failed_jobs`, `migrations`
