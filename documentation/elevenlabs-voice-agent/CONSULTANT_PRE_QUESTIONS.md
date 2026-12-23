@@ -183,6 +183,9 @@ A: Usually hidden — you are already their consultant.
 Q: How do I set up a new client’s emissions?
 A: Enter workspace → add Locations → set emission boundaries → Quick Input (or bulk import) → review GHG Inventory → complete Disclosures. Details: https://app.menetzero.com/consultant/company-portal-guide
 
+Q: Can I upload a client's bills instead of typing them?
+A: Yes. Inside the client workspace open Upload bill and upload the PDF or photo. The AI reads it; you check the values, choose the location and year, and approve. Emissions are calculated with MENetZero's own factors and the bill is kept as the entry's evidence. It uses the client's bill allowance from your package.
+
 Q: Where do I get help with DEWA bills and bulk import columns?
 A: Inside the client workspace open Input Data → Scope 1 & 2 Help Guide, or use the Company portal guide Quick Input section.
 

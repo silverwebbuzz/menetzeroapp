@@ -142,6 +142,7 @@ return [
                     'On the form, choose the Year and Location first. The form stays locked until both are selected.',
                     'Enter one row per bill or receipt, for example the January DEWA invoice, with its quantity and unit.',
                     'The platform calculates tCO₂e automatically. Do not convert anything yourself.',
+                    'Have the bill as a PDF or photo? Use Upload bill instead: the AI reads it, you check the values and approve, and the bill is attached to the entry as evidence.',
                     'Have many bills? Use Bulk import (paid plans). Read the Scope 1 & 2 data guide first.',
                     'Add an evidence link to the bill (for example a shared-drive link) so auditors can check it.',
                 ],
@@ -315,6 +316,41 @@ return [
             'links' => [
                 ['route' => 'quick-input.index', 'label' => 'Input Data'],
                 ['route' => 'quick-input.help-guide', 'label' => 'Scope 1 & 2 data guide'],
+            ],
+        ],
+        [
+            'id' => 'bills',
+            'title' => 'Upload bill (AI bill reading)',
+            'summary' => 'Upload a bill or fuel invoice. The AI reads it, you check it, and it is saved with the bill as evidence.',
+            'highlights' => [
+                [
+                    'title' => 'Check, then approve',
+                    'variant' => 'bill-review',
+                    'theme' => 'company',
+                    'caption' => 'Every value the AI read can be changed. Nothing reaches your emissions until you approve.',
+                ],
+            ],
+            'body' => 'Upload bill reads utility bills, fuel invoices and fuel receipts from any UAE supplier, as a PDF or a photo: electricity, district cooling, natural gas, LPG, diesel, petrol and water. The AI only reads the document: the supplier, account, billing period, quantities and units. The emissions are calculated with MENetZero\'s own emission factors, the same ones Input Data uses. You check every value, choose the location and fiscal year, and approve. Each line then becomes an entry in Input Data with the bill attached as its supporting document.',
+            'steps' => [
+                ['title' => 'Upload', 'body' => 'Open Upload bill in the sidebar and drop in a PDF, JPG, PNG or WebP file (up to 10 MB; photos under 5 MB). Reading usually takes less than a minute. Keep the page open.'],
+                ['title' => 'Check the bill details', 'body' => 'Supplier, emirate, account number, billing period and total. The emirate decides which electricity grid factor applies, so correct it if it is wrong.'],
+                ['title' => 'Check each line', 'body' => 'Type, quantity and unit. Change anything that is wrong and click Save and recalculate. Tick Remove this line for anything that does not belong to you.'],
+                ['title' => 'Choose where it goes', 'body' => 'Pick the location and fiscal year. MENetZero suggests them: your only site, the site this account\'s last bill went to, or a site in the supplier\'s emirate.'],
+                ['title' => 'Approve and save', 'body' => 'Each line is saved as an entry with the bill attached. Use Reject for a file that is not a bill.'],
+            ],
+            'tips' => [
+                'Uploading the same file again uses no extra bill: you see the earlier result.',
+                'If a saved bill already has the same account and billing period, you are warned before saving, so nothing is counted twice.',
+                'The billing period decides which year an entry counts in. The AI notes it when a period crosses into a new year.',
+                'Water lines show the cubic metres for GRI 303 water withdrawal, but are not saved as emission entries.',
+                'Read the AI\'s warnings before approving. They point out estimated readings, arrears included in the total, or anything unusual.',
+                'Delete a saved entry in Input Data and its bill can be approved again.',
+                'Bills per subscription year: Essential 60, Carbon 600, ESG 1,200, Enterprise unlimited (fair use). Free includes 3 in total. Paid plans can buy an extra pack from the Upload bill page. A consultant-managed company uses its consultant\'s package.',
+                'For Abu Dhabi sites, fuel invoices are the record EAD accepts for how much fuel was burned. The site\'s EAD page shows how much of its total is backed by an invoice.',
+            ],
+            'links' => [
+                ['route' => 'bills.index', 'label' => 'Upload bill'],
+                ['route' => 'quick-input.index', 'label' => 'Input Data'],
             ],
         ],
         [
@@ -499,6 +535,14 @@ return [
     ],
 
     'faq' => [
+        [
+            'q' => 'Does the AI decide my emissions when I upload a bill?',
+            'a' => 'No. The AI only reads the bill: supplier, period, quantities and units. MENetZero calculates the emissions with its own published emission factors, and nothing is saved until you have checked the values and clicked Approve and save.',
+        ],
+        [
+            'q' => 'What if the AI reads a bill wrongly?',
+            'a' => 'Correct the value on the bill page and click Save and recalculate before approving. If the entry is already saved, delete it in Input Data and the bill can be checked and approved again.',
+        ],
         [
             'q' => 'What is the difference between Quick Input and GHG Inventory?',
             'a' => 'Quick Input is where you enter raw activity data (kWh, litres, km, etc.). GHG Inventory is the aggregated report built from those entries.',

@@ -20,7 +20,7 @@ return [
      */
     'setup' => [
         'title' => 'Setup checklist: get your agency ready',
-        'body' => 'Do these steps in order the first time you use the consultant portal. Steps 1–2 get you listed in the directory. Steps 3–5 get your first client working end to end.',
+        'body' => 'Do these steps in order the first time you use the consultant portal. Steps 1–2 get you listed in the directory. Steps 3–5 get your first client working end to end. Steps 6–8 are for when you need them: more clients, Abu Dhabi EAD reports and your own team.',
         'steps' => [
             [
                 'title' => 'Complete your consultant profile',
@@ -114,7 +114,8 @@ return [
                     'Add every site as a location, with the correct city so the right emirate electricity factor applies.',
                     'Set emission boundaries for each location.',
                     'Set the reporting methodology: base year, intensity denominator and Scope 3 coverage.',
-                    'Enter the client\'s bills in Input Data, then check the GHG Inventory.',
+                    'Enter the client\'s bills: upload PDFs or photos with Upload bill, where the AI reads them and you approve, or type them in Input Data. Then check the GHG Inventory.',
+                    'Repeat steps 3–5 for each new client. Each one uses a place from your capacity.',
                 ],
                 'why' => 'A client with no location cannot enter any data, and a source left out of the boundaries cannot be entered at all, so it is missing from their totals.',
                 'done' => 'The client\'s GHG Inventory shows emissions for every location, and their emissions count towards your agency dashboard\'s portfolio total.',
@@ -143,6 +144,48 @@ return [
                     'src' => 'images/help/consultant/setup/06-packs.webp',
                     'variant' => 'pack-card',
                     'title' => 'Plans & Billing',
+                ],
+            ],
+            [
+                'title' => 'Abu Dhabi clients: prepare the EAD MRV report',
+                'badge' => 'Optional',
+                'who' => 'Consultant, with the client approving',
+                'route' => 'consultant.ead.index',
+                'link_label' => 'Open Abu Dhabi EAD MRV',
+                'points' => [
+                    'Open Abu Dhabi EAD MRV in the sidebar and pick the calendar year. Every Abu Dhabi site of your clients is listed, with its Scope 1 CO₂ + CH₄ total against the 25,000 t threshold.',
+                    'Click Open on a site. You land on its EAD page inside that client\'s workspace.',
+                    'Upload the blank EAD template once per client, exactly as downloaded from facilitymrv.ead.ae.',
+                    'Fill the facility details until the checklist is complete, and upload the fuel invoices with Upload bill so each entry carries its evidence.',
+                    'For a site at or above 25,000 t, open Full MRV (3d1–4J), check the suggested classes, state the tiers, instruments, procedures and responsibilities, and save.',
+                    'Send the workbook to the client for approval. They approve from an email link, with no login.',
+                    'Once the board shows Approved by client, the client submits the approved workbook on facilitymrv.ead.ae by 31 March.',
+                ],
+                'why' => 'EAD holds the operator responsible for what is submitted, so the client approves the exact workbook first, and the invoices behind every figure are kept for five years.',
+                'done' => 'The board shows Approved by client for every Abu Dhabi site, with its evidence documented.',
+                'screenshot' => [
+                    'src' => 'images/help/consultant/setup/07-ead.webp',
+                    'variant' => 'ead-board-row',
+                    'title' => 'Abu Dhabi EAD MRV',
+                ],
+            ],
+            [
+                'title' => 'Add your agency team',
+                'badge' => 'Optional',
+                'who' => 'Consultant (agency owner)',
+                'route' => 'consultant.team.index',
+                'link_label' => 'Open Team & Access',
+                'points' => [
+                    'Open Team & Access and invite colleagues by email.',
+                    'Give each one a role: for example, client work only, without Plans & Billing or directory settings.',
+                    'Remove access when someone leaves.',
+                ],
+                'why' => 'Colleagues can work on your clients under their own login, and nobody gets more access than they need.',
+                'done' => 'Your colleagues appear in Team & Access, and can open the client workspaces their role allows.',
+                'screenshot' => [
+                    'src' => 'images/help/consultant/setup/08-team.webp',
+                    'variant' => 'team-invite',
+                    'title' => 'Team & Access',
                 ],
             ],
         ],
@@ -347,6 +390,7 @@ return [
             'body' => 'When you enter a client workspace, use the company Help & guide for detailed steps on locations, Quick Input, reports, and disclosures. Each managed client follows the package depth of the capacity row it was created under (Carbon through Enterprise).',
             'steps' => [
                 'Locations & emission boundaries — set up sites and applicable categories.',
+                'Upload bill — upload a client\'s bill or fuel invoice as a PDF or photo. The AI reads it, you check and approve, and the bill is attached to the entry as evidence. It uses the client\'s bill allowance from your package.',
                 'Quick Input & bulk import — enter DEWA, fuel, fleet, and Scope 3 data (within package limits).',
                 'GHG Inventory — review totals and export Excel/PDF for the client (clean when a paid package is active).',
                 'Disclosures — complete forms where available; PDF exports depend on entitlements.',
@@ -401,6 +445,10 @@ return [
         [
             'q' => 'Can I hold Carbon and ESG packs at the same time?',
             'a' => 'Yes. Each pack keeps its own places and end date. When you add a client, pick the pack it should use.',
+        ],
+        [
+            'q' => 'Can I upload my clients\' bills instead of typing them?',
+            'a' => 'Yes. Inside the client workspace, open Upload bill and upload the PDF or photo. The AI reads it; you check the values, choose the location and year, and approve. Emissions are calculated with MENetZero\'s own factors, and the bill is kept as the entry\'s evidence. See Upload bill in the Company portal guide.',
         ],
         [
             'q' => 'Where do I get help with DEWA bills and bulk import columns?',

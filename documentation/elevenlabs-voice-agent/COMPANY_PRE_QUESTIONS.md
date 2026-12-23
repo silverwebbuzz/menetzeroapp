@@ -132,10 +132,30 @@ A: No. For most UAE offices you mainly need utility bills, fuel receipts, and ma
 
 ---
 
+## Upload bill (AI bill reading)
+
+Q: Can I upload my bill instead of typing it?
+A: Yes. Open Upload bill in the sidebar and upload a PDF or photo of any UAE utility bill or fuel invoice (DEWA, ADDC, district cooling, gas, diesel, LPG, petrol). The AI reads it, you check the values, choose the location and year, and click Approve and save. Each line becomes an Input Data entry with the bill attached as evidence.
+
+Q: Does the AI calculate my emissions?
+A: No. The AI only reads the bill: supplier, period, quantities and units. MENetZero calculates the emissions with its own published emission factors, and nothing is saved until you approve.
+
+Q: The AI read my bill wrongly. What do I do?
+A: Correct the value on the bill page and click Save and recalculate, then approve. If it is already saved, delete the entry in Input Data and the bill can be checked and approved again.
+
+Q: What files can I upload?
+A: PDF, JPG, PNG or WebP, up to 10 MB (photos under 5 MB). Reading usually takes less than a minute.
+
+Q: How many bills can I upload?
+A: Per subscription year: Essential 60, Carbon 600, ESG 1,200, Enterprise unlimited (fair use). Free includes 3 in total. Paid plans can buy an extra pack on the Upload bill page. Uploading the same file again uses no extra bill.
+
+Q: Will a bill be counted twice if I upload it twice?
+A: No. The same file shows the earlier result. A different file for the same account and billing period gets a warning before you save.
+
 ## Electricity & UAE bills
 
 Q: How do I enter my DEWA bill?
-A: Quick Input → Scope 2 → Electricity → pick year and your Dubai location → enter total kWh from the bill (Consumption/Usage), save. The Dubai grid factor is applied automatically. Do not enter the AED amount.
+A: Quick Input → Scope 2 → Electricity → pick year and your Dubai location → enter total kWh from the bill (Consumption/Usage), save. The Dubai grid factor is applied automatically. Do not enter the AED amount. Or upload the bill PDF with Upload bill and let the AI read it for you to check.
 
 Q: How do I enter ADDC electricity?
 A: Same steps — pick your Abu Dhabi location and enter total kWh. The Abu Dhabi factor for that year is applied automatically.

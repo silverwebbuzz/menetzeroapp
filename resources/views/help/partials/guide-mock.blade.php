@@ -346,6 +346,46 @@
         </div>
         @break
 
+    @case('bill-review')
+        <div class="card" style="margin: 0;">
+            <div class="card-body" style="padding: 0.875rem 1rem;">
+                <div class="flex items-center justify-between gap-3">
+                    <div>
+                        <div class="text-sm font-medium">Diesel invoice · 01–30 Nov 2026</div>
+                        <div class="text-xs text-slate-500">Read by AI · high confidence · check before saving</div>
+                    </div>
+                    <span class="text-sm font-semibold">43.38 tCO₂e</span>
+                </div>
+                <div class="text-xs text-slate-600" style="margin-top: 0.5rem;">Diesel · 16,300 litres · Scope 1 · Location: Mussafah Yard · FY 2026</div>
+                <div class="flex gap-2" style="margin-top: 0.625rem;">
+                    <span class="btn btn-primary btn-sm" style="pointer-events: none;">Approve and save</span>
+                    <span class="btn btn-secondary btn-sm" style="pointer-events: none;">Save and recalculate</span>
+                </div>
+            </div>
+        </div>
+        @break
+    @case('ead-board-row')
+        <div class="table-wrap" style="max-height: none;">
+            <table class="table" style="font-size: 0.8125rem;">
+                <thead>
+                    <tr>
+                        <th>Client · site</th>
+                        <th>Scope 1 CO₂ + CH₄</th>
+                        <th>Evidence</th>
+                        <th>Client approval</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Al Noor Trading · Mussafah</td>
+                        <td><strong>593.55 t</strong> · below 25,000 t</td>
+                        <td>82% documented</td>
+                        <td>Approved by client</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        @break
     @default
         <div class="text-sm text-slate-500 italic">UI preview</div>
 @endswitch

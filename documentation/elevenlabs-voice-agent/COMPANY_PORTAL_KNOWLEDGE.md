@@ -211,6 +211,16 @@ step worked before moving to the next.
 5. Enter that number. Never enter the AED amount.
 6. Save. One bill is one row. The Dubai grid factor is applied automatically because the location is in Dubai.
 
+### PROCEDURE: Upload a bill and let the AI read it
+
+1. Open **Upload bill** in the sidebar.
+2. Drop in the bill or fuel invoice as a PDF or photo (PDF, JPG, PNG or WebP, up to 10 MB).
+3. Wait for the AI to read it, usually less than a minute. Keep the page open.
+4. Check the supplier, emirate, account and billing period. The emirate decides the electricity grid factor.
+5. Check each line's type, quantity and unit. Correct anything wrong and click **Save and recalculate**.
+6. Choose the **Location** and **Fiscal year**. MENetZero suggests them.
+7. Click **Approve and save**. Each line is saved as an Input Data entry with the bill attached as evidence.
+
 ### PROCEDURE: Add a new location
 
 1. Open **Locations** in the left sidebar.
