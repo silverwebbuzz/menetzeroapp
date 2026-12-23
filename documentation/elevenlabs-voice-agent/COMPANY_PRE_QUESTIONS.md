@@ -290,6 +290,12 @@ A: EAD counts only Scope 1 carbon dioxide and methane for the calendar year. Ele
 Q: My consultant sent me an EAD approval link. What do I do?
 A: Open the link; no login is needed. Download the workbook and check it. Then choose Approve or Ask for changes, type your name and submit. If you ask for changes, say what is wrong so your consultant can fix it.
 
+Q: Who signs off our EAD report?
+A: The person who signs off for the facility operator. On the site's EAD page, under Client approval, enter their name, email and job title and click Send for approval. They get an email link, need no login, download the exact workbook, and approve or ask for changes by typing their name. The link is valid for 30 days; if the details or emissions change afterwards, the approval is marked out of date and you send it again.
+
+Q: Our Abu Dhabi site only uses electricity. Do we still report to EAD?
+A: It can still file the short declaration. On the site's EAD page set the status to "Operating, runs on electricity only" and explain how electricity is used and where it comes from. The site then shows as Fully electric.
+
 Q: My site is above 25,000 tonnes. What else do I fill in?
 A: Open the site's EAD page and click Full MRV. MENetZero fills the stream classes, formula, factors and methane figures. You state the tier and uncertainty of each major and minor fuel, the measuring instruments, verification, data gaps, responsibilities, QA procedures and mitigation measures, then save.
 

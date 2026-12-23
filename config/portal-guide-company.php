@@ -166,6 +166,7 @@ return [
                     'A location with zero emissions usually means its boundaries were not set or its bills were not entered.',
                     'Electricity totals look wrong? Check that the location\'s city names the correct emirate.',
                     'Download the Excel or PDF export to share or archive. Free plans get watermarked trial files.',
+                    'Have sites in Abu Dhabi? Prepare their EAD report too: see Abu Dhabi EAD MRV below.',
                 ],
                 'why' => 'This step catches setup mistakes before the numbers go into a report or a MOCCAE submission.',
                 'done' => 'Every location shows emissions for every source you ticked, and the totals match your bills.',
@@ -362,6 +363,65 @@ return [
             ],
         ],
         [
+            'id' => 'ead',
+            'title' => 'Abu Dhabi EAD MRV',
+            'summary' => 'Facility-Level MRV for Abu Dhabi sites: threshold check, EAD\'s workbook filled for you, invoices as evidence, sign-off by link.',
+            'highlights' => [
+                [
+                    'title' => 'Your Abu Dhabi sites',
+                    'src' => 'images/help/company/ead/01-sites.webp',
+                    'variant' => 'ead-board-row',
+                    'theme' => 'company',
+                    'caption' => 'Upload EAD\'s blank template once, then open each site. Every site is checked against the 25,000 t threshold.',
+                ],
+                [
+                    'title' => 'A site\'s EAD page',
+                    'src' => 'images/help/company/ead/02-site.webp',
+                    'variant' => 'ead-board-row',
+                    'theme' => 'company',
+                    'caption' => 'The emissions EAD counts, per source stream, and a checklist of what the workbook still needs.',
+                ],
+                [
+                    'title' => 'Full MRV (3d1–4J)',
+                    'src' => 'images/help/company/ead/03-full-mrv.webp',
+                    'variant' => 'ead-board-row',
+                    'theme' => 'company',
+                    'caption' => 'For sites at or above 25,000 t. MENetZero suggests each stream\'s class; you state the tier and uncertainty.',
+                ],
+                [
+                    'title' => 'Approval by link',
+                    'src' => 'images/help/company/ead/04-approval.webp',
+                    'variant' => 'ead-board-row',
+                    'theme' => 'company',
+                    'caption' => 'The person who signs off gets an email link, reviews the exact workbook and approves it. No login needed.',
+                ],
+            ],
+            'body' => 'Abu Dhabi\'s Environment Agency (EAD) asks facilities in the emirate to report their emissions each calendar year in EAD\'s own Excel workbook, by 31 March for the previous year. EAD counts only Scope 1 carbon dioxide and methane, per site, so its figure is lower than your GHG inventory: electricity, Scope 3, refrigerant leakage and nitrous oxide are left out. A site below 25,000 tCO₂e needs only the short declaration (the guidance tab and sheets 2c1 and 2c2), which MENetZero fills completely from your entries and the site details. A site at or above 25,000 t must also complete the monitoring plan, sheets 3d1 to 4J. Your fuel invoices are the evidence: EAD accepts them as the record of how much fuel was burned.',
+            'steps' => [
+                ['title' => 'Check your sites', 'body' => 'A location counts when its city is in Abu Dhabi emirate (Abu Dhabi, Al Ain, Mussafah, Ruwais, Al Dhafra …). Enter each site\'s fuel for the year in Input Data, or upload the invoices with Upload bill.'],
+                ['title' => 'Upload EAD\'s template once', 'body' => 'Open Reports → Abu Dhabi EAD MRV, pick the calendar year and upload the blank template from facilitymrv.ead.ae. EAD marks it confidential, so MENetZero does not include it; your copy is filled and nothing else in it is changed.'],
+                ['title' => 'Complete each site', 'body' => 'Click Open next to a site and fill in the facility details: permit and licence numbers, address and coordinates, description, contacts, sector, products and whether methane occurs. The Ready to submit? checklist shows what is still missing. Click Save facility details.'],
+                ['title' => 'Check the evidence', 'body' => 'The Evidence section lists every entry EAD counts and the share of tonnes backed by a document. Invoices read with Upload bill are attached already; click Attach for any entry without one.'],
+                ['title' => 'Full MRV, if at or above 25,000 t', 'body' => 'Click Full MRV (3d1–4J). Check the suggested class of each fuel stream, state the tier and uncertainty of each major and minor stream, the measuring instruments, verification, data gaps, responsibilities, QA procedures and mitigation measures, then save.'],
+                ['title' => 'Get it signed off', 'body' => 'Under Client approval, enter the name, email and job title of the person who signs off for the operator and click Send for approval. They get an email link, download the exact workbook, and approve or ask for changes by typing their name.'],
+                ['title' => 'Submit to EAD', 'body' => 'Download the approved workbook and submit it through facilitymrv.ead.ae. Download the evidence pack (.zip) and keep it.'],
+            ],
+            'tips' => [
+                'The year defaults to last year, because reports are due by 31 March for the previous one.',
+                'A site that burns no fuel can still file the short declaration: set its status to "Operating, runs on electricity only" and explain how electricity is used and where it comes from. It then shows as Fully electric.',
+                'An invoice whose billing period crosses into a new year is split between the two years by days.',
+                'If the site details or emissions change after you send for approval, the approval is marked out of date. Send it again.',
+                'The approval link is valid for 30 days. Sending again withdraws the earlier link.',
+                'Keep invoices for five years: EAD or a verifier can ask for them. The evidence pack has the workbook, every document and an index.',
+                'A site below the threshold can prepare the full MRV too; once saved, it is included in the workbook.',
+                'If a consultant manages your account, they prepare this and send it to you for approval.',
+            ],
+            'links' => [
+                ['route' => 'reports.ead', 'label' => 'Abu Dhabi EAD MRV'],
+                ['route' => 'bills.index', 'label' => 'Upload bill'],
+            ],
+        ],
+        [
             'id' => 'reports',
             'title' => 'GHG Inventory & exports',
             'summary' => 'Official inventory views and file exports.',
@@ -379,16 +439,13 @@ return [
                     'caption' => 'Aggregated tCO₂e by scope and category from your Quick Input entries.',
                 ],
             ],
-            'body' => 'The GHG Inventory report aggregates all entered data by scope, category, and location for your selected reporting year. Export to Excel or PDF for auditors, MOCCAE submissions, or internal review. The ISO 14064-1 report shows the same entries for the whole company, grouped into ISO Categories 1–6, with emissions per gas, uncertainty and exclusions — no need to choose a standard, both use the same data. Abu Dhabi sites have an EAD MRV page: it checks each site against EAD\'s 25,000 tCO₂e threshold (Scope 1 CO₂ and CH₄ only, calendar year) and fills EAD\'s own Excel workbook, which you upload once. On Free, allowed downloads are watermarked trial files — upgrade to Carbon or higher for clean official exports.',
+            'body' => 'The GHG Inventory report aggregates all entered data by scope, category, and location for your selected reporting year. Export to Excel or PDF for auditors, MOCCAE submissions, or internal review. The ISO 14064-1 report shows the same entries for the whole company, grouped into ISO Categories 1–6, with emissions per gas, uncertainty and exclusions — no need to choose a standard, both use the same data. Abu Dhabi sites also have an EAD MRV report: see Abu Dhabi EAD MRV above. On Free, allowed downloads are watermarked trial files — upgrade to Carbon or higher for clean official exports.',
             'steps' => [
                 'Select reporting year and filters on the reports page.',
                 'Review scope totals and activity breakdown.',
                 'Export Excel for working papers or PDF for sharing.',
                 'IEQT export available where configured for UAE reporting formats.',
                 'For an ISO 14064-1 report, open Reports → ISO 14064-1, pick the year and download the PDF.',
-                'For Abu Dhabi EAD MRV, open Reports → Abu Dhabi EAD MRV, upload the blank template from facilitymrv.ead.ae, complete each site\'s details and download its workbook.',
-                'A site at or above 25,000 t also needs the full MRV: click Full MRV (3d1–4J) on its EAD page, check the suggested class of each fuel, state the tier and uncertainty, instruments, procedures and responsibilities, and save.',
-                'On the site\'s EAD page, check Evidence: every fuel entry should have its invoice attached. Upload bill attaches it for you. Download the evidence pack (.zip) and keep it for five years.',
             ],
             'tips' => [
                 'Watermarked Free downloads are for exploration only — not for official filings.',
@@ -543,6 +600,14 @@ return [
     ],
 
     'faq' => [
+        [
+            'q' => 'Do I have to report to EAD?',
+            'a' => 'If you operate a facility in Abu Dhabi emirate, EAD asks for a Facility-Level MRV report each calendar year, by 31 March for the previous year. Open Reports → Abu Dhabi EAD MRV: it lists your Abu Dhabi sites and checks each against the 25,000 tCO₂e threshold. A site below it needs only the short declaration, which MENetZero fills completely.',
+        ],
+        [
+            'q' => 'Why is my EAD figure lower than my GHG inventory?',
+            'a' => 'EAD counts only Scope 1 carbon dioxide and methane, per site and calendar year. Electricity, Scope 3, refrigerant leakage and nitrous oxide are left out; the site\'s EAD page lists what was left out.',
+        ],
         [
             'q' => 'Does the AI decide my emissions when I upload a bill?',
             'a' => 'No. The AI only reads the bill: supplier, period, quantities and units. MENetZero calculates the emissions with its own published emission factors, and nothing is saved until you have checked the values and clicked Approve and save.',

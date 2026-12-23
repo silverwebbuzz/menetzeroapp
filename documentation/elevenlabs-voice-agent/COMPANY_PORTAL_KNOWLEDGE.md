@@ -372,7 +372,9 @@ EAD's template is confidential, so MENetZero does not include it. The company do
 4. Click **Open** next to a site.
 5. Fill in the facility details: permit and licence numbers, coordinates, a description of the site, the contacts, sector, products, and whether methane occurs. The checklist on the right shows what is still missing.
 6. Click **Save facility details**.
-7. Click **Download EAD workbook**, check it in Excel, then submit it to EAD through facilitymrv.ead.ae.
+7. Check **Evidence**: every fuel entry should have its invoice. Upload bill attaches it; click **Attach** for any entry without one.
+8. Under **Client approval**, enter the name, email and job title of the person who signs off for the operator and click **Send for approval**. They approve from an email link, with no login.
+9. Click **Download EAD workbook** (or the approved workbook), check it in Excel, then submit it to EAD through facilitymrv.ead.ae.
 
 **Full MRV (sites at or above 25,000 tonnes).** These sites must also complete sheets 3d1 to 4J, the monitoring plan. On the site's EAD page, click **Full MRV (3d1–4J)**. MENetZero fills what it can work out from the entries: the ID and tonnes of each fuel stream, its possible class (de minimis, minor or major, using EAD's limits), the calculation formula and emission factors, the methane figures, and "not applicable" for measurement-based and fall-back methods. The company states the rest: the tier and uncertainty of each major and minor stream, the measuring instruments (for invoiced fuel, the supplier's meter), how data are verified, data gaps, who is responsible, the QA procedures and any mitigation measures. The page shows suggestions until it is saved; nothing is written into the workbook as the company's statement until then. Tier limits: tier 1 ±7.5%, tier 2 ±5%, tier 3 ±2.5%, tier 4 ±1.5%. A site below the threshold can prepare the full MRV too; once saved, it is included in the workbook.
 
