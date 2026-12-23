@@ -8,6 +8,7 @@
         'near' => ['Close to threshold', 'bg-amber-50 text-amber-800 border-amber-200'],
         'below' => ['Below threshold', 'bg-emerald-50 text-emerald-800 border-emerald-200'],
         'no_data' => ['No Scope 1 data', 'bg-gray-50 text-gray-700 border-gray-200'],
+        'electric' => ['Fully electric', 'bg-emerald-50 text-emerald-800 border-emerald-200'],
     ];
     $daysLeft = $board['days_left'];
 @endphp
@@ -68,7 +69,7 @@
         <tbody class="divide-y divide-gray-100">
             @forelse($board['rows'] as $row)
                 @php
-                    [$tLabel, $tClasses] = $thresholdBadges[$row['emissions']['status']];
+                    [$tLabel, $tClasses] = $thresholdBadges[$row['emissions']['status'] === 'no_data' && $row['fully_electric'] ? 'electric' : $row['emissions']['status']];
                     [$aLabel, $aClasses] = $states[$row['approval_state']];
                 @endphp
                 <tr class="align-top">

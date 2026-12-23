@@ -67,7 +67,8 @@ Every command that changes data is a dry run unless given `--force` or `--apply`
 
 ### Seeders on production
 
-- Demo seeders (`ConsultantDemoSeeder`, `ConsultantFullDemoSeeder`, `BasicDataSeeder`, `SimpleUaeSeeder`, both `Falcon*` seeders, `DatabaseSeeder`) refuse to run on production.
+- Demo seeders (`ConsultantDemoSeeder`, `ConsultantFullDemoSeeder`, `EadVideoDemoSeeder`, `BasicDataSeeder`, `SimpleUaeSeeder`, both `Falcon*` seeders, `DatabaseSeeder`) refuse to run on production.
+- `EadVideoDemoSeeder` sets up the EAD MRV walkthrough on a local copy: one consultant and two fictional Abu Dhabi clients, with invoice PDFs pushed through the real bill pipeline. It runs once per fresh database. Point `EAD_DEMO_TEMPLATE` at a local copy of EAD's template to also seed the template and an approved site; the template is confidential and stays out of the repository.
 - `SubscriptionPlanSeeder`, `EmailTemplateSeeder` and `SitePageSeeder` overwrite admin edits, so production needs an explicit opt-in: `SEED_IN_PRODUCTION=1 php artisan db:seed --class=SubscriptionPlanSeeder --force`.
 - `AdminSeeder` only creates a missing admin and never resets an existing password. On production the new password comes from `ADMIN_SEED_PASSWORD`.
 

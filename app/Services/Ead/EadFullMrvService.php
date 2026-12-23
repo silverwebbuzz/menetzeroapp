@@ -265,7 +265,9 @@ class EadFullMrvService
                 break;
             }
         }
-        if ($cursor->lessThanOrEqualTo($yearEnd)) {
+        // While the year is still running, the months after the last invoice
+        // are not billed yet rather than missing.
+        if ($cursor->lessThanOrEqualTo($yearEnd) && now()->greaterThan($yearEnd->endOfDay())) {
             $gaps[] = [$cursor, $yearEnd];
         }
 

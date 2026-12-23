@@ -28,11 +28,6 @@
 
 @section('content')
 <div class="max-w-7xl mx-auto">
-    @foreach(['success' => 'bg-emerald-50 border-emerald-200 text-emerald-800', 'error' => 'bg-red-50 border-red-200 text-red-800'] as $key => $classes)
-        @if(session($key))
-            <div class="{{ $classes }} border rounded-lg px-4 py-3 mb-4 text-sm">{{ session($key) }}</div>
-        @endif
-    @endforeach
     @if(($errors ?? null)?->any())
         <div class="bg-red-50 border border-red-200 text-red-800 rounded-lg px-4 py-3 mb-4 text-sm">
             <ul class="list-disc pl-5">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>

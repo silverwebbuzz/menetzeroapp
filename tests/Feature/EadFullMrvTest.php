@@ -197,6 +197,21 @@ class EadFullMrvTest extends TestCase
         $this->assertStringContainsString('S01 Natural Gas', $mrv['methane']['key_sources']);
     }
 
+    public function test_months_after_the_last_invoice_are_a_gap_only_once_the_year_is_over(): void
+    {
+        DB::table('measurement_data')->where('id', 4)->delete();
+
+        $facility = $this->facility();
+
+        $this->travelTo('2026-12-20');
+        $diesel = $this->mrvFor($facility)['streams'][1];
+        $this->assertSame([], $diesel['gaps']);
+
+        $this->travelTo('2027-01-10');
+        $diesel = $this->mrvFor($facility)['streams'][1];
+        $this->assertSame([['from' => '2026-07-01', 'until' => '2026-12-31', 'days' => 184]], $diesel['gaps']);
+    }
+
     public function test_checklist_asks_for_the_operators_statements_until_saved(): void
     {
         $facility = $this->facility();

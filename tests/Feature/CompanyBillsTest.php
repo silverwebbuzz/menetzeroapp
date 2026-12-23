@@ -123,6 +123,15 @@ class CompanyBillsTest extends TestCase
         $this->get(route('bills.show', $bill))->assertOk()->assertSee('Saved to your emissions')->assertDontSee('Approve and save');
     }
 
+    public function test_a_bill_for_an_account_already_saved_goes_to_the_same_site(): void
+    {
+        $this->approve($this->uploadedBill('march'), ['location_id' => 11])->assertSessionHasNoErrors();
+
+        // Same account, so the site its last bill went to, not the Dubai one the supplier's emirate suggests.
+        $this->get(route('bills.show', $this->uploadedBill('april')))->assertOk()
+            ->assertSeeInOrder(['value="11"', 'selected', 'Abu Dhabi branch'], false);
+    }
+
     public function test_a_bill_is_not_saved_to_another_companys_location_or_a_locked_year(): void
     {
         $bill = $this->uploadedBill();

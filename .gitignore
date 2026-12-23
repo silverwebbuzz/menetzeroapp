@@ -61,6 +61,10 @@ reference-material/
 # EAD-issued). Reference only, never committed.
 documentation/ead/
 
+# Local-only working files: reference data extracted from a production dump,
+# demo invoices. Never committed.
+documentation/local/
+
 # Client-facing company profile PDF. Generated outside the app and sent to
 # clients directly, so it is kept out of the repo.
 documentation/MENetZero_Company_Profile.pdf

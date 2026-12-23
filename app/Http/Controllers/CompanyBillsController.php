@@ -116,7 +116,7 @@ class CompanyBillsController extends Controller
             'units' => BillExtractor::UNITS,
             'emirates' => BillExtractor::EMIRATES,
             'locations' => $locations,
-            'defaultLocationId' => $upload->location_id ?? $this->guessLocation($locations, $data)?->id,
+            'defaultLocationId' => $upload->location_id ?? $this->guessLocation($company, $upload, $locations, $data)?->id,
             'defaultFiscalYear' => $upload->fiscal_year ?? $calc['reporting_year'] ?? (int) now()->year,
             'savable' => BillEmissionsWriter::savableLines($calc),
             'duplicates' => $this->possibleDuplicates($company, $upload, $data),
@@ -310,10 +310,26 @@ class CompanyBillsController extends Controller
     }
 
     /** The location whose city names the bill's emirate, or the only one. */
-    private function guessLocation($locations, ?array $data): ?Location
+    private function guessLocation(Company $company, BillUpload $upload, $locations, ?array $data): ?Location
     {
         if ($locations->count() === 1) {
             return $locations->first();
+        }
+
+        // An account's bills go to one site, so follow the last one saved.
+        $account = $data['account_number'] ?? '';
+        if ($account !== '') {
+            $previous = BillUpload::where('company_id', $company->id)
+                ->whereKeyNot($upload->id)
+                ->whereNotNull('saved_at')
+                ->whereNotNull('location_id')
+                ->latest('saved_at')
+                ->get()
+                ->first(fn (BillUpload $other) => ($other->data()['account_number'] ?? null) === $account);
+            $match = $previous ? $locations->firstWhere('id', $previous->location_id) : null;
+            if ($match) {
+                return $match;
+            }
         }
 
         $emirate = $data['supplier_emirate'] ?? 'unknown';

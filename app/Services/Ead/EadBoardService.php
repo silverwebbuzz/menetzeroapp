@@ -87,6 +87,7 @@ class EadBoardService
             'client' => $engagement->display_name ?: $company->name,
             'location' => $location,
             'facility_name' => $facility->facility_name ?: $location->name,
+            'fully_electric' => $facility->operational_status === 'fully_electric',
             'emissions' => $emissions,
             'missing' => collect($checklist)->where('required', true)->where('done', false)->count(),
             'missing_labels' => collect($checklist)->where('required', true)->where('done', false)->pluck('label')->all(),

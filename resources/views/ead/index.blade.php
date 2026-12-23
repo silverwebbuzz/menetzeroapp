@@ -9,16 +9,12 @@
         'near' => ['Below, but close', 'bg-amber-50 text-amber-800 border-amber-200'],
         'below' => ['Below threshold', 'bg-emerald-50 text-emerald-800 border-emerald-200'],
         'no_data' => ['No Scope 1 data', 'bg-gray-50 text-gray-700 border-gray-200'],
+        'electric' => ['Fully electric', 'bg-emerald-50 text-emerald-800 border-emerald-200'],
     ];
 @endphp
 
 @section('content')
 <div class="w-full">
-    @foreach(['success' => 'bg-emerald-50 border-emerald-200 text-emerald-800', 'error' => 'bg-red-50 border-red-200 text-red-800'] as $key => $classes)
-        @if(session($key))
-            <div class="{{ $classes }} border px-4 py-3 rounded-lg mb-6">{{ session($key) }}</div>
-        @endif
-    @endforeach
     @if(($errors ?? null)?->any())
         <div class="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg mb-6">
             @foreach($errors->all() as $error)<p>{{ $error }}</p>@endforeach
@@ -102,7 +98,7 @@
                         <tbody>
                             @foreach($sites as $site)
                                 @php
-                                    [$label, $classes] = $badges[$site['emissions']['status']];
+                                    [$label, $classes] = $badges[$site['emissions']['status'] === 'no_data' && $site['facility']->operational_status === 'fully_electric' ? 'electric' : $site['emissions']['status']];
                                 @endphp
                                 <tr class="border-b border-gray-100 align-top">
                                     <td class="py-3 pr-4">
