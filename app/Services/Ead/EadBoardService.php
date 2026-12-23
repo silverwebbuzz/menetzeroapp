@@ -21,6 +21,7 @@ class EadBoardService
         protected EadFacilityService $facilities,
         protected EadEmissionsService $emissions,
         protected EadApprovalService $approvals,
+        protected EadEvidenceService $evidence,
     ) {}
 
     /** EAD's deadline for a reporting year: 31 March of the next year (TG Step 3b). */
@@ -79,6 +80,7 @@ class EadBoardService
         $emissions = $this->emissions->forLocation($location, $year);
         $checklist = $this->facilities->checklist($facility, $emissions, $template);
         $approval = $this->approvals->latestFor($location->id, $year);
+        $evidence = $this->evidence->forLocation($location, $year);
 
         return [
             'engagement' => $engagement,
@@ -88,6 +90,8 @@ class EadBoardService
             'emissions' => $emissions,
             'missing' => collect($checklist)->where('required', true)->where('done', false)->count(),
             'missing_labels' => collect($checklist)->where('required', true)->where('done', false)->pluck('label')->all(),
+            'evidence_percent' => $evidence['coverage_percent'],
+            'evidence_missing' => $evidence['counts']['missing'],
             'approval' => $approval,
             'approval_state' => $this->approvals->state($approval, $this->approvals->dataHash($facility, $emissions, $template)),
         ];

@@ -10,6 +10,8 @@ use App\Models\Location;
 use App\Services\ConsultantAgencyWorkspaceService;
 use App\Services\Ead\EadApprovalService;
 use App\Services\Ead\EadEmissionsService;
+use App\Services\Ead\EadEvidencePack;
+use App\Services\Ead\EadEvidenceService;
 use App\Services\Ead\EadFacilityService;
 use App\Services\Ead\EadWorkbookBuilder;
 use App\Services\PlanEntitlementService;
@@ -39,6 +41,7 @@ class EadMrvController extends Controller
         protected EadFacilityService $facilities,
         protected EadEmissionsService $emissions,
         protected EadApprovalService $approvals,
+        protected EadEvidenceService $evidence,
     ) {}
 
     public function index(Request $request)
@@ -98,6 +101,8 @@ class EadMrvController extends Controller
             'approval' => $approval = $this->approvals->latestFor($location->id, $year),
             'approvalState' => $this->approvals->state($approval, $this->approvals->dataHash($facility, $emissions, $template)),
             'approvalStates' => EadApprovalService::STATES,
+            'evidence' => $this->evidence->forLocation($location, $year),
+            'billsEnabled' => (bool) config('bills.app.enabled'),
         ]);
     }
 
@@ -235,6 +240,51 @@ class EadMrvController extends Controller
         ]);
 
         return back()->with('success', 'EAD template uploaded and checked.');
+    }
+
+    /**
+     * The workbook, every document behind the counted entries, and an index,
+     * as one ZIP. Gated like the workbook: it is the same export plus files
+     * the company already holds.
+     */
+    public function evidencePack(Request $request, Location $location, EadWorkbookBuilder $builder, EadEvidencePack $pack)
+    {
+        $company = $this->company();
+        $this->requirePermission('reports', 'view');
+        $this->ensureAbuDhabiSite($company, $location);
+
+        [$year] = $this->year($request, $company);
+        $this->requirePlanExport($company->id, PlanEntitlementService::EXPORT_EXCEL, $year);
+
+        $facility = $this->facilities->facilityFor($location);
+        $emissions = $this->emissions->forLocation($location, $year);
+        $evidence = $this->evidence->forLocation($location, $year);
+        $slug = Str::slug($this->facilities->facilityName($facility)) ?: 'facility';
+
+        // The pack is still useful without a workbook: the README says why it is absent.
+        $workbook = null;
+        $template = EadTemplateUpload::latestFor($company->id);
+        if ($template && Storage::disk($template->disk)->exists($template->path)) {
+            try {
+                $built = $builder->build($facility, $emissions, Storage::disk($template->disk)->get($template->path));
+                $workbook = ['name' => "EAD-MRV-{$year}-{$slug}.xlsx", 'bytes' => $built['bytes']];
+            } catch (RuntimeException $e) {
+                Log::warning('EAD workbook build failed for evidence pack', ['company_id' => $company->id, 'location_id' => $location->id, 'error' => $e->getMessage()]);
+            }
+        }
+
+        try {
+            $result = $pack->build($location, $this->facilities->facilityName($facility), $emissions, $evidence, $workbook);
+        } catch (RuntimeException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        return response()
+            ->download($result['path'], "EAD-MRV-{$year}-{$slug}-evidence.zip", [
+                'Content-Type' => 'application/zip',
+                'Cache-Control' => 'no-store',
+            ])
+            ->deleteFileAfterSend();
     }
 
     public function download(Request $request, Location $location, EadWorkbookBuilder $builder)

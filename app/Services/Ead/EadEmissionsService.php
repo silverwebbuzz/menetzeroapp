@@ -28,7 +28,14 @@ use Carbon\CarbonImmutable;
  */
 class EadEmissionsService
 {
-    public function forLocation(Location $location, int $year): array
+    /**
+     * Each Scope 1 entry that falls in the calendar year, with its share of the
+     * year and its kg split the way EAD counts it. The evidence list and pack
+     * read this too, so they always cover exactly the entries in the figure.
+     *
+     * @return list<array{row: MeasurementData, share: float, co2_kg: float, ch4_kg: float, n2o_kg: float, refrigerant_kg: float, unsplit_kg: float}>
+     */
+    public function countedEntries(Location $location, int $year): array
     {
         $yearStart = CarbonImmutable::create($year, 1, 1);
         $yearEnd = CarbonImmutable::create($year, 12, 31);
@@ -40,10 +47,35 @@ class EadEmissionsService
         ])
             ->where('scope', 'Scope 1')
             ->where('calculated_co2e', '>', 0)
+            // A year either side: an invoice saved into a neighbouring fiscal
+            // year can still fall in this one. shareInYear() decides.
             ->whereHas('measurement', fn ($q) => $q->where('location_id', $location->id)
-                ->whereDate('period_start', '<=', $yearEnd->toDateString())
-                ->whereDate('period_end', '>=', $yearStart->toDateString()))
+                ->whereDate('period_start', '<=', $yearEnd->addYear()->toDateString())
+                ->whereDate('period_end', '>=', $yearStart->subYear()->toDateString()))
+            ->orderBy('entry_date')
+            ->orderBy('id')
             ->get();
+
+        $entries = [];
+        foreach ($rows as $row) {
+            $share = $this->shareInYear($row, $yearStart, $yearEnd);
+            if ($share <= 0) {
+                continue;
+            }
+
+            [$co2, $ch4, $n2o, $refrigerant, $unsplit] = $this->splitForEad($row, (float) $row->calculated_co2e * $share);
+            $entries[] = [
+                'row' => $row, 'share' => $share,
+                'co2_kg' => $co2, 'ch4_kg' => $ch4, 'n2o_kg' => $n2o, 'refrigerant_kg' => $refrigerant, 'unsplit_kg' => $unsplit,
+            ];
+        }
+
+        return $entries;
+    }
+
+    public function forLocation(Location $location, int $year): array
+    {
+        $entries = $this->countedEntries($location, $year);
 
         $co2Kg = 0.0;
         $ch4Kg = 0.0;
@@ -54,15 +86,11 @@ class EadEmissionsService
         $sources = [];
         $references = [];
 
-        foreach ($rows as $row) {
-            $share = $this->shareInYear($row, $yearStart, $yearEnd);
-            if ($share <= 0) {
-                continue;
-            }
+        foreach ($entries as $entry) {
+            $row = $entry['row'];
+            $share = $entry['share'];
             $prorated = $prorated || $share < 1;
-
-            $kg = (float) $row->calculated_co2e * $share;
-            [$co2, $ch4, $n2o, $refrigerant, $unsplit] = $this->splitForEad($row, $kg);
+            [$co2, $ch4, $n2o, $refrigerant, $unsplit] = [$entry['co2_kg'], $entry['ch4_kg'], $entry['n2o_kg'], $entry['refrigerant_kg'], $entry['unsplit_kg']];
 
             $refrigerantKg += $refrigerant;
             $n2oKg += $n2o;
@@ -105,7 +133,7 @@ class EadEmissionsService
 
         return [
             'year' => $year,
-            'entry_count' => $rows->count(),
+            'entry_count' => count($entries),
             'has_data' => $totalKg > 0,
             'co2_tonnes' => GhgReportService::kgToTonnes($co2Kg),
             'ch4_tonnes' => GhgReportService::kgToTonnes($ch4Kg),
@@ -134,17 +162,41 @@ class EadEmissionsService
         };
     }
 
-    /** Fraction of the entry's measurement period that falls inside the year. */
+    /** The dates the entry covers: the invoice's own period when it came from a bill, else its measurement's. */
+    public function periodOf(MeasurementData $row): ?array
+    {
+        $extra = is_array($row->additional_data) ? $row->additional_data : [];
+        foreach ([[$extra['period_start'] ?? null, $extra['period_end'] ?? null], [$row->measurement?->period_start, $row->measurement?->period_end]] as [$start, $end]) {
+            if (!$start || !$end) {
+                continue;
+            }
+            try {
+                $start = CarbonImmutable::parse($start)->startOfDay();
+                $end = CarbonImmutable::parse($end)->startOfDay();
+            } catch (\Throwable) {
+                continue;
+            }
+            if ($end->greaterThanOrEqualTo($start)) {
+                return [$start, $end];
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Fraction of the entry's period that falls inside the year. A fuel invoice
+     * prints its own period, which places it more exactly than the fiscal-year
+     * measurement it was saved into.
+     */
     private function shareInYear(MeasurementData $row, CarbonImmutable $yearStart, CarbonImmutable $yearEnd): float
     {
-        $start = $row->measurement?->period_start;
-        $end = $row->measurement?->period_end;
-        if (!$start || !$end) {
+        $period = $this->periodOf($row);
+        if (!$period) {
             return 1.0;
         }
 
-        $start = CarbonImmutable::parse($start)->startOfDay();
-        $end = CarbonImmutable::parse($end)->startOfDay();
+        [$start, $end] = $period;
         $periodDays = (int) round(abs($start->diffInDays($end))) + 1;
         if ($periodDays <= 0) {
             return 1.0;
@@ -197,7 +249,7 @@ class EadEmissionsService
         return [$kg, 0.0, 0.0, 0.0, $kg];
     }
 
-    private function referenceOf(MeasurementData $row): ?string
+    public function referenceOf(MeasurementData $row): ?string
     {
         if ((float) $row->supplier_emission_factor > 0) {
             return 'Supplier-specific factor entered by the operator';

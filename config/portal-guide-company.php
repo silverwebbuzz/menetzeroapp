@@ -343,6 +343,7 @@ return [
                 'IEQT export available where configured for UAE reporting formats.',
                 'For an ISO 14064-1 report, open Reports → ISO 14064-1, pick the year and download the PDF.',
                 'For Abu Dhabi EAD MRV, open Reports → Abu Dhabi EAD MRV, upload the blank template from facilitymrv.ead.ae, complete each site\'s details and download its workbook.',
+                'On the site\'s EAD page, check Evidence: every fuel entry should have its invoice attached. Upload bill attaches it for you. Download the evidence pack (.zip) and keep it for five years.',
             ],
             'tips' => [
                 'Watermarked Free downloads are for exploration only — not for official filings.',

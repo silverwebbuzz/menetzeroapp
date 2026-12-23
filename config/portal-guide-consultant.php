@@ -254,6 +254,7 @@ return [
                 'The approval link is shown to you once after sending, in case the email does not arrive. It expires after 30 days.',
                 'Sending again withdraws the earlier link.',
                 'Approval is kept with the approver\'s typed name, time and IP address, and the exact file they saw.',
+                'The Evidence column shows how much of each site\'s tonnes is backed by an invoice. Upload fuel invoices with Upload bill inside the client workspace; the site page offers an evidence pack (.zip) for the client\'s five-year records or a verifier.',
             ],
             'links' => [
                 ['route' => 'consultant.ead.index', 'label' => 'Abu Dhabi EAD MRV'],

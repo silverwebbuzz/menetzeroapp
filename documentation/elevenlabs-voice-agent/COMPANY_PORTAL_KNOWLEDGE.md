@@ -364,6 +364,8 @@ EAD's template is confidential, so MENetZero does not include it. The company do
 6. Click **Save facility details**.
 7. Click **Download EAD workbook**, check it in Excel, then submit it to EAD through facilitymrv.ead.ae.
 
+**Evidence.** EAD accepts fuel invoices as the record of how much fuel was burned, and the company must keep them for five years. The site's EAD page has an **Evidence** section listing every entry counted, with its attached document, and the share of tonnes backed by a document. A fuel invoice read with **Upload bill** is attached automatically, and its own billing period decides which calendar year it counts in; an invoice from December to January is split between the two years by days. For an entry without a document, click **Attach** to add one. **Download evidence pack (.zip)** gives the filled workbook, every document and an index in one file.
+
 If a consultant prepares it, they send it to you for approval. You get an email link and need no login. Download the workbook, check it, then approve it or ask for changes by typing your name. The link expires after 30 days.
 
 ---

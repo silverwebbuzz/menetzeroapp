@@ -270,6 +270,12 @@ A: EAD counts only Scope 1 carbon dioxide and methane for the calendar year. Ele
 Q: My consultant sent me an EAD approval link. What do I do?
 A: Open the link; no login is needed. Download the workbook and check it. Then choose Approve or Ask for changes, type your name and submit. If you ask for changes, say what is wrong so your consultant can fix it.
 
+Q: Do I need to keep fuel invoices for EAD?
+A: Yes. EAD accepts invoices as the record of fuel used and asks you to keep them for five years. Upload each fuel invoice with Upload bill and it is attached to its entry. The site's EAD page shows which entries still have no document, and Download evidence pack gives you everything in one ZIP.
+
+Q: Why is only part of my fuel invoice counted in the year?
+A: Its billing period runs into the next or previous year. EAD reports by calendar year, so the invoice is split between the years by days.
+
 Q: Why do I have to upload EAD's template myself?
 A: EAD marks its template confidential, so MENetZero does not include it. Download the blank Excel from facilitymrv.ead.ae and upload it once; MENetZero fills your copy.
 

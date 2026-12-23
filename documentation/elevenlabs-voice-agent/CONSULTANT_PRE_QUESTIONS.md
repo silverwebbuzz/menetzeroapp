@@ -344,6 +344,9 @@ A: On the site's EAD page, under Client approval, click Send for approval. The c
 Q: The board says the data changed since it was sent. What do I do?
 A: Something in the site details or the emissions changed after the client saw it. Check the site, then send it for approval again.
 
+Q: What does the Evidence column on the EAD board mean?
+A: How much of the site's EAD tonnes is backed by an attached document, such as a fuel invoice. Open the site to see which entries have none.
+
 Q: My client did not get the approval email.
 A: After sending, the link is shown once on the site page. Copy it and send it yourself. If you no longer have it, send again; that withdraws the old link.
 

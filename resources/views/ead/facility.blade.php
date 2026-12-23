@@ -52,7 +52,11 @@
                 </form>
                 @if($template)
                     <a href="{{ route('reports.ead.download', ['location' => $location->id, 'year' => $year]) }}" class="btn btn-primary">Download EAD workbook</a>
-                @else
+                @endif
+                @if($evidence['counts']['entries'] > 0)
+                    <a href="{{ route('reports.ead.evidence', ['location' => $location->id, 'year' => $year]) }}" class="btn btn-secondary">Download evidence pack (.zip)</a>
+                @endif
+                @if(!$template)
                     <a href="{{ route('reports.ead', ['year' => $year]) }}" class="btn btn-secondary">Upload EAD template first</a>
                 @endif
             </div>
@@ -134,6 +138,82 @@
             </div>
         </div>
     </div>
+
+    @php
+        $evCounts = $evidence['counts'];
+        $evCoverage = $evidence['coverage_percent'];
+        $evClasses = $evCoverage === null ? 'bg-gray-50 text-gray-700 border-gray-200'
+            : ($evCoverage >= 100 ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+            : ($evCoverage >= 80 ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-red-50 text-red-800 border-red-200'));
+    @endphp
+    <div class="card mb-6"><div class="card-body">
+        <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+            <div>
+                <div class="flex items-center gap-2">
+                    <h4 class="font-semibold text-gray-900">Evidence</h4>
+                    <span class="text-xs border rounded-full px-2 py-0.5 {{ $evClasses }}">
+                        @if($evCoverage === null) No entries @else {{ rtrim(rtrim(number_format($evCoverage, 1), '0'), '.') }}% of tonnes backed by a document @endif
+                    </span>
+                </div>
+                <p class="text-xs text-gray-500 mt-1 max-w-3xl">EAD accepts fuel invoices as the record of how much was burned. Keep them for five years: EAD or a verifier can ask for them. A fuel invoice read with Upload bill is attached to its entry automatically, and its own billing period decides which year it counts in.</p>
+            </div>
+            @if($billsEnabled && $canEdit)
+                <a href="{{ route('bills.index') }}" class="btn btn-secondary shrink-0">Upload a fuel invoice</a>
+            @endif
+        </div>
+
+        @if($evCounts['entries'] > 0)
+            <p class="text-sm text-gray-700 mt-3">
+                {{ $evCounts['entries'] }} {{ Str::plural('entry', $evCounts['entries']) }} counted ·
+                {{ $evCounts['with_document'] }} with a document
+                @if($evCounts['from_bill'] > 0) ({{ $evCounts['from_bill'] }} from Upload bill) @endif
+                @if($evCounts['missing'] > 0) · <span class="text-red-700 font-medium">{{ $evCounts['missing'] }} without</span> @endif
+                @if($evCounts['warnings'] > 0) · <span class="text-amber-700">{{ $evCounts['warnings'] }} to check</span> @endif
+            </p>
+            <div class="overflow-x-auto mt-3">
+                <table class="min-w-full text-sm">
+                    <thead>
+                        <tr class="text-left text-xs text-gray-500 border-b">
+                            <th class="py-2 pr-3">Date / period</th>
+                            <th class="py-2 pr-3">Source</th>
+                            <th class="py-2 pr-3 text-right">Quantity</th>
+                            <th class="py-2 pr-3 text-right">t CO₂e</th>
+                            <th class="py-2 pr-3">Evidence</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach($evidence['entries'] as $entry)
+                            <tr class="border-b last:border-0 align-top">
+                                <td class="py-2 pr-3 text-gray-700 whitespace-nowrap">
+                                    {{ $entry['date'] ?? '—' }}
+                                    @if($entry['period'])<div class="text-xs text-gray-400">{{ $entry['period'] }}</div>@endif
+                                </td>
+                                <td class="py-2 pr-3">
+                                    <div class="text-gray-900">{{ $entry['fuel'] }}</div>
+                                    <div class="text-xs text-gray-500">{{ $entry['source'] }}@if($entry['supplier']) · {{ $entry['supplier'] }}@endif @if($entry['invoice_number']) · Inv. {{ $entry['invoice_number'] }}@endif</div>
+                                </td>
+                                <td class="py-2 pr-3 text-right whitespace-nowrap">{{ $entry['quantity'] !== null ? number_format($entry['quantity'], 2) . ' ' . $entry['unit'] : '—' }}</td>
+                                <td class="py-2 pr-3 text-right whitespace-nowrap">{{ number_format($entry['tonnes'], 2) }}</td>
+                                <td class="py-2 pr-3">
+                                    @forelse($entry['documents'] as $doc)
+                                        <a href="{{ route('quick-input.documents.download', ['id' => $entry['id'], 'index' => $doc['index']]) }}" class="block text-emerald-700 underline text-xs">{{ $doc['filename'] }}</a>
+                                    @empty
+                                        <span class="text-xs text-red-700">No document</span>
+                                        @if($canEdit)
+                                            <a href="{{ route('quick-input.edit', $entry['id']) }}" class="text-xs text-emerald-700 underline ml-1">Attach</a>
+                                        @endif
+                                    @endforelse
+                                    @foreach($entry['warnings'] as $warning)
+                                        <div class="text-xs text-amber-700 mt-1">{{ $warning }}</div>
+                                    @endforeach
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @endif
+    </div></div>
 
     @php
         [$approvalLabel, $approvalClasses] = $approvalStates[$approvalState];

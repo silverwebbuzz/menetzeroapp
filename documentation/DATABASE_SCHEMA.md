@@ -157,7 +157,10 @@ is one row per Abu Dhabi location (unique `location_id`) holding what EAD's
 workbook asks that `locations` does not: permit and licence numbers,
 coordinates, sector, products (JSON), contacts (JSON), methane yes/no and
 optional typed explanations. Emissions are never stored there; they are read
-from `measurement_data` (Scope 1, CO2 + CH4 at AR5, calendar year) each time.
+from `measurement_data` (Scope 1, CO2 + CH4 at AR5, calendar year) each time;
+an entry saved from a bill is placed in the calendar year by the invoice period
+in its `additional_data`, not by its measurement. The evidence list and ZIP pack
+read the entries' `supporting_docs`; nothing extra is stored.
 `ead_template_uploads` holds the blank EAD workbook each company uploads,
 because EAD marks it confidential and it is not shipped with the app; the
 export fills that copy. Both cascade with the company, and the template files

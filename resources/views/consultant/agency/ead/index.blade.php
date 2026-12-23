@@ -60,6 +60,7 @@
                 <th class="px-4 py-3 font-medium text-right">Scope 1 CO₂ + CH₄</th>
                 <th class="px-4 py-3 font-medium">Threshold</th>
                 <th class="px-4 py-3 font-medium">Details</th>
+                <th class="px-4 py-3 font-medium">Evidence</th>
                 <th class="px-4 py-3 font-medium">Client approval</th>
                 <th class="px-4 py-3 font-medium"></th>
             </tr>
@@ -88,6 +89,16 @@
                             <div class="text-xs text-gray-400 max-w-xs truncate">{{ $row['missing_labels'][0] }}@if($row['missing'] > 1) …@endif</div>
                         @endif
                     </td>
+                    <td class="px-4 py-3 text-xs whitespace-nowrap">
+                        @if($row['evidence_percent'] === null)
+                            <span class="text-gray-400">—</span>
+                        @elseif($row['evidence_missing'] === 0)
+                            <span class="text-emerald-700">All documented</span>
+                        @else
+                            <span class="{{ $row['evidence_percent'] >= 80 ? 'text-amber-700' : 'text-red-700' }}">{{ rtrim(rtrim(number_format($row['evidence_percent'], 1), '0'), '.') }}% documented</span>
+                            <div class="text-gray-400">{{ $row['evidence_missing'] }} {{ Str::plural('entry', $row['evidence_missing']) }} without</div>
+                        @endif
+                    </td>
                     <td class="px-4 py-3">
                         <span class="inline-block border rounded-full px-2 py-0.5 text-xs whitespace-nowrap {{ $aClasses }}">{{ $aLabel }}</span>
                         @if($row['approval'])
@@ -111,7 +122,7 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="6" class="px-4 py-8 text-center text-gray-500">
+                    <td colspan="7" class="px-4 py-8 text-center text-gray-500">
                         None of your active clients has a site in Abu Dhabi emirate. A location counts when its city is in the
                         emirate (Abu Dhabi, Al Ain, Mussafah, Ruwais …) or, with no city, when the client's emirate is Abu Dhabi.
                     </td>
