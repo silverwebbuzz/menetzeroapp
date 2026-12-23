@@ -266,6 +266,11 @@ class OrganisationDeletionService
                 $paths[] = [$upload->disk, $upload->path];
             }
         }
+        if (DB::getSchemaBuilder()->hasTable('ead_approvals')) {
+            foreach (DB::table('ead_approvals')->where('company_id', $company->id)->get(['workbook_disk', 'workbook_path']) as $approval) {
+                $paths[] = [$approval->workbook_disk, $approval->workbook_path];
+            }
+        }
 
         if (DB::getSchemaBuilder()->hasTable('consultants')
             && DB::getSchemaBuilder()->hasColumn('consultants', 'agency_company_id')) {

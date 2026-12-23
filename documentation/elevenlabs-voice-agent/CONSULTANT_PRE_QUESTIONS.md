@@ -335,6 +335,18 @@ A: https://app.menetzero.com/consultant/help
 Q: Where is Company portal guide?
 A: https://app.menetzero.com/consultant/company-portal-guide
 
+Q: Where is the EAD MRV board?
+A: https://app.menetzero.com/consultant/ead-mrv
+
+Q: How does my client approve the EAD MRV workbook?
+A: On the site's EAD page, under Client approval, click Send for approval. The client gets an email link and needs no login. They download the workbook, then approve it or ask for changes by typing their name.
+
+Q: The board says the data changed since it was sent. What do I do?
+A: Something in the site details or the emissions changed after the client saw it. Check the site, then send it for approval again.
+
+Q: My client did not get the approval email.
+A: After sending, the link is shown once on the site page. Copy it and send it yourself. If you no longer have it, send again; that withdraws the old link.
+
 ---
 
 ## Concept checks

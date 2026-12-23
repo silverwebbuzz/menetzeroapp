@@ -267,6 +267,9 @@ A: Yes, for sites in Abu Dhabi. Open Reports, then Abu Dhabi EAD MRV. Upload the
 Q: Why is my EAD figure lower than my GHG inventory?
 A: EAD counts only Scope 1 carbon dioxide and methane for the calendar year. Electricity, Scope 3, refrigerant leakage and nitrous oxide are left out. The site page lists what was left out.
 
+Q: My consultant sent me an EAD approval link. What do I do?
+A: Open the link; no login is needed. Download the workbook and check it. Then choose Approve or Ask for changes, type your name and submit. If you ask for changes, say what is wrong so your consultant can fix it.
+
 Q: Why do I have to upload EAD's template myself?
 A: EAD marks its template confidential, so MENetZero does not include it. Download the blank Excel from facilitymrv.ead.ae and upload it once; MENetZero fills your copy.
 

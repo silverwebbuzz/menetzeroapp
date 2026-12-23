@@ -54,6 +54,7 @@ Exit a workspace with **Back to Agency Hub** in the header, or leave via Workspa
 | — | Dashboard | Portfolio overview, capacity, directory status | https://app.menetzero.com/consultant/dashboard |
 | Client workspaces | Managed clients | Create and edit client company records | https://app.menetzero.com/consultant/clients |
 | Client workspaces | Workspaces | Enter / switch client portals | https://app.menetzero.com/consultant/workspace |
+| Client workspaces | Abu Dhabi EAD MRV | Every client's Abu Dhabi sites: EAD threshold, missing details, client approval | https://app.menetzero.com/consultant/ead-mrv |
 | Client workspaces | Plans & Billing | Buy Carbon or ESG places online, see packs and invoices | https://app.menetzero.com/consultant/packs |
 | Client workspaces | Renewal | Renew when due (after paid activation) | https://app.menetzero.com/consultant/renewal |
 | Directory | Profile | Public listing profile | https://app.menetzero.com/consultant/profile |
@@ -240,6 +241,21 @@ list at once. If they ask for it in writing, list every step as a numbered list.
 4. If you are asked for a year, choose the year the places should cover.
 5. Click **Buy now** and pay online in AED.
 6. Click **Add client** and choose the new pack.
+
+---
+
+### PROCEDURE: Prepare EAD MRV for a client and get it approved
+
+1. Open **Abu Dhabi EAD MRV** in the left sidebar. It lists every Abu Dhabi site of your active clients.
+2. Pick the **calendar year**. It defaults to last year; reports are due to EAD by 31 March.
+3. Click **Open** next to a site. You enter that client's workspace on the site's EAD page.
+4. If asked, upload the client's blank EAD template from facilitymrv.ead.ae. This is once per client.
+5. Fill in the facility details and click **Save facility details**.
+6. Under **Client approval**, check the approver's name and email, then click **Send for approval**.
+7. The client gets an email link. No login is needed. They download the workbook, then approve it or ask for changes.
+8. When the board shows **Approved by client**, download the approved workbook and submit it to EAD.
+
+If the client asks for changes, their comment shows on the site page. Make the changes and send again. If the data changes after approval, the board shows **Data changed since it was sent**; send it again. The link expires after 30 days, and sending again withdraws the earlier link.
 
 ---
 

@@ -35,6 +35,10 @@
         {!! $svg('switch') !!}
         Workspaces
     </a>
+    <a href="{{ route('consultant.ead.index') }}" class="nav-link {{ request()->routeIs('consultant.ead.*') ? 'active' : '' }}">
+        {!! $svg('doc') !!}
+        Abu Dhabi EAD MRV
+    </a>
     <a href="{{ route('consultant.packs.index') }}" class="nav-link {{ request()->routeIs('consultant.packs.*') ? 'active' : '' }}">
         {!! $svg('card') !!}
         Plans &amp; Billing

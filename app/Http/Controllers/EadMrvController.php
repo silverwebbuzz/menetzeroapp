@@ -3,10 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\Company;
+use App\Models\EadApproval;
 use App\Models\EadFacility;
 use App\Models\EadTemplateUpload;
 use App\Models\Location;
 use App\Services\ConsultantAgencyWorkspaceService;
+use App\Services\Ead\EadApprovalService;
 use App\Services\Ead\EadEmissionsService;
 use App\Services\Ead\EadFacilityService;
 use App\Services\Ead\EadWorkbookBuilder;
@@ -36,6 +38,7 @@ class EadMrvController extends Controller
     public function __construct(
         protected EadFacilityService $facilities,
         protected EadEmissionsService $emissions,
+        protected EadApprovalService $approvals,
     ) {}
 
     public function index(Request $request)
@@ -92,6 +95,9 @@ class EadMrvController extends Controller
             'thresholdText' => $this->facilities->thresholdExplanation($facility->replicate()->fill(['threshold_explanation' => null]), $emissions),
             'justificationText' => $this->facilities->estimateJustification($facility->replicate()->fill(['estimate_justification' => null]), $emissions),
             'canEdit' => $this->canEdit(),
+            'approval' => $approval = $this->approvals->latestFor($location->id, $year),
+            'approvalState' => $this->approvals->state($approval, $this->approvals->dataHash($facility, $emissions, $template)),
+            'approvalStates' => EadApprovalService::STATES,
         ]);
     }
 
@@ -265,7 +271,113 @@ class EadMrvController extends Controller
         ]);
     }
 
+    /**
+     * Sends the workbook as it stands today to the operator's responsible
+     * person for sign-off. The facility must be saved first, so what is
+     * approved is a record, not a pre-filled guess.
+     */
+    public function requestApproval(Request $request, Location $location)
+    {
+        $company = $this->company();
+        $this->requireEdit();
+        $this->ensureAbuDhabiSite($company, $location);
+
+        $validated = $request->validate([
+            'year' => 'required|integer|min:2000|max:' . now()->year,
+            'approver_name' => 'required|string|max:191',
+            'approver_email' => 'required|email|max:191',
+            'approver_job_title' => 'nullable|string|max:191',
+        ]);
+
+        $facility = EadFacility::where('location_id', $location->id)->first();
+        if (!$facility) {
+            return back()->with('error', 'Save the facility details before sending them for approval.');
+        }
+
+        $template = EadTemplateUpload::latestFor($company->id);
+        if (!$template || !Storage::disk($template->disk)->exists($template->path)) {
+            return back()->with('error', 'Upload the blank EAD MRV template first.');
+        }
+
+        $year = (int) $validated['year'];
+        $user = Auth::user();
+
+        try {
+            $result = $this->approvals->request(
+                $facility,
+                $location,
+                $this->emissions->forLocation($location, $year),
+                $template,
+                [
+                    'name' => $validated['approver_name'],
+                    'email' => $validated['approver_email'],
+                    'job_title' => $validated['approver_job_title'] ?? null,
+                ],
+                $user?->id,
+                $this->requesterName($company),
+            );
+        } catch (RuntimeException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        // The link is only ever shown here, once: the database keeps its hash.
+        return redirect()
+            ->route('reports.ead.facility', ['location' => $location->id, 'year' => $year])
+            ->with('ead_approval_url', $result['url'])
+            ->with($result['mailed'] ? 'success' : 'error', $result['mailed']
+                ? "Sent to {$validated['approver_email']} for approval."
+                : 'The approval email could not be sent. Copy the link below and send it to the approver yourself.');
+    }
+
+    public function cancelApproval(Location $location, EadApproval $approval)
+    {
+        $company = $this->company();
+        $this->requireEdit();
+        $this->ensureAbuDhabiSite($company, $location);
+        abort_unless((int) $approval->location_id === (int) $location->id, 404);
+
+        $this->approvals->cancel($approval);
+
+        return back()->with('success', 'Approval request cancelled; the link no longer works.');
+    }
+
+    /** The exact file the client approved (or was asked to). */
+    public function approvalWorkbook(Location $location, EadApproval $approval)
+    {
+        $company = $this->company();
+        $this->requirePermission('reports', 'view');
+        $this->ensureAbuDhabiSite($company, $location);
+        abort_unless((int) $approval->location_id === (int) $location->id, 404);
+        abort_unless(Storage::disk($approval->workbook_disk)->exists($approval->workbook_path), 404);
+
+        $slug = Str::slug($location->name) ?: 'facility';
+        $suffix = $approval->status === EadApproval::APPROVED ? 'approved' : $approval->status;
+
+        return response(Storage::disk($approval->workbook_disk)->get($approval->workbook_path), 200, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'Content-Disposition' => "attachment; filename=\"EAD-MRV-{$approval->year}-{$slug}-{$suffix}.xlsx\"",
+            'Cache-Control' => 'no-store',
+        ]);
+    }
+
     // ------------------------------------------------------------------
+
+    /** "Jane Doe (Tatweer)" when a consultant is working in the client's workspace. */
+    private function requesterName(Company $company): string
+    {
+        $user = Auth::user();
+        $name = trim((string) ($user?->name ?? '')) ?: 'Your MENetZero team';
+
+        $workspace = app(ConsultantAgencyWorkspaceService::class);
+        if ($user && $workspace->isActingAsManagedClient($user)) {
+            $agency = $workspace->getConsultantHomeCompany($user);
+            if ($agency) {
+                return "{$name} ({$agency->name})";
+            }
+        }
+
+        return $name;
+    }
 
     private function company(): Company
     {

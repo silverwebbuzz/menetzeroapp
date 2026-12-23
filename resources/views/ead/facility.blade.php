@@ -135,6 +135,83 @@
         </div>
     </div>
 
+    @php
+        [$approvalLabel, $approvalClasses] = $approvalStates[$approvalState];
+        $contact = $facility->primary_contact ?? [];
+    @endphp
+    <div class="card mb-6"><div class="card-body">
+        <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+            <div>
+                <h4 class="font-semibold text-gray-900">Client approval</h4>
+                <p class="text-xs text-gray-500 mt-1 max-w-2xl">EAD holds the facility operator responsible for the report. Send the workbook to the person who signs off for the operator; they review the exact file and approve it by typing their name. No MENetZero login is needed.</p>
+                <p class="mt-2"><span class="inline-block border rounded-full px-2 py-0.5 text-xs {{ $approvalClasses }}">{{ $approvalLabel }}</span></p>
+                @if($approval)
+                    <p class="text-sm text-gray-700 mt-2">
+                        Sent to {{ $approval->approver_name }} ({{ $approval->approver_email }}) on {{ $approval->created_at->format('d M Y') }}
+                        @if($approval->requester) by {{ $approval->requester->name }}@endif.
+                        @if($approval->decided_at)
+                            {{ $approval->status === 'approved' ? 'Approved' : 'Changes requested' }} by {{ $approval->decided_name }} on {{ $approval->decided_at->format('d M Y, H:i') }}.
+                        @elseif($approvalState === 'pending')
+                            Link valid until {{ $approval->expires_at->format('d M Y') }}.
+                        @endif
+                    </p>
+                    @if($approval->decision_note)
+                        <p class="text-sm text-gray-700 mt-1 whitespace-pre-line">“{{ $approval->decision_note }}”</p>
+                    @endif
+                    @if($approvalState === 'outdated')
+                        <p class="text-sm text-amber-800 mt-1">The facility details or emissions have changed since this was sent, so the {{ $approval->status === 'approved' ? 'approval' : 'request' }} no longer matches what would be submitted. Send it again.</p>
+                    @endif
+                @endif
+            </div>
+            @if($approval)
+                <div class="flex flex-wrap gap-2 shrink-0">
+                    <a href="{{ route('reports.ead.approval.workbook', [$location->id, $approval->id]) }}" class="btn btn-secondary">{{ $approvalState === 'approved' ? 'Download approved workbook' : 'Download sent workbook' }}</a>
+                    @if($canEdit && $approval->status === 'pending')
+                        <form method="POST" action="{{ route('reports.ead.approval.cancel', [$location->id, $approval->id]) }}">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn btn-secondary">Cancel request</button>
+                        </form>
+                    @endif
+                </div>
+            @endif
+        </div>
+
+        @if(session('ead_approval_url'))
+            <div class="mt-4 rounded-lg border border-sky-200 bg-sky-50 px-4 py-3">
+                <label class="block text-xs font-medium text-sky-900 mb-1" for="ead-approval-url">Approval link, shown only now. You can also send it by WhatsApp; anyone with it can approve, so send it only to the approver.</label>
+                <input id="ead-approval-url" readonly value="{{ session('ead_approval_url') }}" onclick="this.select()" class="w-full border border-sky-200 bg-white rounded-lg px-3 py-2 text-sm font-mono">
+            </div>
+        @endif
+
+        @if($canEdit && $approvalState !== 'approved')
+            @if(!$template)
+                <p class="text-sm text-gray-600 mt-4">Upload the blank EAD template first.</p>
+            @elseif(!$facility->exists)
+                <p class="text-sm text-gray-600 mt-4">Save the facility details below first.</p>
+            @else
+                <form method="POST" action="{{ route('reports.ead.approval.request', $location->id) }}" class="mt-4 grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
+                    @csrf
+                    <input type="hidden" name="year" value="{{ $year }}">
+                    <div>
+                        <label class="{{ $label }}" for="approver_name">Approver's name</label>
+                        <input id="approver_name" name="approver_name" required value="{{ old('approver_name', trim(($contact['first_name'] ?? '') . ' ' . ($contact['surname'] ?? ''))) }}" class="{{ $input }}">
+                    </div>
+                    <div>
+                        <label class="{{ $label }}" for="approver_email">Email</label>
+                        <input id="approver_email" name="approver_email" type="email" required value="{{ old('approver_email', $contact['email'] ?? '') }}" class="{{ $input }}">
+                    </div>
+                    <div>
+                        <label class="{{ $label }}" for="approver_job_title">Job title</label>
+                        <input id="approver_job_title" name="approver_job_title" value="{{ old('approver_job_title', $contact['job_title'] ?? '') }}" class="{{ $input }}">
+                    </div>
+                    <button type="submit" class="btn btn-primary">{{ $approval ? 'Send again for approval' : 'Send for approval' }}</button>
+                </form>
+                <p class="text-xs text-gray-500 mt-2">Sends the workbook for {{ $year }} exactly as it is now. Sending again withdraws any earlier open link.</p>
+            @endif
+        @endif
+    </div></div>
+
     <form method="POST" action="{{ route('reports.ead.facility.update', $location->id) }}">
         @csrf
         @method('PUT')

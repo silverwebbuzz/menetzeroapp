@@ -49,6 +49,17 @@ Route::prefix('bill_test/{token}')
         Route::post('/{upload}/review', 'review')->middleware('throttle:30,1')->name('review');
     });
 
+// EAD MRV sign-off by the facility operator: no login, the token is the credential.
+Route::prefix('ead-approval/{token}')
+    ->where(['token' => '[A-Za-z0-9]{48}'])
+    ->name('ead-approval.')
+    ->controller(\App\Http\Controllers\EadApprovalController::class)
+    ->group(function () {
+        Route::get('/', 'show')->middleware('throttle:60,1')->name('show');
+        Route::post('/', 'decide')->middleware('throttle:10,1')->name('decide');
+        Route::get('/workbook', 'workbook')->middleware('throttle:30,1')->name('workbook');
+    });
+
 // Public page for automatic bill entry, and its email-verified demo.
 Route::prefix('smart-inputs')
     ->where(['upload' => '[0-9]+'])
@@ -138,6 +149,9 @@ Route::prefix('consultant')->name('consultant.')->group(function () {
                 Route::get('/payment/{transaction}', [\App\Http\Controllers\Consultant\Agency\PackCheckoutController::class, 'paymentCheckout'])->name('payment.checkout');
                 Route::post('/payment/razorpay', [\App\Http\Controllers\Consultant\Agency\PackCheckoutController::class, 'razorpayCallback'])->name('payment.razorpay');
             });
+
+            // Abu Dhabi EAD MRV across all clients; editing happens in each client's workspace.
+            Route::get('/ead-mrv', [\App\Http\Controllers\Consultant\Agency\EadBoardController::class, 'index'])->name('ead.index');
 
             Route::resource('clients', \App\Http\Controllers\Consultant\Agency\ManagedClientController::class);
             Route::get('/clients/{client}/move', [\App\Http\Controllers\Consultant\Agency\ManagedClientController::class, 'moveForm'])
@@ -624,6 +638,9 @@ Route::middleware([
         Route::get('/ead-mrv/{location}', [\App\Http\Controllers\EadMrvController::class, 'edit'])->whereNumber('location')->name('ead.facility');
         Route::put('/ead-mrv/{location}', [\App\Http\Controllers\EadMrvController::class, 'update'])->whereNumber('location')->name('ead.facility.update');
         Route::get('/ead-mrv/{location}/workbook', [\App\Http\Controllers\EadMrvController::class, 'download'])->whereNumber('location')->name('ead.download');
+        Route::post('/ead-mrv/{location}/approval', [\App\Http\Controllers\EadMrvController::class, 'requestApproval'])->whereNumber('location')->middleware('throttle:10,1')->name('ead.approval.request');
+        Route::delete('/ead-mrv/{location}/approval/{approval}', [\App\Http\Controllers\EadMrvController::class, 'cancelApproval'])->whereNumber(['location', 'approval'])->name('ead.approval.cancel');
+        Route::get('/ead-mrv/{location}/approval/{approval}/workbook', [\App\Http\Controllers\EadMrvController::class, 'approvalWorkbook'])->whereNumber(['location', 'approval'])->name('ead.approval.workbook');
 
         // MENetZero 2.0 (Phase 5.3): Reports tab aliases. The existing
         // /disclosures/*/report URLs keep working unchanged (requirement 2);

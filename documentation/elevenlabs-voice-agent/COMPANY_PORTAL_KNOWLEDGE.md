@@ -364,6 +364,8 @@ EAD's template is confidential, so MENetZero does not include it. The company do
 6. Click **Save facility details**.
 7. Click **Download EAD workbook**, check it in Excel, then submit it to EAD through facilitymrv.ead.ae.
 
+If a consultant prepares it, they send it to you for approval. You get an email link and need no login. Download the workbook, check it, then approve it or ask for changes by typing your name. The link expires after 30 days.
+
 ---
 
 ## 9. Disclosures & sustainability reports

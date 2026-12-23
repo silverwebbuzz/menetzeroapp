@@ -239,6 +239,27 @@ return [
             ],
         ],
         [
+            'id' => 'ead',
+            'title' => 'Abu Dhabi EAD MRV across clients',
+            'summary' => 'Every Abu Dhabi site of every active client, its EAD status and the client\'s approval.',
+            'body' => 'Abu Dhabi EAD MRV in the sidebar lists each Abu Dhabi site of your active clients for one calendar year, with its Scope 1 CO₂ + CH₄ total against EAD\'s 25,000 t threshold, how many facility details are still missing and where the client\'s approval stands. The page counts down to the 31 March deadline. Sites above the threshold come first. Open takes you into that client\'s workspace on the site\'s EAD page, where you fill the details and send the workbook to the client for approval. The client gets an email link: no login needed. They download the exact workbook, then approve it or ask for changes by typing their name. If the data changes after approval, the board shows it as out of date and you send it again.',
+            'steps' => [
+                'Abu Dhabi EAD MRV — pick the calendar year (defaults to last year).',
+                'Open a site — you land in the client workspace on its EAD page.',
+                'Complete the facility details and save them. The client\'s blank EAD template must be uploaded once.',
+                'Client approval — enter the approver (prefilled from the primary contact) and click Send for approval.',
+                'When the board shows Approved by client, download the approved workbook and submit it on facilitymrv.ead.ae.',
+            ],
+            'tips' => [
+                'The approval link is shown to you once after sending, in case the email does not arrive. It expires after 30 days.',
+                'Sending again withdraws the earlier link.',
+                'Approval is kept with the approver\'s typed name, time and IP address, and the exact file they saw.',
+            ],
+            'links' => [
+                ['route' => 'consultant.ead.index', 'label' => 'Abu Dhabi EAD MRV'],
+            ],
+        ],
+        [
             'id' => 'packs',
             'title' => 'Plans & Billing & capacity',
             'summary' => 'Buy package depth × managed-client capacity online.',

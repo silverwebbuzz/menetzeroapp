@@ -162,6 +162,12 @@ from `measurement_data` (Scope 1, CO2 + CH4 at AR5, calendar year) each time.
 because EAD marks it confidential and it is not shipped with the app; the
 export fills that copy. Both cascade with the company, and the template files
 are deleted with it (`OrganisationDeletionService::collectFiles`).
+`ead_approvals` (added 2026-12-23) is the operator's sign-off on one site's
+workbook for one year, by emailed link: managed clients usually have no login.
+Only `token_hash` is stored, never the token. `workbook_path` is the exact file
+the approver saw; `data_hash` fingerprints the inputs, so an approval shows as
+out of date once the data changes. Sending again sets earlier pending rows to
+`cancelled`. Cascades with the company and location; files go with the company.
 
 **Site & infrastructure** — `site_pages`, `site_settings`, `email_templates`,
 `cache`, `cache_locks`, `jobs`, `job_batches`, `failed_jobs`, `migrations`

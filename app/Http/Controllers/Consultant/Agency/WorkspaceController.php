@@ -113,6 +113,14 @@ class WorkspaceController extends Controller
             return back()->with('error', $e->getMessage());
         }
 
+        // From the EAD board: land on that site's EAD page, not the dashboard.
+        $eadLocation = (int) $request->input('ead_location');
+        if ($eadLocation > 0 && \App\Models\Location::where('id', $eadLocation)->where('company_id', $managed->id)->exists()) {
+            return redirect()
+                ->route('reports.ead.facility', ['location' => $eadLocation, 'year' => (int) $request->input('year') ?: null])
+                ->with('success', "Now working in {$managed->name}.");
+        }
+
         return redirect()
             ->route('client.dashboard')
             ->with('success', "Now working in {$managed->name} (PRY {$record->primary_reporting_year}).");
