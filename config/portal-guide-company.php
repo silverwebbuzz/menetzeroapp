@@ -396,15 +396,16 @@ return [
                     'caption' => 'The person who signs off gets an email link, reviews the exact workbook and approves it. No login needed.',
                 ],
             ],
-            'body' => 'Abu Dhabi\'s Environment Agency (EAD) asks facilities in the emirate to report their emissions each calendar year in EAD\'s own Excel workbook, by 31 March for the previous year. EAD counts only Scope 1 carbon dioxide and methane, per site, so its figure is lower than your GHG inventory: electricity, Scope 3, refrigerant leakage and nitrous oxide are left out. A site below 25,000 tCO₂e needs only the short declaration (the guidance tab and sheets 2c1 and 2c2), which MENetZero fills completely from your entries and the site details. A site at or above 25,000 t must also complete the monitoring plan, sheets 3d1 to 4J. Your fuel invoices are the evidence: EAD accepts them as the record of how much fuel was burned.',
+            'body' => 'Abu Dhabi\'s Environment Agency (EAD) asks facilities in the emirate to report their emissions each calendar year in EAD\'s own Excel workbook, by 31 March for the previous year. EAD counts only Scope 1 carbon dioxide and methane, per site, so its figure is lower than your GHG inventory: electricity, Scope 3, refrigerant leakage and nitrous oxide are left out. A site below 25,000 tCO₂e needs only the short declaration (the guidance tab and sheets 2c1 and 2c2), which MENetZero fills completely from your entries and the site details. A site at or above 25,000 t must also complete the monitoring plan, sheets 3d1 to 4J: that is the Full MRV add-on, AED 5,000 per site per calendar year and included in Enterprise. You can prepare and save it before adding it; the download, approval, evidence pack and verifier link open once it is added. Your fuel invoices are the evidence: EAD accepts them as the record of how much fuel was burned.',
             'steps' => [
                 ['title' => 'Check your sites', 'body' => 'A location counts when its city is in Abu Dhabi emirate (Abu Dhabi, Al Ain, Mussafah, Ruwais, Al Dhafra …). Enter each site\'s fuel for the year in Input Data, or upload the invoices with Upload bill.'],
                 ['title' => 'Upload EAD\'s template once', 'body' => 'Open Reports → Abu Dhabi EAD MRV, pick the calendar year and upload the blank template from facilitymrv.ead.ae. EAD marks it confidential, so MENetZero does not include it; your copy is filled and nothing else in it is changed.'],
                 ['title' => 'Complete each site', 'body' => 'Click Open next to a site and fill in the facility details: permit and licence numbers, address and coordinates, description, contacts, sector, products and whether methane occurs. The Ready to submit? checklist shows what is still missing. Click Save facility details.'],
                 ['title' => 'Check the evidence', 'body' => 'The Evidence section lists every entry EAD counts and the share of tonnes backed by a document. Invoices read with Upload bill are attached already; click Attach for any entry without one.'],
-                ['title' => 'Full MRV, if at or above 25,000 t', 'body' => 'Click Full MRV (3d1–4J). Check the suggested class of each fuel stream, state the tier and uncertainty of each major and minor stream, the measuring instruments, verification, data gaps, responsibilities, QA procedures and mitigation measures, then save.'],
+                ['title' => 'Full MRV, if at or above 25,000 t', 'body' => 'Click Full MRV (3d1–4J). Check the suggested class of each fuel stream, state the tier and uncertainty of each major and minor stream, the measuring instruments, verification, data gaps, responsibilities, QA procedures and mitigation measures, then save. Then click Add Full MRV on the site page (AED 5,000 for this site and year, included in Enterprise) to unlock the download, approval and verifier link.'],
                 ['title' => 'Get it signed off', 'body' => 'Under Client approval, enter the name, email and job title of the person who signs off for the operator and click Send for approval. They get an email link, download the exact workbook, and approve or ask for changes by typing their name.'],
                 ['title' => 'Submit to EAD', 'body' => 'Download the approved workbook and submit it through facilitymrv.ead.ae. Download the evidence pack (.zip) and keep it.'],
+                ['title' => 'Share with a verifier', 'body' => 'Under Verifier access, enter the verifier\'s name and email and pick 30, 60 or 90 days. They get a read-only link to the emissions, the evidence, the approval status and the downloads, with no login. Every visit and download is logged, and you can withdraw the link at any time. Free.'],
             ],
             'tips' => [
                 'The year defaults to last year, because reports are due by 31 March for the previous one.',
@@ -413,7 +414,8 @@ return [
                 'If the site details or emissions change after you send for approval, the approval is marked out of date. Send it again.',
                 'The approval link is valid for 30 days. Sending again withdraws the earlier link.',
                 'Keep invoices for five years: EAD or a verifier can ask for them. The evidence pack has the workbook, every document and an index.',
-                'A site below the threshold can prepare the full MRV too; once saved, it is included in the workbook.',
+                'A site below the threshold can prepare the full MRV too. It goes into the workbook once saved and Full MRV is added for that year; otherwise the short declaration is filed on its own, which is all EAD asks below 25,000 t.',
+                'If a consultant manages your account, they add Full MRV for your sites from their EAD board.',
                 'If a consultant manages your account, they prepare this and send it to you for approval.',
             ],
             'links' => [
@@ -602,7 +604,7 @@ return [
     'faq' => [
         [
             'q' => 'Do I have to report to EAD?',
-            'a' => 'If you operate a facility in Abu Dhabi emirate, EAD asks for a Facility-Level MRV report each calendar year, by 31 March for the previous year. Open Reports → Abu Dhabi EAD MRV: it lists your Abu Dhabi sites and checks each against the 25,000 tCO₂e threshold. A site below it needs only the short declaration, which MENetZero fills completely.',
+            'a' => 'If you operate a facility in Abu Dhabi emirate, EAD asks for a Facility-Level MRV report each calendar year, by 31 March for the previous year. Open Reports → Abu Dhabi EAD MRV: it lists your Abu Dhabi sites and checks each against the 25,000 tCO₂e threshold. A site below it needs only the short declaration, which MENetZero fills completely and is included in every package. A site at or above it also needs the monitoring plan (sheets 3d1 to 4J): the Full MRV add-on, AED 5,000 per site per calendar year, included in Enterprise.',
         ],
         [
             'q' => 'Why is my EAD figure lower than my GHG inventory?',

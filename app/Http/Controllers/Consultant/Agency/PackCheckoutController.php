@@ -27,6 +27,7 @@ class PackCheckoutController extends Controller
         'consultant_agency_extra_slot',
         'consultant_agency_year_unlock',
         'consultant_agency_renewal',
+        \App\Services\Ead\EadFullMrvAccess::TRANSACTION_TYPE,
     ];
 
     public function __construct(
@@ -304,6 +305,7 @@ class PackCheckoutController extends Controller
             'consultant_agency_extra_slot' => 'Extra slots added — you can add more managed clients.',
             'consultant_agency_year_unlock' => 'Reporting year unlocked — full exports are now available for that year.',
             'consultant_agency_renewal' => 'Renewal complete — selected clients are active for the new contract year.',
+            \App\Services\Ead\EadFullMrvAccess::TRANSACTION_TYPE => 'Full MRV added — ' . $transaction->description . '.',
             default => (SubscriptionPlan::find($transaction->metadata['plan_id'] ?? null)?->plan_name ?? 'Agency pack')
                 . ' is now active — you can add managed clients.',
         };
@@ -314,6 +316,10 @@ class PackCheckoutController extends Controller
             if ($engagementId) {
                 return redirect()->route('consultant.clients.show', $engagementId)->with('success', $message);
             }
+        }
+
+        if ($transaction->transaction_type === \App\Services\Ead\EadFullMrvAccess::TRANSACTION_TYPE) {
+            return redirect()->route('consultant.ead.index', ['year' => $transaction->metadata['year'] ?? null])->with('success', $message);
         }
 
         return redirect()->route('consultant.dashboard')->with('success', $message);
@@ -331,6 +337,10 @@ class PackCheckoutController extends Controller
 
         if ($transaction->transaction_type === 'consultant_agency_renewal') {
             return redirect()->route('consultant.renewal.index');
+        }
+
+        if ($transaction->transaction_type === \App\Services\Ead\EadFullMrvAccess::TRANSACTION_TYPE) {
+            return redirect()->route('consultant.ead.index', ['year' => $transaction->metadata['year'] ?? null]);
         }
 
         return redirect()->route('consultant.packs.index');

@@ -176,6 +176,17 @@ Only `token_hash` is stored, never the token. `workbook_path` is the exact file
 the approver saw; `data_hash` fingerprints the inputs, so an approval shows as
 out of date once the data changes. Sending again sets earlier pending rows to
 `cancelled`. Cascades with the company and location; files go with the company.
+`ead_full_mrv_addons` (added 2026-12-24) is the paid Full MRV add-on: one row
+per site and calendar year (unique `location_id, year`). Sites at or above
+25,000 t need it before the workbook, evidence pack, approval or verifier link;
+below the threshold it only decides whether a saved full MRV goes into the
+workbook. `source` is `purchase`, `consultant_purchase` (then `paid_by_company_id`
+is the agency) or `admin_grant`. `payment_transaction_id` is unique but has no
+foreign key, like `bill_top_ups`. Enterprise (`config('ead.full_mrv.included_plan_codes')`)
+has it without a row.
+`ead_verifier_links` (added 2026-12-24) are read-only links for a verifier to one
+site and year; only `token_hash` is stored. `ead_verifier_link_events` logs each
+view and download. Both cascade with the company and location.
 
 **Site & infrastructure** — `site_pages`, `site_settings`, `email_templates`,
 `cache`, `cache_locks`, `jobs`, `job_batches`, `failed_jobs`, `migrations`

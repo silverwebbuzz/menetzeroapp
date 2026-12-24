@@ -202,6 +202,13 @@
                 Prices exclude VAT. Every pack ends on 31 December. If you buy during the year you pay only for the
                 days left, so the amount at checkout can be lower than the total shown here.
             </p>
+            <p class="mt-2 text-xs text-gray-500">
+                Abu Dhabi clients: every place includes the EAD workbook for sites below 25,000 t. A site at or above it
+                also needs Full MRV (sheets 3d1–4J), added from
+                <a href="{{ route('consultant.ead.index') }}" class="underline">Abu Dhabi EAD MRV</a> at the partner price of
+                AED {{ number_format(\App\Services\Ead\EadFullMrvAccess::partnerPrice()) }} per site per calendar year.
+                It is included on an Enterprise place.
+            </p>
 
             <script>
                 // Mirrors ConsultantAgencyPlanMatrix::slotPriceAed(): the rate

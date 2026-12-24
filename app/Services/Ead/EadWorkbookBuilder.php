@@ -15,8 +15,10 @@ use RuntimeException;
  * source streams, methane). That is the whole submission for a facility below
  * 25,000 tCO2e (TG FAQ Q8, Q15) and the start of the monitoring plan for one
  * above it. For a facility above it, or one whose full MRV has been saved,
- * EadFullMrvWriter also fills sheets 3d1 to 4J; otherwise they are left as
- * EAD supplied them.
+ * EadFullMrvWriter also fills sheets 3d1 to 4J when the site holds the Full
+ * MRV add-on for the year (EadFullMrvAccess); otherwise they are left as EAD
+ * supplied them. Callers refuse an above-threshold site without it before
+ * building, so a short-declaration-only workbook is never sent for one.
  *
  * EAD's illustrative rows (P01 "Refinery products", S01 "x", F01 "xyz" ...)
  * are cleared first so none of them can be submitted by mistake.
@@ -36,6 +38,7 @@ class EadWorkbookBuilder
         protected EadFacilityService $facilities,
         protected EadFullMrvService $fullMrv,
         protected EadFullMrvWriter $fullWriter,
+        protected EadFullMrvAccess $access,
     ) {}
 
     /**
@@ -58,7 +61,9 @@ class EadWorkbookBuilder
         $this->fillFacility($book, $sheets[EadTemplateLayout::FACILITY], $facility, $emissions);
 
         if (EadFullMrvService::applies($facility, $emissions)) {
-            if (!$check['full_ok'] || !$facility->location) {
+            if ($facility->location && !$this->access->allows($facility->location, (int) $emissions['year'])) {
+                $this->warnings[] = 'Sheets 3d1 to 4J were left as supplied: Full MRV is not added for this site and year.';
+            } elseif (!$check['full_ok'] || !$facility->location) {
                 $this->warnings[] = 'Sheets 3d1 to 4J were left as supplied: this template version lays them out differently ('
                     . implode(' ', $check['full_errors']) . ').';
             } else {

@@ -282,7 +282,7 @@ Q: Which package do I need for the ISO 14064-1 PDF?
 A: The same as the GHG Inventory PDF. On Free the download is watermarked; Scope Basic and above give a clean file.
 
 Q: Does MENetZero produce the EAD Facility-Level MRV template?
-A: Yes, for sites in Abu Dhabi. Open Reports, then Abu Dhabi EAD MRV. Upload the blank template from facilitymrv.ead.ae once, fill in each site's details, and download the filled workbook. A site below 25,000 tonnes needs only the short declaration, which MENetZero fills completely. A site at or above it also needs the technical sheets, usually done with a consultant.
+A: Yes, for sites in Abu Dhabi. Open Reports, then Abu Dhabi EAD MRV. Upload the blank template from facilitymrv.ead.ae once, fill in each site's details, and download the filled workbook. A site below 25,000 tonnes needs only the short declaration, which MENetZero fills completely. A site at or above it also needs the technical sheets 3d1 to 4J, the Full MRV add-on: AED 5,000 per site per calendar year, included in Enterprise.
 
 Q: Why is my EAD figure lower than my GHG inventory?
 A: EAD counts only Scope 1 carbon dioxide and methane for the calendar year. Electricity, Scope 3, refrigerant leakage and nitrous oxide are left out. The site page lists what was left out.
@@ -297,7 +297,13 @@ Q: Our Abu Dhabi site only uses electricity. Do we still report to EAD?
 A: It can still file the short declaration. On the site's EAD page set the status to "Operating, runs on electricity only" and explain how electricity is used and where it comes from. The site then shows as Fully electric.
 
 Q: My site is above 25,000 tonnes. What else do I fill in?
-A: Open the site's EAD page and click Full MRV. MENetZero fills the stream classes, formula, factors and methane figures. You state the tier and uncertainty of each major and minor fuel, the measuring instruments, verification, data gaps, responsibilities, QA procedures and mitigation measures, then save.
+A: Open the site's EAD page and click Full MRV. MENetZero fills the stream classes, formula, factors and methane figures. You state the tier and uncertainty of each major and minor fuel, the measuring instruments, verification, data gaps, responsibilities, QA procedures and mitigation measures, then save. Then click Add Full MRV on the site page: AED 5,000 for that site and calendar year, included in Enterprise. The download, approval and verifier link open once it is added.
+
+Q: How much is Full MRV and do I need it?
+A: Only for a site at or above 25,000 tonnes. It costs AED 5,000 per site per calendar year and is included in Enterprise. A site below the threshold needs only the short declaration, which every package includes. If a consultant manages your account, they add it for you.
+
+Q: How do I give our verifier access to the EAD report?
+A: On the site's EAD page, under Verifier access, enter the verifier's name and email, pick 30, 60 or 90 days and click Share with verifier. They get a read-only link with no login. Every visit and download is logged, and you can withdraw it at any time. It is free.
 
 Q: What is a de minimis, minor or major source stream?
 A: EAD's classes by size. The smallest streams that together are under 1,000 tonnes or 2% of the total (up to 20,000 tonnes) are de minimis and need no tier. Under 5,000 tonnes or 10% (up to 100,000 tonnes) are minor and may use tier 1. All others are major. MENetZero suggests the class; you can change it.

@@ -22,7 +22,7 @@ class PaymentCompletionService
     public function complete(
         PaymentTransaction $transaction,
         array $gatewayRefs = [],
-    ): ClientSubscription|ConsultantOrder|ConsultantSubscription|ConsultantSubscriptionAddon|BillTopUp {
+    ): ClientSubscription|ConsultantOrder|ConsultantSubscription|ConsultantSubscriptionAddon|BillTopUp|\App\Models\EadFullMrvAddOn {
         $type = $transaction->metadata['transaction_type']
             ?? $transaction->transaction_type
             ?? 'subscription';
@@ -34,6 +34,7 @@ class PaymentCompletionService
             'consultant_agency_year_unlock' => $this->consultantSubscriptions->completeYearUnlockTransaction($transaction, $gatewayRefs),
             'consultant_agency_renewal' => $this->consultantRenewals->completeRenewalTransaction($transaction, $gatewayRefs),
             'bill_top_up' => app(BillAllowance::class)->completeTopUpTransaction($transaction, $gatewayRefs),
+            \App\Services\Ead\EadFullMrvAccess::TRANSACTION_TYPE => app(\App\Services\Ead\EadFullMrvAccess::class)->completeTransaction($transaction, $gatewayRefs),
             default => $this->subscriptions->completeTransaction($transaction, $gatewayRefs),
         };
 

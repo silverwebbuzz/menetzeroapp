@@ -184,7 +184,15 @@ class SuperAdminController extends Controller
             ->latest()
             ->get();
 
-        return view('admin.companies.show', compact('company', 'grantPlans', 'consultantPacks', 'packageAssignments', 'back', 'people'));
+        // Abu Dhabi sites and their Full MRV add-ons, for the grant card.
+        $eadSites = app(\App\Services\Ead\EadFacilityService::class)->abuDhabiLocations($company);
+        $eadAddOns = \App\Models\EadFullMrvAddOn::with(['location', 'payer'])
+            ->where('company_id', $company->id)
+            ->orderByDesc('year')
+            ->orderBy('location_id')
+            ->get();
+
+        return view('admin.companies.show', compact('company', 'grantPlans', 'consultantPacks', 'packageAssignments', 'back', 'people', 'eadSites', 'eadAddOns'));
     }
 
     /**

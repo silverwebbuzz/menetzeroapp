@@ -7,9 +7,11 @@
 @php
     $meta = $transaction->metadata ?? [];
     $amountMinor = (int) round(((float) $transaction->amount) * 100);
-    // A bill top-up rides the same checkout as a package; only the words differ.
+    // A bill top-up and the EAD Full MRV add-on ride the same checkout as a
+    // package; only the words differ.
     $isTopUp = ($meta['transaction_type'] ?? null) === 'bill_top_up';
-    $chargeFor = $isTopUp ? $transaction->description : 'Subscription: ' . ($plan->plan_name ?? '');
+    $isFullMrv = ($meta['transaction_type'] ?? null) === \App\Services\Ead\EadFullMrvAccess::TRANSACTION_TYPE;
+    $chargeFor = ($isTopUp || $isFullMrv) ? $transaction->description : 'Subscription: ' . ($plan->plan_name ?? '');
 @endphp
 <div class="portal-narrow">
     @if(session('info'))
@@ -22,6 +24,8 @@
         <h1 class="text-2xl font-bold text-gray-900 mb-1">Complete your payment</h1>
         @if($isTopUp)
             <p class="text-gray-600 text-sm mb-6">You're adding <strong>{{ (int) ($meta['bills'] ?? 0) }} bills</strong> to your Smart inputs allowance, valid until your current package term ends.</p>
+        @elseif($isFullMrv)
+            <p class="text-gray-600 text-sm mb-6">You're adding <strong>EAD Full MRV</strong> (the monitoring plan, sheets 3d1–4J) for one site and calendar year: {{ $transaction->description }}.</p>
         @else
             <p class="text-gray-600 text-sm mb-6">You're subscribing to the <strong>{{ $plan->plan_name ?? 'selected' }}</strong> plan (annual).</p>
         @endif
@@ -32,7 +36,7 @@
         @endphp
         <div class="bg-gray-50 rounded-lg p-5 mb-6">
             <div class="text-3xl font-extrabold text-gray-900">{{ $chargeLabel }}</div>
-            <div class="text-xs text-gray-500 mt-1">{{ $isTopUp ? 'One-off top-up' : 'Annual plan' }} · billed once via {{ $gateway->label }}</div>
+            <div class="text-xs text-gray-500 mt-1">{{ $isTopUp ? 'One-off top-up' : ($isFullMrv ? 'One site, one calendar year' : 'Annual plan') }} · billed once via {{ $gateway->label }}</div>
             @if($transaction->currency === 'AED')
                 <p class="text-xs text-gray-400 mt-2">Charged in UAE Dirhams (AED).</p>
             @else
@@ -52,6 +56,8 @@
         <p class="mt-2 text-xs text-gray-500">
             @if($isTopUp)
             Top-up bills are valid until your current package term ends, and are
+            @elseif($isFullMrv)
+            Full MRV covers this one site for this one calendar year, and is
             @else
             This is an annual package for one reporting year, billed in advance and
             @endif

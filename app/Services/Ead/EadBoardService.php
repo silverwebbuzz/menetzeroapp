@@ -22,6 +22,7 @@ class EadBoardService
         protected EadEmissionsService $emissions,
         protected EadApprovalService $approvals,
         protected EadEvidenceService $evidence,
+        protected EadFullMrvAccess $access,
     ) {}
 
     /** EAD's deadline for a reporting year: 31 March of the next year (TG Step 3b). */
@@ -95,6 +96,7 @@ class EadBoardService
             'evidence_missing' => $evidence['counts']['missing'],
             'approval' => $approval,
             'approval_state' => $this->approvals->state($approval, $this->approvals->dataHash($facility, $emissions, $template)),
+            'full_mrv' => $this->access->summary($location->setRelation('company', $company), $emissions),
         ];
     }
 

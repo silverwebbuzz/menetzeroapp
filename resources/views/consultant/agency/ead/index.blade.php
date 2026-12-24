@@ -36,6 +36,9 @@
 @if(session('error'))
     <div class="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg mb-6">{{ session('error') }}</div>
 @endif
+@if(session('success'))
+    <div class="bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 rounded-lg mb-6">{{ session('success') }}</div>
+@endif
 
 <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 mb-6">
     @foreach([
@@ -81,7 +84,21 @@
                         {{ number_format($row['emissions']['total_tonnes'], 2) }} t
                         <div class="text-xs text-gray-400">{{ $row['emissions']['threshold_percent'] }}% of 25,000</div>
                     </td>
-                    <td class="px-4 py-3"><span class="inline-block border rounded-full px-2 py-0.5 text-xs whitespace-nowrap {{ $tClasses }}">{{ $tLabel }}</span></td>
+                    <td class="px-4 py-3">
+                        <span class="inline-block border rounded-full px-2 py-0.5 text-xs whitespace-nowrap {{ $tClasses }}">{{ $tLabel }}</span>
+                        {{-- At or above the threshold the workbook cannot be downloaded or sent without Full MRV; the agency buys it at the partner price. --}}
+                        @if($row['full_mrv']['state'] === 'required')
+                            <form method="POST" action="{{ route('consultant.ead.full-mrv.buy', [$row['engagement'], $row['location']]) }}" class="mt-2">
+                                @csrf
+                                <input type="hidden" name="year" value="{{ $board['year'] }}">
+                                <button type="submit" class="text-xs text-emerald-700 underline whitespace-nowrap">Add Full MRV · AED {{ number_format($partnerPrice) }}</button>
+                            </form>
+                        @elseif($row['full_mrv']['state'] === 'held')
+                            <div class="text-xs text-emerald-700 mt-1 whitespace-nowrap">Full MRV added</div>
+                        @elseif($row['full_mrv']['state'] === 'included' && $row['full_mrv']['required'])
+                            <div class="text-xs text-emerald-700 mt-1 whitespace-nowrap">Full MRV included</div>
+                        @endif
+                    </td>
                     <td class="px-4 py-3">
                         @if($row['missing'] === 0)
                             <span class="text-emerald-700 text-xs">Complete</span>

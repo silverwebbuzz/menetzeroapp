@@ -19,6 +19,8 @@
     $productRows = min(EadReference::MAX_PRODUCTS, max(3, count($products) + 2));
     $contacts = ['primary_contact' => 'Primary contact (required)', 'alternative_contact' => 'Alternative contact'];
     $requiredMissing = collect($checklist)->where('required', true)->where('done', false)->count();
+    // At or above the threshold without Full MRV nothing can leave the platform.
+    $outputsBlocked = $fullMrvAccess['state'] === 'required';
 @endphp
 
 @section('content')
@@ -45,13 +47,13 @@
                         @endforeach
                     </select>
                 </form>
-                @if($template)
+                @if($template && !$outputsBlocked)
                     <a href="{{ route('reports.ead.download', ['location' => $location->id, 'year' => $year]) }}" class="btn btn-primary">Download EAD workbook</a>
                 @endif
                 @if($facility->exists && ($emissions['status'] === 'above' || !empty($facility->mrv)))
                     <a href="{{ route('reports.ead.mrv', ['location' => $location->id, 'year' => $year]) }}" class="btn {{ $emissions['status'] === 'above' ? 'btn-primary' : 'btn-secondary' }}">Full MRV (3d1–4J)</a>
                 @endif
-                @if($evidence['counts']['entries'] > 0)
+                @if($evidence['counts']['entries'] > 0 && !$outputsBlocked)
                     <a href="{{ route('reports.ead.evidence', ['location' => $location->id, 'year' => $year]) }}" class="btn btn-secondary">Download evidence pack (.zip)</a>
                 @endif
                 @if(!$template)
@@ -67,6 +69,8 @@
             <a href="{{ route('reports.ead.mrv', ['location' => $location->id, 'year' => $year]) }}" class="underline ml-1">Prepare the full monitoring plan anyway</a>
         @endif
     </div>
+
+    @include('ead.partials.full-mrv-notice')
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
         <div class="card lg:col-span-2">
@@ -268,7 +272,9 @@
         @endif
 
         @if($canEdit && $approvalState !== 'approved')
-            @if(!$template)
+            @if($outputsBlocked)
+                <p class="text-sm text-gray-600 mt-4">Add Full MRV for this site and year first: at or above 25,000 t the workbook needs the full monitoring plan.</p>
+            @elseif(!$template)
                 <p class="text-sm text-gray-600 mt-4">Upload the blank EAD template first.</p>
             @elseif(!$facility->exists)
                 <p class="text-sm text-gray-600 mt-4">Save the facility details below first.</p>
@@ -294,6 +300,8 @@
             @endif
         @endif
     </div></div>
+
+    @include('ead.partials.verifier-access')
 
     <form method="POST" action="{{ route('reports.ead.facility.update', $location->id) }}">
         @csrf

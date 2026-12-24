@@ -33,6 +33,7 @@ class EadApprovalService
 
     public function __construct(
         protected EadWorkbookBuilder $builder,
+        protected EadFullMrvAccess $access,
     ) {}
 
     /**
@@ -45,8 +46,10 @@ class EadApprovalService
             ->except(['company_id', 'location_id'])
             ->map(fn ($value) => $value instanceof \DateTimeInterface ? $value->format('Y-m-d') : $value)
             ->all();
-        // Left out while empty, so approvals made before the full MRV existed still match.
-        if (empty($details['mrv'])) {
+        // Left out while empty, so approvals made before the full MRV existed
+        // still match; and left out while the site lacks the Full MRV add-on,
+        // because the workbook then leaves those sheets out too.
+        if (empty($details['mrv']) || ($facility->location && !$this->access->allows($facility->location, (int) $emissions['year']))) {
             unset($details['mrv']);
         }
 

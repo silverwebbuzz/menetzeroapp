@@ -62,6 +62,7 @@ Every command that changes data is a dry run unless given `--force` or `--apply`
 | `emissions:recalculate` | Re-applies current emission factors to saved entries. Dry run; `--apply` to save. |
 | `organisations:cleanup-orphans` | Removes rows left by past company deletions. Dry run; `--force` to delete. |
 | `consultants:remove-demo` | Removes seeded `@menetzero.demo` consultants. Dry run; `--force` to delete. |
+| `ead:grandfather-full-mrv` | Once, after the Full MRV add-on is deployed: grants the add-on to every Abu Dhabi site that already has a saved full MRV, for last year and this year (or each `--year=`), so no one loses a workbook they had. Dry run; `--force` to grant. |
 
 `companies:cleanup` was removed on 2026-12-17: it deleted every company sharing a name with another, with all its data, and had no dry run.
 

@@ -512,6 +512,13 @@ class SubscriptionController extends Controller
                 ->with('success', 'Payment successful: ' . (int) ($transaction->metadata['bills'] ?? 0) . ' bills added to your allowance.');
         }
 
+        if (($transaction->metadata['transaction_type'] ?? null) === \App\Services\Ead\EadFullMrvAccess::TRANSACTION_TYPE) {
+            return redirect()->route('reports.ead.facility', [
+                'location' => $transaction->metadata['location_id'] ?? 0,
+                'year' => $transaction->metadata['year'] ?? null,
+            ])->with('success', 'Payment successful: Full MRV is added for this site and year.');
+        }
+
         $planName = optional(SubscriptionPlan::find($transaction->metadata['plan_id'] ?? null))->plan_name ?? 'subscription';
 
         return redirect()->route('subscriptions.billing')

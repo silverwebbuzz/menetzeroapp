@@ -267,6 +267,10 @@ list at once. If they ask for it in writing, list every step as a numbered list.
 
 For a site at or above 25,000 tonnes, also click **Full MRV (3d1–4J)** on the site page. MENetZero suggests each fuel stream's class and writes the calculation formula, factors and methane figures. You and the client state the tiers and uncertainty, instruments, verification, data gaps, responsibilities, QA procedures and mitigation measures, then save. Until it is saved, the board counts these as missing details.
 
+**Full MRV add-on.** For a site at or above 25,000 tonnes, the download, the approval, the evidence pack and the verifier link need Full MRV for that site and calendar year. On the board, click **Add Full MRV · AED 3,750** in the Threshold column: that is the partner price (a client buying direct pays AED 5,000; it is included in the client's Enterprise package). The full MRV can be prepared and saved before buying. A site below the threshold needs only the short declaration, which is included.
+
+**Verifier access.** On the site page, under **Verifier access**, enter the verifier's name and email and pick 30, 60 or 90 days. The verifier gets a read-only link with no login; every visit and download is logged, and the link can be withdrawn at any time. It is free.
+
 Before sending, check the **Evidence** column on the board and the Evidence section on the site page. Every fuel entry should have its invoice attached. Upload invoices with **Upload bill** inside the client workspace and they are attached automatically. **Download evidence pack (.zip)** on the site page gives the workbook, every invoice and an index for the client's records.
 
 If the client asks for changes, their comment shows on the site page. Make the changes and send again. If the data changes after approval, the board shows **Data changed since it was sent**; send it again. The link expires after 30 days, and sending again withdraws the earlier link.

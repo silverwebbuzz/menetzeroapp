@@ -10,6 +10,7 @@
         'consultant_agency_extra_slot' => 'Extra managed clients',
         'consultant_agency_year_unlock' => 'Reporting year unlock',
         'consultant_agency_renewal' => 'Agency pack renewal',
+        \App\Services\Ead\EadFullMrvAccess::TRANSACTION_TYPE => 'EAD Full MRV for a client site (partner price)',
         default => 'Agency pack',
     };
 @endphp
@@ -35,7 +36,11 @@
             {{-- Same notice as the company checkout: the refund position has to
                  be visible before the charge, not only on the policy page. --}}
             <p class="mt-3 text-xs text-gray-500">
+                @if($transaction->transaction_type === \App\Services\Ead\EadFullMrvAccess::TRANSACTION_TYPE)
+                Full MRV covers one client site for one calendar year and is
+                @else
                 Capacity is billed in advance for the contract year and is
+                @endif
                 <strong>non-refundable</strong> except for a service failure reported within 7 days,
                 or a duplicate charge. See our
                 <a href="{{ route('refunds') }}" target="_blank" class="underline">Refunds &amp; Cancellations</a> policy.

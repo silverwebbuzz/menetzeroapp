@@ -24,6 +24,7 @@ return [
             'One site, and all you need is the MOCCAE filing? That is Essential — clean MOCCAE, GHG and Excel exports.',
             'Need Scope 3, the IEQT export or more than one site? That is Carbon.',
             'Need IFRS S1 & S2, GRI, SASB or the UAE ESG Report? That is ESG.',
+            'Abu Dhabi site? Every package fills EAD\'s MRV workbook, with sign-off by email link and a read-only verifier link. Sites at or above 25,000 t add Full MRV (AED 5,000 per site per year), included in Enterprise.',
         ],
     ],
 
@@ -52,7 +53,7 @@ return [
             'plan' => 'Enterprise',
             'code' => 'client_enterprise',
             'scenario' => 'A group consolidating several entities, with external assurance and SSO requirements.',
-            'you_get' => 'Multi-entity consolidation, assurance support and SSO — scoped and quoted with our team.',
+            'you_get' => 'Multi-entity consolidation, assurance support, SSO and EAD Full MRV for every Abu Dhabi site — scoped and quoted with our team.',
         ],
     ],
 
@@ -78,6 +79,12 @@ return [
             'body' => 'Each package covers a single fiscal year — the compliance year you are filing for. '
                     . 'Upgrading mid-year improves the reports for that same year rather than adding another one, '
                     . 'and each additional year needs its own package.',
+        ],
+        [
+            'title' => 'Abu Dhabi EAD MRV',
+            'body' => 'Every package fills EAD\'s short declaration for an Abu Dhabi site below 25,000 tCO₂e. '
+                    . 'A site at or above it also needs the monitoring plan (sheets 3d1 to 4J): the Full MRV add-on, '
+                    . 'AED 5,000 per site per calendar year, bought on the site\'s EAD page. Enterprise includes it.',
         ],
         [
             'title' => 'Scope 3 depth varies',
@@ -108,6 +115,13 @@ return [
             'q' => 'What does it cost?',
             'a' => 'Prices are shown on each package above and billed annually in AED. Enterprise is quoted, because '
                  . 'it depends on how many entities and seats you need — contact us and we will scope it with you.',
+        ],
+        [
+            'q' => 'Is the full EAD MRV report included?',
+            'a' => 'The short declaration for an Abu Dhabi site below 25,000 tCO₂e is included in every package that '
+                 . 'allows the Excel export. A site at or above 25,000 t also needs sheets 3d1 to 4J: the Full MRV add-on, '
+                 . 'AED 5,000 per site per calendar year, included in Enterprise. You can prepare it first and buy '
+                 . 'it when you are ready to download, send for approval or share with a verifier.',
         ],
         [
             'q' => 'How do I pay, and is my card stored?',
@@ -161,7 +175,7 @@ return [
         'client_essential' => 'Scope 1 & 2 for one site with clean MOCCAE and GHG exports',
         'client_carbon' => 'Full Scope 1–3 inventory with MOCCAE, IEQT and GHG reports',
         'client_esg' => 'Everything in Carbon plus IFRS S1 & S2, GRI, SASB and UAE ESG',
-        'client_enterprise' => 'Multi-entity consolidation, assurance support and SSO',
+        'client_enterprise' => 'Multi-entity consolidation, assurance support, SSO and EAD Full MRV',
         // Superseded codes — still shown to whoever is grandfathered on them.
         'client_free' => 'Evaluation only — watermarked downloads (retired)',
         'client_scope_basic' => 'Clean GHG / MOCCAE / Excel / IEQT (retired)',

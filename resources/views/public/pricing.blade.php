@@ -187,6 +187,26 @@
     </div>
 </section>
 
+{{-- Abu Dhabi EAD: the one add-on priced outside the packages --}}
+<section class="mkt-section">
+    <div class="mkt-container max-w-3xl">
+        <div class="mkt-section-head">
+            <h2>Abu Dhabi EAD facility MRV</h2>
+        </div>
+        <div class="space-y-3">
+            @foreach([
+                ['What is included?', 'Every package fills EAD\'s own MRV workbook for an Abu Dhabi site below 25,000 tCO₂e: the short declaration, which is all EAD asks for below the threshold. Sign-off by email link, the evidence pack and a read-only verifier link come with it.'],
+                ['What does a site at or above 25,000 t need?', 'The monitoring plan as well, sheets 3d1 to 4J. That is the Full MRV add-on: AED ' . number_format(\App\Services\Ead\EadFullMrvAccess::price()) . ' per site per calendar year, included in Enterprise. You can prepare it first and add it when you are ready to download, send it for sign-off or share it with a verifier.'],
+            ] as $faq)
+                <details class="rounded-xl border border-gray-200 bg-white p-5">
+                    <summary class="cursor-pointer font-semibold text-gray-900">{{ $faq[0] }}</summary>
+                    <p class="text-sm text-gray-600 mt-3">{{ $faq[1] }}</p>
+                </details>
+            @endforeach
+        </div>
+    </div>
+</section>
+
 {{-- How the bill allowance works --}}
 <section class="mkt-section">
     <div class="mkt-container max-w-3xl">

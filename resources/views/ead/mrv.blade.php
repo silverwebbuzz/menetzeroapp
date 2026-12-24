@@ -54,9 +54,11 @@
 
     @if($emissions['status'] !== 'above')
         <div class="bg-sky-50 border border-sky-200 text-sky-900 rounded-lg px-4 py-3 mb-6 text-sm">
-            This site is below 25,000 tCO₂e for {{ $year }} ({{ number_format($emissions['total_tonnes'], 2) }} t), so EAD needs only the short declaration. You can still prepare the full monitoring plan; once saved, it is included in the workbook.
+            This site is below 25,000 tCO₂e for {{ $year }} ({{ number_format($emissions['total_tonnes'], 2) }} t), so EAD needs only the short declaration. You can still prepare the full monitoring plan; it is included in the workbook once saved and Full MRV is added for {{ $year }}.
         </div>
     @endif
+
+    @include('ead.partials.full-mrv-notice')
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
         <div class="card lg:col-span-2"><div class="card-body text-sm text-gray-700 space-y-2">

@@ -348,7 +348,13 @@ Q: The board says the data changed since it was sent. What do I do?
 A: Something in the site details or the emissions changed after the client saw it. Check the site, then send it for approval again.
 
 Q: Does MENetZero fill the full EAD MRV sheets for large sites?
-A: Yes, sheets 3d1 to 4J. Open the site and click Full MRV. MENetZero fills what it can calculate; you state the tiers, instruments, procedures and responsibilities, then save. Measurement-based monitoring (CEMS) is not supported; the workbook states it is not used.
+A: Yes, sheets 3d1 to 4J. Open the site and click Full MRV. MENetZero fills what it can calculate; you state the tiers, instruments, procedures and responsibilities, then save. Measurement-based monitoring (CEMS) is not supported; the workbook states it is not used. To download or send it, add Full MRV for the site and year from the board: AED 3,750 partner price, AED 5,000 when the client buys direct, included in Enterprise.
+
+Q: How much does Full MRV cost?
+A: AED 3,750 per site per calendar year at the partner price, when you add it from the EAD board. A client buying direct pays AED 5,000, and it is included in the Enterprise package. Only sites at or above 25,000 tonnes need it.
+
+Q: Can a verifier see the EAD report without a login?
+A: Yes. On the site page, under Verifier access, share a read-only link for 30, 60 or 90 days. Every visit and download is logged and you can withdraw it at any time. It is free.
 
 Q: What does the Evidence column on the EAD board mean?
 A: How much of the site's EAD tonnes is backed by an attached document, such as a fuel invoice. Open the site to see which entries have none.

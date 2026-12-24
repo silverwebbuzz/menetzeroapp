@@ -60,6 +60,18 @@ Route::prefix('ead-approval/{token}')
         Route::get('/workbook', 'workbook')->middleware('throttle:30,1')->name('workbook');
     });
 
+// Read-only access for the site's accredited verifier: no login, the token is the credential.
+Route::prefix('ead-verifier/{token}')
+    ->where(['token' => '[A-Za-z0-9]{48}'])
+    ->name('ead-verifier.')
+    ->controller(\App\Http\Controllers\EadVerifierController::class)
+    ->group(function () {
+        Route::get('/', 'show')->middleware('throttle:60,1')->name('show');
+        Route::get('/workbook', 'workbook')->middleware('throttle:30,1')->name('workbook');
+        Route::get('/approved-workbook', 'approvedWorkbook')->middleware('throttle:30,1')->name('approved-workbook');
+        Route::get('/evidence', 'evidencePack')->middleware('throttle:10,1')->name('evidence');
+    });
+
 // Public page for automatic bill entry, and its email-verified demo.
 Route::prefix('smart-inputs')
     ->where(['upload' => '[0-9]+'])
@@ -152,6 +164,7 @@ Route::prefix('consultant')->name('consultant.')->group(function () {
 
             // Abu Dhabi EAD MRV across all clients; editing happens in each client's workspace.
             Route::get('/ead-mrv', [\App\Http\Controllers\Consultant\Agency\EadBoardController::class, 'index'])->name('ead.index');
+            Route::post('/ead-mrv/{engagement}/{location}/full-mrv', [\App\Http\Controllers\Consultant\Agency\EadBoardController::class, 'buyFullMrv'])->whereNumber(['engagement', 'location'])->middleware('throttle:10,1')->name('ead.full-mrv.buy');
 
             Route::resource('clients', \App\Http\Controllers\Consultant\Agency\ManagedClientController::class);
             Route::get('/clients/{client}/move', [\App\Http\Controllers\Consultant\Agency\ManagedClientController::class, 'moveForm'])
@@ -644,6 +657,9 @@ Route::middleware([
         Route::post('/ead-mrv/{location}/approval', [\App\Http\Controllers\EadMrvController::class, 'requestApproval'])->whereNumber('location')->middleware('throttle:10,1')->name('ead.approval.request');
         Route::delete('/ead-mrv/{location}/approval/{approval}', [\App\Http\Controllers\EadMrvController::class, 'cancelApproval'])->whereNumber(['location', 'approval'])->name('ead.approval.cancel');
         Route::get('/ead-mrv/{location}/approval/{approval}/workbook', [\App\Http\Controllers\EadMrvController::class, 'approvalWorkbook'])->whereNumber(['location', 'approval'])->name('ead.approval.workbook');
+        Route::post('/ead-mrv/{location}/full-mrv/buy', [\App\Http\Controllers\EadMrvController::class, 'buyFullMrv'])->whereNumber('location')->middleware('throttle:10,1')->name('ead.full-mrv.buy');
+        Route::post('/ead-mrv/{location}/verifiers', [\App\Http\Controllers\EadMrvController::class, 'createVerifierLink'])->whereNumber('location')->middleware('throttle:10,1')->name('ead.verifier.create');
+        Route::delete('/ead-mrv/{location}/verifiers/{link}', [\App\Http\Controllers\EadMrvController::class, 'revokeVerifierLink'])->whereNumber(['location', 'link'])->name('ead.verifier.revoke');
 
         // MENetZero 2.0 (Phase 5.3): Reports tab aliases. The existing
         // /disclosures/*/report URLs keep working unchanged (requirement 2);
@@ -781,6 +797,10 @@ Route::prefix('admin')->name('admin.')->middleware(['ensureSuperAdmin'])->group(
         // Lets a company be moved to the new theme one at a time, ahead of any
         // change to THEME_DEFAULT. Removable in one step once migration ends.
         Route::post('/companies/{company}/theme', [\App\Http\Controllers\Admin\CompanyThemeController::class, 'update'])->name('companies.theme');
+
+        // EAD Full MRV add-on (sheets 3d1-4J) per site and year: grant without payment, or withdraw a grant.
+        Route::post('/companies/{company}/ead-full-mrv', [\App\Http\Controllers\Admin\EadFullMrvGrantController::class, 'store'])->name('companies.ead-full-mrv.store');
+        Route::delete('/companies/{company}/ead-full-mrv/{addOn}', [\App\Http\Controllers\Admin\EadFullMrvGrantController::class, 'destroy'])->name('companies.ead-full-mrv.destroy');
 
         // Permanent deletion. POST-confirmed with a typed name in the controller.
         Route::delete('/companies/{id}', [\App\Http\Controllers\Admin\SuperAdminController::class, 'destroyCompany'])->name('companies.destroy');

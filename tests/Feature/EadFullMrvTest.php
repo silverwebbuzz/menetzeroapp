@@ -70,6 +70,10 @@ class EadFullMrvTest extends TestCase
 
         DB::table('users')->insert(['id' => 999, 'name' => 'Owner', 'email' => 'owner@example.test', 'password' => 'x']);
 
+        // These tests are about what the full MRV writes, so the site holds the
+        // add-on; EadFullMrvAddOnTest covers what happens without it.
+        DB::table('ead_full_mrv_addons')->insert(['company_id' => 1, 'location_id' => 11, 'year' => 2026, 'source' => 'admin_grant', 'created_at' => now(), 'updated_at' => now()]);
+
         DB::statement('SET FOREIGN_KEY_CHECKS=1');
     }
 

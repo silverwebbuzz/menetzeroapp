@@ -227,6 +227,61 @@
                     </ul>
                 @endif
             </div>
+
+            @if(isset($eadSites) && $eadSites->isNotEmpty())
+            <div class="bg-white shadow rounded-lg p-4 border-l-4 border-emerald-500">
+                <h2 class="text-md font-semibold text-gray-900 mb-1">EAD Full MRV add-on</h2>
+                <p class="text-xs text-gray-500 mb-3">
+                    Sheets 3d1–4J for one Abu Dhabi site and calendar year: AED {{ number_format(config('ead.full_mrv.price_aed')) }},
+                    or AED {{ number_format(config('ead.full_mrv.partner_price_aed')) }} through a consultant; included in Enterprise.
+                    Required before a site at or above 25,000 t can download, send or share its workbook.
+                </p>
+                @if($eadAddOns->isNotEmpty())
+                    <ul class="divide-y divide-gray-200 text-sm mb-4">
+                        @foreach($eadAddOns as $addOn)
+                            <li class="py-2 flex items-start justify-between gap-3">
+                                <div>
+                                    <div class="text-gray-900">{{ $addOn->location->name ?? 'Deleted site' }} · {{ $addOn->year }}</div>
+                                    <div class="text-gray-500 text-xs">
+                                        {{ $addOn->sourceLabel() }} · AED {{ number_format((float) $addOn->amount, 0) }} · {{ $addOn->created_at->format('Y-m-d') }}
+                                    </div>
+                                    @if($addOn->note)<div class="text-gray-600 text-xs mt-0.5">&ldquo;{{ $addOn->note }}&rdquo;</div>@endif
+                                </div>
+                                @if($addOn->source === \App\Models\EadFullMrvAddOn::ADMIN_GRANT)
+                                    <form method="POST" action="{{ route('admin.companies.ead-full-mrv.destroy', [$company->id, $addOn->id]) }}">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="text-xs text-red-700 underline">Withdraw</button>
+                                    </form>
+                                @endif
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
+                <form action="{{ route('admin.companies.ead-full-mrv.store', $company->id) }}" method="POST" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
+                    @csrf
+                    <div>
+                        <label class="block font-medium text-gray-700 mb-1">Site</label>
+                        <select name="location_id" required class="w-full border rounded-lg px-3 py-2">
+                            @foreach($eadSites as $site)
+                                <option value="{{ $site->id }}">{{ $site->name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-medium text-gray-700 mb-1">Calendar year</label>
+                        <input type="number" name="year" value="{{ now()->month <= 3 ? now()->year - 1 : now()->year }}" min="2020" max="{{ now()->year }}" required class="w-full border rounded-lg px-3 py-2">
+                    </div>
+                    <div>
+                        <label class="block font-medium text-gray-700 mb-1">Reason</label>
+                        <input type="text" name="note" required maxlength="200" placeholder="e.g. Tatweer pilot" class="w-full border rounded-lg px-3 py-2">
+                    </div>
+                    <div class="sm:col-span-3">
+                        <button type="submit" class="bg-emerald-600 text-white px-4 py-2 rounded-lg hover:bg-emerald-700">Grant Full MRV at no charge</button>
+                    </div>
+                </form>
+            </div>
+            @endif
         </div>
 
     {{-- MANAGED CLIENTS. Uses consultant_id alone -- the same test

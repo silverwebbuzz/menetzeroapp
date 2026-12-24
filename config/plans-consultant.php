@@ -12,6 +12,7 @@ return [
             'Agency packs — buy the slots you need at Carbon or ESG depth and pay online.',
             'After activation you hold separate capacity rows (each with its own expiry). Pick a depth when adding a client.',
             'Prices are shown in AED on Agency packs and charged at checkout.',
+            'Abu Dhabi clients: the EAD workbook below 25,000 t comes with every place. For a site at or above it, add Full MRV from Abu Dhabi EAD MRV at the partner price of AED 3,750 per site per year (AED 5,000 direct).',
         ],
     ],
 
@@ -69,6 +70,10 @@ return [
         [
             'q' => 'Where do I see prices?',
             'a' => 'On Agency packs, in AED, before you check out. Preferential bands for large volumes are agreed with sales.',
+        ],
+        [
+            'q' => 'Is EAD Full MRV included in client places?',
+            'a' => 'The EAD short declaration for an Abu Dhabi site below 25,000 tCO₂e is. A site at or above it also needs sheets 3d1 to 4J: add Full MRV from Abu Dhabi EAD MRV at the partner price of AED 3,750 per site per calendar year (AED 5,000 direct). A client on an Enterprise place has it included.',
         ],
         [
             'q' => 'What about renewals?',

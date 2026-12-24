@@ -6,15 +6,19 @@ use App\Models\Company;
 use App\Models\EadApproval;
 use App\Models\EadFacility;
 use App\Models\EadTemplateUpload;
+use App\Models\EadVerifierLink;
 use App\Models\Location;
 use App\Services\ConsultantAgencyWorkspaceService;
 use App\Services\Ead\EadApprovalService;
 use App\Services\Ead\EadEmissionsService;
 use App\Services\Ead\EadEvidencePack;
 use App\Services\Ead\EadEvidenceService;
+use App\Services\Ead\EadFullMrvAccess;
 use App\Services\Ead\EadFullMrvService;
 use App\Services\Ead\EadFacilityService;
+use App\Services\Ead\EadVerifierService;
 use App\Services\Ead\EadWorkbookBuilder;
+use App\Services\PaymentService;
 use App\Services\PlanEntitlementService;
 use App\Support\Ead\EadReference;
 use App\Support\Ead\EadTemplateLayout;
@@ -35,6 +39,11 @@ use RuntimeException;
  * Editing a facility or uploading the template changes company data, so it
  * needs `locations.edit` and is refused in a read-only consultant workspace.
  * The download is an Excel export and uses the plan's Excel entitlement.
+ *
+ * A site at or above 25,000 t also needs the Full MRV add-on for the year
+ * (EadFullMrvAccess) before its workbook can leave the platform: download,
+ * evidence pack, approval and verifier link all check it. The full MRV itself
+ * can be prepared and saved without it.
  */
 class EadMrvController extends Controller
 {
@@ -44,6 +53,8 @@ class EadMrvController extends Controller
         protected EadApprovalService $approvals,
         protected EadEvidenceService $evidence,
         protected EadFullMrvService $fullMrv,
+        protected EadFullMrvAccess $access,
+        protected EadVerifierService $verifiers,
     ) {}
 
     public function index(Request $request)
@@ -105,6 +116,11 @@ class EadMrvController extends Controller
             'approvalStates' => EadApprovalService::STATES,
             'evidence' => $this->evidence->forLocation($location, $year),
             'billsEnabled' => (bool) config('bills.app.enabled'),
+            'fullMrvAccess' => $this->access->summary($location, $emissions),
+            'canBuyFullMrv' => $this->canManageBilling($company),
+            'managed' => $company->isManagedClient(),
+            'verifierLinks' => $this->verifiers->linksFor($location->id, $year),
+            'verifierEvents' => EadVerifierService::EVENT_LABELS,
         ]);
     }
 
@@ -271,6 +287,9 @@ class EadMrvController extends Controller
             'mrv' => $this->fullMrv->forFacility($facility, $location, $emissions),
             'checklist' => $this->fullMrv->checklistItems($facility, $emissions),
             'canEdit' => $this->canEdit(),
+            'fullMrvAccess' => $this->access->summary($location, $emissions),
+            'canBuyFullMrv' => $this->canManageBilling($company),
+            'managed' => $company->isManagedClient(),
         ]);
     }
 
@@ -421,6 +440,7 @@ class EadMrvController extends Controller
 
         $facility = $this->facilities->facilityFor($location);
         $emissions = $this->emissions->forLocation($location, $year);
+        $this->refuseWithoutFullMrv($company, $location, $emissions);
         $evidence = $this->evidence->forLocation($location, $year);
         $slug = Str::slug($this->facilities->facilityName($facility)) ?: 'facility';
 
@@ -466,6 +486,7 @@ class EadMrvController extends Controller
 
         $facility = $this->facilities->facilityFor($location);
         $emissions = $this->emissions->forLocation($location, $year);
+        $this->refuseWithoutFullMrv($company, $location, $emissions);
 
         try {
             $result = $builder->build($facility, $emissions, Storage::disk($template->disk)->get($template->path));
@@ -514,12 +535,14 @@ class EadMrvController extends Controller
 
         $year = (int) $validated['year'];
         $user = Auth::user();
+        $emissions = $this->emissions->forLocation($location, $year);
+        $this->refuseWithoutFullMrv($company, $location, $emissions);
 
         try {
             $result = $this->approvals->request(
                 $facility,
                 $location,
-                $this->emissions->forLocation($location, $year),
+                $emissions,
                 $template,
                 [
                     'name' => $validated['approver_name'],
@@ -573,7 +596,104 @@ class EadMrvController extends Controller
         ]);
     }
 
+    /**
+     * Starts checkout for the Full MRV add-on, one site and year. A managed
+     * client's consultant buys it from the agency's EAD board instead, at the
+     * partner price.
+     */
+    public function buyFullMrv(Request $request, Location $location, PaymentService $payments)
+    {
+        $company = $this->company();
+        $this->ensureAbuDhabiSite($company, $location);
+        $year = (int) $request->validate(['year' => 'required|integer|min:2000|max:' . now()->year])['year'];
+
+        if ($company->isManagedClient()) {
+            return back()->with('error', 'Your consultant adds Full MRV for your sites. Ask them to add it for ' . $location->name . ', ' . $year . '.');
+        }
+        abort_unless($this->canManageBilling($company), 403, 'Only the company owner or an admin can buy add-ons.');
+
+        try {
+            $transaction = $this->access->startPurchase($company, $location->setRelation('company', $company), $year, false, $payments);
+        } catch (RuntimeException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        return redirect()->route('subscriptions.checkout', $transaction->id);
+    }
+
+    /** Read-only access for the site's verifier, emailed and shown once. */
+    public function createVerifierLink(Request $request, Location $location)
+    {
+        $company = $this->company();
+        $this->requireEdit();
+        $this->ensureAbuDhabiSite($company, $location);
+
+        $validated = $request->validate([
+            'year' => 'required|integer|min:2000|max:' . now()->year,
+            'verifier_name' => 'required|string|max:191',
+            'verifier_email' => 'required|email|max:191',
+            'verifier_organisation' => 'nullable|string|max:191',
+            'days' => ['required', 'integer', Rule::in(config('ead.verifier.link_days'))],
+        ]);
+        $year = (int) $validated['year'];
+        // The verifier downloads the workbook, so the plan must allow the export.
+        $this->requirePlanExport($company->id, PlanEntitlementService::EXPORT_EXCEL, $year);
+
+        if (!EadFacility::where('location_id', $location->id)->exists()) {
+            return back()->with('error', 'Save the facility details before sharing them with a verifier.');
+        }
+        $this->refuseWithoutFullMrv($company, $location, $this->emissions->forLocation($location, $year));
+
+        $result = $this->verifiers->create(
+            $location->setRelation('company', $company),
+            $year,
+            [
+                'name' => $validated['verifier_name'],
+                'email' => $validated['verifier_email'],
+                'organisation' => $validated['verifier_organisation'] ?? null,
+            ],
+            (int) $validated['days'],
+            Auth::id(),
+            $this->requesterName($company),
+        );
+
+        // The link is only ever shown here, once: the database keeps its hash.
+        return redirect()
+            ->route('reports.ead.facility', ['location' => $location->id, 'year' => $year])
+            ->with('ead_verifier_url', $result['url'])
+            ->with($result['mailed'] ? 'success' : 'error', $result['mailed']
+                ? "Read-only access sent to {$validated['verifier_email']}."
+                : 'The email to the verifier could not be sent. Copy the link below and send it yourself.');
+    }
+
+    public function revokeVerifierLink(Location $location, EadVerifierLink $link)
+    {
+        $company = $this->company();
+        $this->requireEdit();
+        $this->ensureAbuDhabiSite($company, $location);
+        abort_unless((int) $link->location_id === (int) $location->id, 404);
+
+        $this->verifiers->revoke($link);
+
+        return back()->with('success', 'Verifier access withdrawn; the link no longer works.');
+    }
+
     // ------------------------------------------------------------------
+
+    /** At or above the threshold, nothing leaves the platform without the full MRV. */
+    private function refuseWithoutFullMrv(Company $company, Location $location, array $emissions): void
+    {
+        if ($this->access->blocksOutputs($location->setRelation('company', $company), $emissions)) {
+            throw new HttpResponseException(back()->with('error', EadFullMrvAccess::requiredMessage($company->isManagedClient())));
+        }
+    }
+
+    private function canManageBilling(Company $company): bool
+    {
+        $user = Auth::user();
+
+        return !$company->isManagedClient() && ($user->isAdmin() || $user->isCompanyAdmin($company->id));
+    }
 
     /** "Jane Doe (Tatweer)" when a consultant is working in the client's workspace. */
     private function requesterName(Company $company): string
