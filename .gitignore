@@ -68,3 +68,7 @@ documentation/local/
 # Client-facing company profile PDF. Generated outside the app and sent to
 # clients directly, so it is kept out of the repo.
 documentation/MENetZero_Company_Profile.pdf
+
+# Partner agreements and client documents: confidential, never commit.
+/documentation/EnviroWealth*.pdf
+/documentation/Client-Requirments/
