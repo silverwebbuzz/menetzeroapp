@@ -91,7 +91,8 @@ class GhgReportService
             'results_breakdown' => $resultsBreakdown,
             'activity_register' => $activityRegister,
             'emission_source_data' => $emissionSourceData,
-            'methodology' => $this->methodologyStatement(),
+            'methodology' => $this->methodologyStatement($scope2Split['location_tonnes'], $scope2Split['market_tonnes']),
+            'scope2_is_market_based' => self::scope2IsMarketBased($scope2Split['location_tonnes'], $scope2Split['market_tonnes']),
             'has_scope_3' => $scopeKg['Scope 3'] > 0,
             'scope_3_categories' => $this->buildScope3Categories($measurement),
             'scope3_coverage_matrix' => $this->buildScope3CoverageMatrix($measurement, $reportingSettings),
@@ -407,12 +408,25 @@ class GhgReportService
         return 'Calendar year ' . $measurement->fiscal_year;
     }
 
-    public function methodologyStatement(): array
+    /**
+     * The reported Scope 2 total is the market-based one. Without supplier
+     * factors or a renewable share it equals the location-based total.
+     */
+    public static function scope2IsMarketBased(float $locationTonnes, float $marketTonnes): bool
     {
+        return abs($locationTonnes - $marketTonnes) >= 0.005;
+    }
+
+    public function methodologyStatement(float $scope2LocationTonnes, float $scope2MarketTonnes): array
+    {
+        $scope2Method = self::scope2IsMarketBased($scope2LocationTonnes, $scope2MarketTonnes)
+            ? 'market-based method (supplier factor or renewable share where entered, grid average elsewhere); location-based Scope 2 is ' . number_format($scope2LocationTonnes, 2) . ' tCO₂e'
+            : 'location-based method for electricity';
+
         return [
             'framework' => 'GHG Protocol Corporate Standard & IPCC 2006 Guidelines (2019 Refinement)',
             'factors' => 'MOCCAE-aligned / UAE utility factors (DEWA, EAD/ADDC, IEA national grid) and IPCC AR6 GWP values',
-            'scopes' => 'Scope 1 (direct) and Scope 2 (purchased energy) — location-based method for electricity',
+            'scopes' => 'Scope 1 (direct) and Scope 2 (purchased energy) — ' . $scope2Method,
             'gwp' => 'IPCC AR6 (100-year GWP)',
             'disclaimer' => 'This inventory summary is prepared using MENetZero for internal reporting and as a working draft for MOCCAE IEQT submission. Official legal submission must be completed at mrv.ae using the Integrated Emissions Quantification Tool (IEQT).',
         ];

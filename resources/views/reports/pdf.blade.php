@@ -461,7 +461,7 @@
         </tr>
         <tr>
             <td>Scope 2</td>
-            <td>Indirect emissions from purchased electricity (location-based)</td>
+            <td>Indirect emissions from purchased electricity ({{ !empty($report['scope2_is_market_based']) ? 'market-based' : 'location-based' }})</td>
             <td class="num">{{ number_format($scope2, 4) }}</td>
             <td class="num">{{ $pct[1] ?? 0 }}%</td>
         </tr>

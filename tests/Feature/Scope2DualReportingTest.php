@@ -160,6 +160,18 @@ class Scope2DualReportingTest extends TestCase
         $this->assertStringNotContainsString('location-based', $tile());
     }
 
+    public function test_methodology_names_the_scope_2_method_behind_the_total(): void
+    {
+        $scopes = fn (int $id) => app(GhgReportService::class)->build(Measurement::find($id))['methodology']['scopes'];
+
+        $this->assertStringContainsString('location-based method for electricity', $scopes(100));
+        $this->assertStringContainsString('market-based method', $scopes(101));
+        $this->assertStringContainsString('location-based Scope 2 is 400.00', $scopes(101));
+
+        $s2 = app(IfrsS2ReportService::class)->build(Company::find(1), 2026)['methodology']['scopes'];
+        $this->assertStringContainsString('location-based Scope 2 is 440.00', $s2);
+    }
+
     public function test_every_menu_item_points_at_a_real_route(): void
     {
         $items = collect(config('navigation.groups'))->pluck('items')->flatten(1)->merge(config('navigation.footer.items', []));

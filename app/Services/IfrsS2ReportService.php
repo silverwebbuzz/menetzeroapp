@@ -52,7 +52,7 @@ class IfrsS2ReportService
                 ->where('fiscal_year', $fiscalYear)
                 ->first(),
             'section_config' => config('disclosure.ifrs_s2.sections'),
-            'methodology' => $this->ghgReportService->methodologyStatement(),
+            'methodology' => $this->ghgReportService->methodologyStatement($ghg['scope2_location_tonnes'], $ghg['scope2_market_tonnes']),
         ];
     }
 
