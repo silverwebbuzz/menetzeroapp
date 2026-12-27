@@ -90,9 +90,6 @@ class IfrsS2ReportService
             $locationKg += $split['location_kg'];
             $marketKg += $split['market_kg'];
         }
-        if ($marketKg <= 0) {
-            $marketKg = $locationKg;
-        }
 
         return [
             'scope_kg' => ['Scope 1' => $scope1, 'Scope 2' => $scope2, 'Scope 3' => $scope3],

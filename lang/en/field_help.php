@@ -309,5 +309,22 @@ return [
             'amount' => 'Tonnes of product manufactured in the reporting period.',
             'process_type' => 'Match your industrial process — cement, steel, aluminium, etc.',
         ],
+        // Spend-based options are entered in AED, so the common "not the cost
+        // in AED" hint is wrong here.
+        'purchased-goods' => [
+            'amount' => 'Quantity in the unit selected above: weight or volume, or the AED amount excluding VAT for the spend options.',
+        ],
+        'capital-goods' => [
+            'amount' => 'Quantity in the unit selected above: weight, or the AED amount excluding VAT for the spend option.',
+        ],
+        'processing-sold' => [
+            'amount' => 'Quantity in the unit selected above: kWh used for processing, or the AED amount for the spend option.',
+        ],
+        'franchises' => [
+            'amount' => 'Quantity in the unit selected above: kWh used by the franchises, or the AED amount for the spend option.',
+        ],
+        'investments' => [
+            'amount' => 'Amount invested in AED.',
+        ],
     ],
 ];

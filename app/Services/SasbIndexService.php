@@ -52,7 +52,8 @@ class SasbIndexService
         }
 
         $sectorConfig = config("sasb.sectors.{$sector}");
-        $ghg = $this->s2ReportService->build($company, $fiscalYear)['ghg'] ?? [];
+        $s2 = $this->s2ReportService->build($company, $fiscalYear);
+        $ghg = $s2['ghg'] ?? [];
         $gri = $this->disclosureService->griSectionsContent($company->id, $fiscalYear);
         $manual = EsgKpiSnapshot::where('company_id', $company->id)
             ->where('fiscal_year', $fiscalYear)
@@ -62,7 +63,7 @@ class SasbIndexService
 
         $rows = [];
         foreach ($sectorConfig['metrics'] ?? [] as $code => $metric) {
-            [$value, $status] = $this->resolveMetric($metric, $ghg, $gri, $manual);
+            [$value, $status] = $this->resolveMetric($metric, $ghg, $gri, $manual, $s2);
             $rows[] = [
                 'code' => $code,
                 'label' => $metric['label'],
@@ -101,7 +102,7 @@ class SasbIndexService
     /**
      * @return array{0: ?string, 1: string}
      */
-    protected function resolveMetric(array $metric, array $ghg, array $gri, $manual): array
+    protected function resolveMetric(array $metric, array $ghg, array $gri, $manual, array $s2): array
     {
         if ($metric['source'] === 'ghg') {
             if (!($ghg['has_data'] ?? false)) {
@@ -119,8 +120,9 @@ class SasbIndexService
             return [$val !== null ? (string) round((float) $val, 4) : null, $val !== null ? 'Reported' : 'Not reported'];
         }
 
-        if ($metric['source'] === 'gri') {
-            $raw = $gri[$metric['section'] ?? ''][$metric['field'] ?? ''] ?? null;
+        if (in_array($metric['source'], ['gri', 's2'], true)) {
+            $sections = $metric['source'] === 's2' ? $s2 : $gri;
+            $raw = $sections[$metric['section'] ?? ''][$metric['field'] ?? ''] ?? null;
             if ($raw === '' || $raw === null) {
                 return [null, 'Not reported'];
             }

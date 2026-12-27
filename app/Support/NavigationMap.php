@@ -290,11 +290,20 @@ class NavigationMap
      *
      * Prefix matching (not equality) is what lets 'locations.' light the
      * item up on locations.index, locations.edit, locations.create and so on.
+     *
+     * 'active_params' narrows that to certain route parameter values, for
+     * items that share one parameterised route.
      */
     protected static function isActive(array $item, string $currentRoute): bool
     {
         if ($currentRoute === '') {
             return false;
+        }
+
+        foreach ((array) ($item['active_params'] ?? []) as $param => $values) {
+            if (! in_array(Route::current()?->parameter($param), (array) $values, true)) {
+                return false;
+            }
         }
 
         foreach ((array) ($item['active'] ?? []) as $prefix) {

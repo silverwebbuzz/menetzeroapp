@@ -106,19 +106,21 @@ class GhgReportService
         ];
     }
 
+    /**
+     * Dual reporting: BOTH totals cover ALL purchased energy (GHG Protocol
+     * Scope 2 Guidance). An entry without supplier data counts at the grid
+     * average in the market-based total too, and a market-based entry counts at
+     * the grid average in the location-based one.
+     */
     public function buildScope2Split(Measurement $measurement): array
     {
-        $rows = MeasurementData::where('measurement_id', $measurement->id)
+        $rows = MeasurementData::with('emissionFactor')
+            ->where('measurement_id', $measurement->id)
             ->where('scope', 'Scope 2')
-            ->where('calculated_co2e', '>', 0)
             ->get();
 
-        $locationKg = (float) $rows->where(fn ($r) => $r->scope2_method !== 'market')->sum('calculated_co2e');
-        $marketKg = (float) $rows->where(fn ($r) => $r->scope2_method === 'market')->sum('calculated_co2e');
-
-        if ($marketKg <= 0) {
-            $marketKg = $locationKg;
-        }
+        $marketKg = (float) $rows->sum('calculated_co2e');
+        $locationKg = (float) $rows->sum(fn (MeasurementData $row) => $this->locationBasedKg($row));
 
         return [
             'location_kg' => $locationKg,
@@ -126,6 +128,30 @@ class GhgReportService
             'location_tonnes' => self::kgToTonnes($locationKg),
             'market_tonnes' => self::kgToTonnes($marketKg),
         ];
+    }
+
+    /**
+     * A market-based entry stores the emirate's grid factor as its
+     * emission_factor_id, next to the supplier factor it was calculated with.
+     */
+    protected function locationBasedKg(MeasurementData $row): float
+    {
+        $saved = (float) $row->calculated_co2e;
+
+        if ($row->scope2_method !== 'market' || !$row->emissionFactor || $row->quantity === null) {
+            return $saved;
+        }
+
+        try {
+            return (float) app(EmissionCalculationService::class)
+                ->calculateCO2e((float) $row->quantity, $row->emissionFactor, $row->unit)['co2e'];
+        } catch (\Throwable $e) {
+            // No unit conversion to the grid factor: the saved figure is closer
+            // than leaving the entry out.
+            report($e);
+
+            return $saved;
+        }
     }
 
     public function sumBiogenicKg(Measurement $measurement): float

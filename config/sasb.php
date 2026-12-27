@@ -20,9 +20,9 @@ return [
                 'TR-MT-110a.2' => [
                     'label' => 'Discussion of long-term and short-term strategy to manage Scope 1 emissions',
                     'unit' => 'narrative',
-                    'source' => 'gri',
-                    'section' => 'supply_chain',
-                    'field' => 'supplier_screening_policy',
+                    'source' => 's2',
+                    'section' => 'strategy',
+                    'field' => 'transition_plan_summary',
                 ],
                 'TR-MT-120a.1' => [
                     'label' => 'Air emissions of NOx, SOx, and particulate matter (PM)',

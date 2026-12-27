@@ -166,8 +166,8 @@
                 {{-- Links straight to the health_safety section editor, not a
                      generic overview: the user is one click from the fields
                      this panel says are missing. --}}
-                @if ($hs['complete'] < $hs['total'] && Route::has('gri.sections.edit'))
-                    <a href="{{ route('gri.sections.edit', ['section' => 'health_safety', 'fiscal_year' => $s['fiscal_year']]) }}"
+                @if ($hs['complete'] < $hs['total'] && Route::has('disclosures.gri.sections.edit'))
+                    <a href="{{ route('disclosures.gri.sections.edit', ['section' => 'health_safety', 'fiscal_year' => $s['fiscal_year']]) }}"
                        class="env-btn soc-hs__cta">Complete GRI 403 &rarr;</a>
                 @endif
             </div>

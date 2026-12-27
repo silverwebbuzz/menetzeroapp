@@ -56,7 +56,7 @@
             <tr><td>305-2 Scope 2 (location)</td><td>{{ number_format($report['gri_305']['scope2_location_tonnes'], 2) }} tCO₂e</td></tr>
             <tr><td>305-2 Scope 2 (market)</td><td>{{ number_format($report['gri_305']['scope2_market_tonnes'], 2) }} tCO₂e</td></tr>
             <tr><td>305-3 Scope 3</td><td>{{ number_format($report['gri_305']['scope3_tonnes'], 2) }} tCO₂e</td></tr>
-            <tr><td><strong>Total</strong></td><td><strong>{{ number_format($report['gri_305']['total_tonnes'], 2) }} tCO₂e</strong></td></tr>
+            <tr><td><strong>{{ abs($report['gri_305']['scope2_location_tonnes'] - $report['gri_305']['scope2_market_tonnes']) >= 0.01 ? 'Total (with market-based Scope 2)' : 'Total' }}</strong></td><td><strong>{{ number_format($report['gri_305']['total_tonnes'], 2) }} tCO₂e</strong></td></tr>
         </table>
         @if($report['gri_305']['reduction_targets']->isNotEmpty())
             <p class="muted">305-5 Reduction targets: {{ $report['gri_305']['reduction_targets']->count() }} active target(s) on file.</p>

@@ -116,7 +116,7 @@
             <tr><td>Scope 2 — location-based</td><td>{{ number_format($report['ghg']['scope2_location_tonnes'], 4) }}</td></tr>
             <tr><td>Scope 2 — market-based</td><td>{{ number_format($report['ghg']['scope2_market_tonnes'], 4) }}</td></tr>
             <tr><td>Scope 3</td><td>{{ number_format($report['ghg']['scope_tonnes']['Scope 3'], 2) }}</td></tr>
-            <tr><td><strong>Total</strong></td><td><strong>{{ number_format($report['ghg']['total_tonnes'], 2) }}</strong></td></tr>
+            <tr><td><strong>{{ abs($report['ghg']['scope2_location_tonnes'] - $report['ghg']['scope2_market_tonnes']) >= 0.01 ? 'Total (with market-based Scope 2)' : 'Total' }}</strong></td><td><strong>{{ number_format($report['ghg']['total_tonnes'], 2) }}</strong></td></tr>
         </table>
         @if($report['ghg']['scope_3_categories']->isNotEmpty())
             <h3>Scope 3 by category</h3>

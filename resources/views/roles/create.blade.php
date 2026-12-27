@@ -49,7 +49,7 @@
 
                 <div class="border border-gray-300 rounded-lg overflow-hidden">
                     <div class="bg-gray-50 border-b border-gray-200 px-4 py-3">
-                        <div class="grid grid-cols-5 gap-4">
+                        <div class="grid grid-cols-6 gap-4">
                             <div class="col-span-2 text-sm font-medium text-gray-700">Module</div>
                             <div class="text-sm font-medium text-gray-700 text-center">View</div>
                             <div class="text-sm font-medium text-gray-700 text-center">Add</div>
@@ -60,7 +60,7 @@
                     <div class="divide-y divide-gray-200">
                         @foreach($permissions as $module => $modulePermissions)
                         <div class="px-4 py-3 hover:bg-gray-50">
-                            <div class="grid grid-cols-5 gap-4 items-center">
+                            <div class="grid grid-cols-6 gap-4 items-center">
                                 <div class="col-span-2">
                                     <span class="text-sm font-medium text-gray-900">{{ ucfirst(str_replace('_', ' ', $module)) }}</span>
                                 </div>

@@ -43,8 +43,9 @@
                 <table class="w-full">
                     <tr><td class="py-1">Scope 1</td><td>{{ number_format($report['gri_305']['scope1_tonnes'], 2) }} tCO₂e</td></tr>
                     <tr><td class="py-1">Scope 2 (location)</td><td>{{ number_format($report['gri_305']['scope2_location_tonnes'], 2) }} tCO₂e</td></tr>
+                    <tr><td class="py-1">Scope 2 (market)</td><td>{{ number_format($report['gri_305']['scope2_market_tonnes'], 2) }} tCO₂e</td></tr>
                     <tr><td class="py-1">Scope 3</td><td>{{ number_format($report['gri_305']['scope3_tonnes'], 2) }} tCO₂e</td></tr>
-                    <tr class="font-semibold"><td class="py-1">Total</td><td>{{ number_format($report['gri_305']['total_tonnes'], 2) }} tCO₂e</td></tr>
+                    <tr class="font-semibold"><td class="py-1">{{ abs($report['gri_305']['scope2_location_tonnes'] - $report['gri_305']['scope2_market_tonnes']) >= 0.01 ? 'Total (with market-based Scope 2)' : 'Total' }}</td><td>{{ number_format($report['gri_305']['total_tonnes'], 2) }} tCO₂e</td></tr>
                 </table>
             @else
                 <p class="text-gray-500">Enter emissions in Quick Input to populate GRI 305.</p>

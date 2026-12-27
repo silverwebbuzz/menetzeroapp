@@ -243,10 +243,13 @@ return [
                     // through the GRI pages for the editor.
                     'label' => 'Workforce data',
                     'icon' => 'users',
-                    'route' => 'gri.sections.edit',
+                    'route' => 'disclosures.gri.sections.edit',
                     'params' => ['section' => 'social_hr'],
                     'gate' => 'disclosures',
-                    'active' => ['gri.sections'],
+                    'active' => ['disclosures.gri.sections'],
+                    // The other GRI sections share this route and belong to
+                    // Reports > GRI.
+                    'active_params' => ['section' => ['social_hr', 'diversity', 'health_safety']],
                     'year' => true,
                     'feeds' => ['gri', 'uae_esg'],
                 ],

@@ -431,13 +431,8 @@
                         </div>
                         <div>
                             <label for="phone" class="block text-sm font-medium text-gray-700 mb-2">Phone Number</label>
-                            <div class="flex gap-2">
-                                <select class="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                                    <option value="+91">IN (+91)</option>
-                                </select>
-                                <input type="tel" name="phone" id="phone" 
-                                       class="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                            </div>
+                            <input type="tel" name="phone" id="phone" placeholder="+971 50 000 0000"
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                         </div>
                         <div>
                             <label for="notes" class="block text-sm font-medium text-gray-700 mb-2">Notes (Optional)</label>

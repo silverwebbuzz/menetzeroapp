@@ -134,12 +134,23 @@ class EsgPerformanceCardService
             ];
         }
 
-        // Actual series, from the trend the dashboard already computed.
+        // Actual series, from the trend the dashboard already computed, summing
+        // only the scopes the target covers so both lines compare like with like.
+        $series = match ($target['scope_coverage'] ?? null) {
+            'scope1' => ['scope1'],
+            'scope2' => ['scope2'],
+            'scope12' => ['scope1', 'scope2'],
+            'scope3' => ['scope3'],
+            default => ['values'],
+        };
         $actual = [];
         foreach ($trend['labels'] ?? [] as $i => $label) {
             $year = (int) $label;
             if ($year >= $baseYear) {
-                $actual[$year] = round((float) ($trend['values'][$i] ?? 0), 1);
+                $actual[$year] = round(array_sum(array_map(
+                    fn (string $key) => (float) ($trend[$key][$i] ?? 0),
+                    $series
+                )), 1);
             }
         }
 

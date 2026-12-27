@@ -1785,7 +1785,11 @@ class QuickInputController extends Controller
     ): array {
         $customFactor = $this->resolveCustomEmissionFactor($request, $emissionSource, $emissionFactor);
 
-        if ($customFactor !== null && $customFactor > 0) {
+        // Zero is a real answer for electricity: 100% renewable or a zero-carbon
+        // supplier. Treating it as "no factor" charged those entries the full grid.
+        $isZeroElectricity = $customFactor === 0.0 && $emissionSource->quick_input_slug === 'electricity';
+
+        if ($customFactor !== null && ($customFactor > 0 || $isZeroElectricity)) {
             $co2e = round($quantity * $customFactor, 6);
 
             return [

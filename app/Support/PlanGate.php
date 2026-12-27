@@ -313,7 +313,7 @@ class PlanGate
             'scope3_categories' => [
                 'label' => 'Scope 3 categories',
                 'used' => $this->scope3CategoriesUsed(),
-                'limit' => $this->scope3CategoriesLimit(),
+                'limit' => $this->normalizeLimit($this->scope3CategoriesLimit()),
             ],
         ] + $this->billsMeter();
     }
