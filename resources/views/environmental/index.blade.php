@@ -6,9 +6,10 @@
 
     The E+S+G scorecards on /dashboard are a DIFFERENT page and are untouched.
 
-    STANDARD: GHG Protocol Corporate Standard. Scope 2 is location-based (the
-    default presentation); Scope 3 completeness is measured against the
-    standard's fifteen categories.
+    STANDARD: GHG Protocol Corporate Standard. Scope 2 is location-based until
+    an entry uses a supplier factor or renewable share, then market-based with
+    the location-based figure beside it; Scope 3 completeness is measured
+    against the standard's fifteen categories.
 
     STATUS BADGES USE THE REAL MEASUREMENT ENUM (draft / submitted /
     under_review / not_verified / verified). There is deliberately no
@@ -73,10 +74,13 @@
         </div>
 
         <div class="env-kpi">
-            <div class="env-kpi__label">Scope 2 (location)</div>
+            <div class="env-kpi__label">Scope 2 ({{ $k['scope2']['location_tonnes'] === null ? 'location' : 'market' }})</div>
             <div class="env-kpi__value">{{ $fmt($k['scope2']['tonnes']) }}<span class="env-kpi__unit">tCO<sub>2</sub>e</span></div>
             <div class="env-kpi__meta">
                 {{ $k['scope2']['share'] !== null ? $k['scope2']['share'] . '% of total' : '—' }}
+                @if ($k['scope2']['location_tonnes'] !== null)
+                    · location-based {{ $fmt($k['scope2']['location_tonnes']) }}
+                @endif
             </div>
         </div>
 

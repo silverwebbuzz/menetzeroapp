@@ -7,6 +7,7 @@ use App\Models\Company;
 use App\Models\EmissionFactor;
 use App\Models\EmissionSourceMaster;
 use App\Models\Measurement;
+use App\Services\EnvironmentalDashboardService;
 use App\Services\EsgPerformanceCardService;
 use App\Services\GhgReportService;
 use App\Services\IfrsS2ReportService;
@@ -140,6 +141,23 @@ class Scope2DualReportingTest extends TestCase
 
         DB::table('reduction_targets')->update(['scope_coverage' => 'scope123']);
         $this->assertSame([2026 => 1000.0], $build());
+    }
+
+    public function test_environmental_summary_names_the_scope_2_method_it_shows(): void
+    {
+        $tile = function (): string {
+            $env = app(EnvironmentalDashboardService::class)->build(Company::find(1), 2026);
+            $html = view('environmental.index', ['company' => Company::find(1), 'fiscalYear' => 2026, 'env' => $env])->renderSections()['content'];
+
+            return preg_replace('/\s+/', ' ', strip_tags($html));
+        };
+
+        $this->assertStringContainsString('Scope 2 (market) 360.0', $tile());
+        $this->assertStringContainsString('location-based 440.0', $tile());
+
+        DB::table('measurement_data')->update(['scope2_method' => 'location', 'supplier_emission_factor' => null]);
+        $this->assertStringContainsString('Scope 2 (location) 360.0', $tile());
+        $this->assertStringNotContainsString('location-based', $tile());
     }
 
     public function test_every_menu_item_points_at_a_real_route(): void

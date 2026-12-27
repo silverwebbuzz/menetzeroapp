@@ -19,9 +19,10 @@ use App\Models\Measurement;
  *
  * STANDARD: GHG Protocol Corporate Standard throughout.
  *   - Scope 1 / 2 / 3 split is required reporting.
- *   - Scope 2 is reported LOCATION-BASED here, which is the default
- *     presentation; the market-based figure is a separate disclosure and
- *     GhgReportService::buildScope2Split() already computes both.
+ *   - The Scope 2 tile shows the figure that is in the gross total. That is
+ *     location-based until an entry uses a supplier factor or renewable share;
+ *     from then on it is MARKET-BASED, and the location-based figure from
+ *     GhgReportService::buildScope2Split() is shown beside it.
  *   - Scope 3 completeness is measured against the standard's FIFTEEN
  *     categories, using the slug->category mapping already written in
  *     GhgReportService::buildScope3CoverageMatrix().
@@ -100,12 +101,22 @@ class EnvironmentalDashboardService
             'scope2' => [
                 'tonnes' => (float) ($tonnes['Scope 2'] ?? 0),
                 'share' => $share((float) ($tonnes['Scope 2'] ?? 0)),
+                // Null when both methods give the same figure.
+                'location_tonnes' => $this->differingLocationTonnes($ghg),
             ],
             'scope3' => [
                 'tonnes' => (float) ($tonnes['Scope 3'] ?? 0),
                 'coverage' => $this->scope3Coverage($company, $fiscalYear, $measurements),
             ],
         ];
+    }
+
+    protected function differingLocationTonnes(array $ghg): ?float
+    {
+        $location = (float) ($ghg['scope2_location_tonnes'] ?? 0);
+        $market = (float) ($ghg['scope2_market_tonnes'] ?? 0);
+
+        return abs($location - $market) >= 0.05 ? $location : null;
     }
 
     /**
